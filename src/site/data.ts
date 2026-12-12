@@ -1,0 +1,421 @@
+import { ROOT, findNode } from "../data/nodes";
+import { CROSS_LINKS } from "../data/links";
+import type { BoardNode, NodeFact, NodeLink, NodeStatus } from "../data/types";
+
+/* Every string here comes from the existing archive. Nothing is invented. */
+
+export type ArtKey =
+  | "graph"
+  | "telemetry"
+  | "spectrum"
+  | "movements"
+  | "fair"
+  | "atlas"
+  | "flow"
+  | "index";
+
+export interface Related {
+  title: string;
+  href: string;
+  note?: string;
+}
+
+export interface CaseSection {
+  no: string;
+  label: string;
+  paragraphs: string[];
+  facts?: NodeFact[];
+  links?: NodeLink[];
+  related?: Related[];
+  note?: string;
+}
+
+export interface Project {
+  id: string;
+  slug: string;
+  no: string;
+  title: string;
+  category: string;
+  year: string;
+  note?: string;
+  description: string;
+  badge?: string;
+  status?: NodeStatus;
+  paragraphs: string[];
+  facts: NodeFact[];
+  links: NodeLink[];
+  related: Related[];
+  art: ArtKey;
+  featured: boolean;
+}
+
+const CHAPTER_LABEL: Record<string, string> = {
+  products: "Products & Systems",
+  creative: "Creative Practice",
+  research: "Research & Community",
+  college: "College & Community",
+};
+
+const PROJECT_CHAPTERS = ["products", "creative", "research", "college"];
+
+const FEATURED = new Set([
+  "workgraph",
+  "mautkamela",
+  "projskep",
+  "lifeos",
+  "auditorium",
+  "kasareconomy",
+  "stars-pines",
+  "supriyo",
+]);
+
+const ART: Record<string, ArtKey> = {
+  workgraph: "graph",
+  lifeos: "telemetry",
+  baton: "graph",
+  projskep: "spectrum",
+  semantic: "index",
+  "stars-pines": "flow",
+  cott: "flow",
+  supriyo: "flow",
+  digidhaara: "graph",
+  "stone-age": "index",
+  "nid-obs": "index",
+  opencodest: "index",
+  "textile-archive": "index",
+  locallm: "index",
+  "gamified-todo": "index",
+  "side-rpg": "index",
+  psytrance: "spectrum",
+  auditorium: "movements",
+  mautkamela: "fair",
+  ytwork: "index",
+  musicprod: "spectrum",
+  kasareconomy: "atlas",
+  waterintel: "atlas",
+  edc: "graph",
+  bdes: "index",
+};
+
+const CONTEXT_LABEL: Record<string, string> = {
+  workgraph: "The campus problem",
+  lifeos: "What it gathers",
+  baton: "Why it exists",
+  projskep: "Method and scale",
+  semantic: "An earlier iteration",
+  "stars-pines": "The setting",
+  cott: "An intentional constraint",
+  supriyo: "How an order moves",
+  digidhaara: "Two domains",
+  "stone-age": "The deliverable",
+  "nid-obs": "The dataset",
+  opencodest: "What lives in the repository",
+  "textile-archive": "The archive",
+  locallm: "Historical context",
+  "gamified-todo": "The concept",
+  "side-rpg": "The concept",
+  psytrance: "The track",
+  auditorium: "Four movements",
+  mautkamela: "The experience",
+  ytwork: "Roles recorded",
+  musicprod: "Setup and practice",
+  kasareconomy: "The geography",
+  waterintel: "Field data",
+  edc: "Systems already built",
+  bdes: "Where it began",
+};
+
+const FACT_LABEL: Record<string, string> = {
+  workgraph: "Stack and surface",
+  lifeos: "System",
+  projskep: "Method",
+  "stars-pines": "Shape of the system",
+  "textile-archive": "Recorded scope",
+  musicprod: "Instruments",
+};
+
+const LINK_LABEL: Record<string, string> = {
+  workgraph: "Live and source",
+  mautkamela: "Source repository",
+  lifeos: "Repositories",
+  projskep: "Repository and homepage",
+  psytrance: "Listen",
+};
+
+const STATUS_NOTE: Record<NodeStatus, string> = {
+  live: "A live demo is recorded in the archive.",
+  verified: "Repository verified in the source archive.",
+  proposal: "Proposal stage — not built or launched.",
+  resume: "Resume-only concept — not a shipped product.",
+  historical: "Historical work; kept as a record, not a current workflow claim.",
+  private: "Private project — no public repository.",
+  tbd: "Details are unresolved in the source and are not filled in here.",
+  ended: "The role has ended; exact months and agency name were not supplied.",
+  confirmed: "Confirmed in the source archive.",
+};
+
+function routeFor(id: string): string {
+  if (PROJECT_IDS.has(id)) return `/work/${id}`;
+  if (id.startsWith("p-")) return `/writing/${id}`;
+  if (navigateServices.has(id)) return "/contact";
+  if (id === "door-read" || id === "writing" || id === "door-getmade") return "/writing";
+  return "/about";
+}
+
+const navigateServices = new Set([
+  "svc-music",
+  "svc-website",
+  "svc-presence",
+  "svc-film-score",
+  "svc-video-edit",
+  "svc-writing",
+]);
+
+function relatedFor(node: BoardNode): Related[] {
+  const out: Related[] = [];
+  for (const id of node.related ?? []) {
+    const target = findNode(id);
+    if (target) {
+      const link = CROSS_LINKS.find(
+        (l) => (l.from === node.id && l.to === id) || (l.to === node.id && l.from === id),
+      );
+      out.push({ title: target.title, href: routeFor(id), note: link?.label });
+      continue;
+    }
+    const piece = (ROOT.children ?? [])
+      .find((c) => c.id === "writing")
+      ?.children?.find((c) => c.id === "door-read")
+      ?.children?.find((c) => c.id === id);
+    if (piece) out.push({ title: piece.title, href: `/writing/${id}`, note: "source text" });
+  }
+  return out;
+}
+
+const rawProjects: BoardNode[] = (ROOT.children ?? [])
+  .filter((c) => PROJECT_CHAPTERS.includes(c.id))
+  .flatMap((c) => c.children ?? [])
+  .filter((c) => c.kind === "item" && Boolean(c.summary?.length));
+
+export const PROJECT_IDS = new Set(rawProjects.map((p) => p.id));
+
+export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
+  id: node.id,
+  slug: node.id,
+  no: String(i + 1).padStart(2, "0"),
+  title: node.title,
+  category:
+    CHAPTER_LABEL[
+      (ROOT.children ?? []).find((c) => c.children?.some((x) => x.id === node.id))?.id ?? ""
+    ] ?? "Archive",
+  year: node.date && /\d{4}/.test(node.date) ? node.date : "n.d.",
+  note: node.date && !/\d{4}/.test(node.date) ? node.date : undefined,
+  description: node.peek,
+  badge: node.badge,
+  status: node.status,
+  paragraphs: node.summary ?? [],
+  facts: node.facts ?? [],
+  links: node.links ?? [],
+  related: relatedFor(node),
+  art: ART[node.id] ?? "index",
+  featured: FEATURED.has(node.id),
+}));
+
+export const PROJECT_MAP = new Map(PROJECTS.map((p) => [p.slug, p]));
+
+export function sectionsFor(p: Project): CaseSection[] {
+  const sections: CaseSection[] = [];
+  let n = 1;
+  const add = (s: Omit<CaseSection, "no">) => sections.push({ no: String(n++).padStart(2, "0"), ...s });
+
+  if (p.paragraphs.length > 1) {
+    add({
+      label: CONTEXT_LABEL[p.id] ?? "Context and scope",
+      paragraphs: p.paragraphs.slice(1),
+    });
+  }
+  if (p.facts.length) {
+    add({ label: FACT_LABEL[p.id] ?? "Specification", paragraphs: [], facts: p.facts });
+  }
+  if (p.links.length) {
+    add({ label: LINK_LABEL[p.id] ?? "Artefacts", paragraphs: [], links: p.links });
+  }
+  if (p.related.length) {
+    add({ label: "Connections", paragraphs: [], related: p.related });
+  }
+  if (p.status) {
+    add({
+      label: "Current status",
+      paragraphs: [],
+      note: `${p.badge ?? p.status.replace(/-/g, " ").toUpperCase()} — ${STATUS_NOTE[p.status]}`,
+    });
+  }
+  return sections;
+}
+
+export const CATEGORIES = Array.from(new Set(PROJECTS.map((p) => p.category)));
+
+export const DISCIPLINES = [
+  { no: "01", title: "Interface", note: "Products & Software Systems", count: PROJECTS.filter((p) => p.category === "Products & Systems").length },
+  { no: "02", title: "Practice", note: "Experience & Leadership", count: findNode("experience")?.children?.length ?? 0 },
+  { no: "03", title: "Sound", note: "Music, film and spoken word", count: findNode("creative")?.children?.length ?? 0 },
+  { no: "04", title: "Research", note: "Community & field systems", count: PROJECTS.filter((p) => p.category === "Research & Community").length },
+  { no: "05", title: "Writing", note: "Titled pieces from the Daybook", count: 66 },
+];
+
+export interface TimelineEntry {
+  year: string;
+  date: string;
+  title: string;
+  detail: string;
+  kind: string;
+  certainty: "confirmed" | "per resume" | "proposal" | "approximate";
+  href?: string;
+}
+
+export const TIMELINE: TimelineEntry[] = [
+  {
+    year: "2020",
+    date: "2020",
+    title: "Senior Secondary, Commerce",
+    detail: "Delhi Public School, Noida — 88.75%.",
+    kind: "Education",
+    certainty: "confirmed",
+    href: "/about",
+  },
+  {
+    year: "2020",
+    date: "Jul 2020 – present",
+    title: "Freelance Video Editor",
+    detail: "Storyboarding and post-production. Period as listed in the resume.",
+    kind: "Work",
+    certainty: "per resume",
+  },
+  {
+    year: "2020–23",
+    date: "2020–2023",
+    title: "B.Sc Mathematics (Honours), attended",
+    detail: "Dr. B. R. Ambedkar University Delhi. Left in 2023 before completion; no degree awarded.",
+    kind: "Education",
+    certainty: "confirmed",
+    href: "/about",
+  },
+  {
+    year: "2022–",
+    date: "2022 – present",
+    title: "Freelance Designer & Creative Technologist",
+    detail: "UX/UI systems, interactive web, immersive frontend, typography and motion, audiovisual work.",
+    kind: "Practice",
+    certainty: "confirmed",
+  },
+  {
+    year: "2023",
+    date: "May–Jun 2023",
+    title: "Vishy's / VSPM Trust",
+    detail: "Graphic and logo design, social media — women-led handmade products.",
+    kind: "Work",
+    certainty: "confirmed",
+    href: "/about",
+  },
+  {
+    year: "2023",
+    date: "Jun–Jul 2023",
+    title: "Maker Lab Dehradun",
+    detail: "UI/UX and social media manager for a robotics lab.",
+    kind: "Work",
+    certainty: "confirmed",
+    href: "/about",
+  },
+  {
+    year: "2023–",
+    date: "2023 – present",
+    title: "B.Des, UX & Interaction Design",
+    detail: "Amity University, Noida. In progress.",
+    kind: "Education",
+    certainty: "confirmed",
+    href: "/about",
+  },
+  {
+    year: "2025",
+    date: "2025",
+    title: "Local LLM Proxy",
+    detail: "Node.js, Ollama and ROCm on a self-built AMD machine. Historical work, cross-linked with Baton.",
+    kind: "Project",
+    certainty: "confirmed",
+    href: "/work/locallm",
+  },
+  {
+    year: "2025",
+    date: "Apr–Jul 2025 · online",
+    title: "BEIYO",
+    detail: "Designer and Visual Curator / Graphic Design Intern, remote.",
+    kind: "Work",
+    certainty: "confirmed",
+    href: "/about",
+  },
+  {
+    year: "2025",
+    date: "May–Jun 2025 · online",
+    title: "InAmigos Foundation",
+    detail: "Graphic designer, online — Project SEVA social creatives.",
+    kind: "Work",
+    certainty: "confirmed",
+    href: "/about",
+  },
+  {
+    year: "2025",
+    date: "2025 · ended",
+    title: "Shopify Partner Agency",
+    detail: "Shopify design and development internship. Months and agency name not supplied.",
+    kind: "Work",
+    certainty: "approximate",
+    href: "/about",
+  },
+  {
+    year: "2025",
+    date: "2025",
+    title: "Psytrance × Spoken Word",
+    detail: "Dark psytrance at 135 BPM with three-voice narration — 'Fallacy of Belief in a System'.",
+    kind: "Sound",
+    certainty: "confirmed",
+    href: "/work/psytrance",
+  },
+  {
+    year: "2025–",
+    date: "2025 – present",
+    title: "Experience Design Club",
+    detail: "Systems Designer and Community Infrastructure Lead. Start month still to be checked.",
+    kind: "Community",
+    certainty: "approximate",
+    href: "/work/edc",
+  },
+  {
+    year: "2026",
+    date: "June 2026",
+    title: "DigiDhaara",
+    detail: "Two-domain proposal for a foundation. Proposal only — not a launched site.",
+    kind: "Proposal",
+    certainty: "proposal",
+    href: "/work/digidhaara",
+  },
+  {
+    year: "2026",
+    date: "June 2026",
+    title: "Stone Age Huts, Pangot",
+    detail: "Digital growth proposal and itemised quotation, delivered as static HTML.",
+    kind: "Proposal",
+    certainty: "proposal",
+    href: "/work/stone-age",
+  },
+];
+
+export const SKILLS: { label: string; items: string[] }[] = [
+  { label: "UX and product", items: ["UX & UI design", "Interaction design", "Design systems", "Information architecture", "Wireframing", "Product thinking", "Visual storytelling", "Motion design", "Usability"] },
+  { label: "Frontend and engineering", items: ["HTML5", "CSS3", "JavaScript", "TypeScript", "React", "Next.js", "Vite", "Python", "FastAPI", "Express", "SQLite", "Alembic", "Responsive design", "API integration", "Liquid templating", "Godot Engine"] },
+  { label: "AI and systems", items: ["AI-assisted workflows", "Prompt systems", "Automation thinking", "AI product ideation", "Ollama / local LLMs", "Context engineering and persistent-memory orchestration"] },
+  { label: "Visual and creative", items: ["Figma", "Photoshop", "Illustrator", "Lightroom", "GIMP", "After Effects", "Premiere Pro", "DaVinci Resolve"] },
+  { label: "Audio and music", items: ["FL Studio", "Ableton Live", "Serum", "Sound design", "Spoken-word production", "Mixing and mastering"] },
+];
+
+export const CERTIFICATIONS = [
+  { label: "Google — Digital Marketing & E-commerce", note: "Resume-listed" },
+];

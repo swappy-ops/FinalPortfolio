@@ -1,0 +1,472 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Night map — an optional CSS layer over the base editorial theme.
+   Loaded via theme.css in the `night` layer; nothing here edits styles.css.
+   Palette and motion drawn from the night-lamp photographs: near-black,
+   one warm source, bloom, lens flare and drifting dust.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --paper: #080807;
+  --paper-2: #100e0c;
+  --card: #15120f;
+  --ink: #f3ead9;
+  --ink-2: #b9ae9c;
+  --ink-3: #8b8172;
+  --rule: rgba(255, 196, 128, 0.17);
+  --rule-2: rgba(255, 196, 128, 0.09);
+  --control-border: #5a4c39;
+
+  /* three light temperatures: cool window, warm lamp, green glow */
+  --explore: #8ab4ff;
+  --explore-soft: rgba(138, 180, 255, 0.13);
+  --made: #ff9d5c;
+  --made-soft: rgba(255, 157, 92, 0.14);
+  --shared: #7fd4b4;
+  --shared-soft: rgba(127, 212, 180, 0.12);
+
+  --focus: #ffcf9a;
+  --shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.85);
+  --glass: rgba(20, 17, 14, 0.86);
+}
+
+body {
+  background: var(--paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a3125;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5a4c39;
+}
+
+/* ── top bar ───────────────────────────────────────────────────────────── */
+
+.topbar {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.crumbs button:hover {
+  background: rgba(255, 196, 128, 0.08);
+  color: var(--focus);
+}
+
+.seg {
+  background: rgba(0, 0, 0, 0.3);
+}
+.seg button + button {
+  border-left: 1px solid var(--rule);
+}
+.seg button:hover {
+  color: var(--ink);
+}
+.seg button[aria-pressed="true"][data-lane="explore"] {
+  color: #0a1018;
+}
+.seg button[aria-pressed="true"][data-lane="getmade"] {
+  color: #1b0d05;
+}
+
+.iconbtn {
+  background: rgba(0, 0, 0, 0.3);
+}
+.iconbtn:hover:not(:disabled) {
+  background: var(--focus);
+  color: #1b0d05;
+  border-color: var(--focus);
+}
+.iconbtn[aria-pressed="true"] {
+  border-color: var(--made);
+  color: var(--made);
+  box-shadow: inset 0 0 12px rgba(255, 157, 92, 0.15);
+}
+
+.search input {
+  background: rgba(0, 0, 0, 0.36);
+}
+.search input:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(255, 207, 154, 0.09);
+}
+.results {
+  background: rgba(18, 15, 12, 0.97);
+  border-radius: 8px;
+  backdrop-filter: blur(12px);
+}
+.results button:hover,
+.results button[data-active="true"] {
+  background: rgba(255, 196, 128, 0.1);
+}
+.results .rt {
+  color: var(--ink);
+}
+
+/* ── stage: night field, faint grid, drifting dust ────────────────────── */
+
+.stage {
+  background:
+    linear-gradient(rgba(255, 200, 140, 0.022) 1px, transparent 1px) 0 0 / 38px 38px,
+    linear-gradient(90deg, rgba(255, 200, 140, 0.022) 1px, transparent 1px) 0 0 / 38px 38px,
+    radial-gradient(850px 620px at 18% 10%, rgba(128, 74, 30, 0.17), transparent 70%),
+    radial-gradient(720px 540px at 86% 88%, rgba(46, 66, 112, 0.11), transparent 72%),
+    linear-gradient(160deg, #0b0a09, #070707 55%, #0b0908);
+}
+
+/* motes caught in the lamp light */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 216, 170, 0.5) 0 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(255, 180, 110, 0.28) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle, rgba(160, 196, 255, 0.22) 0 1px, transparent 1.9px);
+  background-size: 140px 140px, 230px 230px, 330px 330px;
+  background-position: 0 0, 48px 86px, 132px 24px;
+  opacity: 0.5;
+  animation: dust-drift 96s linear infinite alternate;
+}
+@keyframes dust-drift {
+  to {
+    transform: translate3d(-70px, -96px, 0);
+  }
+}
+
+.stage svg.board {
+  z-index: 2;
+}
+
+/* ── edges: light trails ───────────────────────────────────────────────── */
+
+.edge {
+  stroke: rgba(255, 205, 150, 0.26);
+  stroke-width: 1.3;
+}
+.edge.on {
+  stroke: rgba(255, 207, 154, 0.62);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 3px rgba(255, 176, 96, 0.28));
+}
+.edge.dim {
+  opacity: 0.13;
+}
+.xedge {
+  stroke: rgba(255, 205, 150, 0.3);
+  opacity: 0.6;
+}
+
+/* ── boxes: pools of light ─────────────────────────────────────────────── */
+
+.box .plate {
+  fill: rgba(22, 19, 15, 0.9);
+  stroke: rgba(255, 196, 128, 0.26);
+  stroke-width: 1.2;
+  filter:
+    drop-shadow(0 0 10px rgba(255, 170, 90, 0.14))
+    drop-shadow(0 0 26px rgba(255, 140, 60, 0.07));
+  transition: fill 140ms ease, stroke 140ms ease, filter 220ms ease;
+}
+.box:hover .plate {
+  stroke: rgba(255, 207, 154, 0.8);
+  filter:
+    drop-shadow(0 0 14px rgba(255, 178, 96, 0.3))
+    drop-shadow(0 0 40px rgba(255, 140, 60, 0.14));
+}
+.box.sel .plate {
+  stroke: var(--focus);
+  stroke-width: 2.1;
+  fill: rgba(44, 32, 19, 0.95);
+  filter:
+    drop-shadow(0 0 14px rgba(255, 178, 96, 0.45))
+    drop-shadow(0 0 48px rgba(255, 140, 60, 0.24));
+}
+.box.focusnode .plate {
+  stroke: rgba(255, 207, 154, 0.72);
+  stroke-width: 1.8;
+  filter:
+    drop-shadow(0 0 12px rgba(255, 178, 96, 0.3))
+    drop-shadow(0 0 34px rgba(255, 140, 60, 0.16));
+}
+.box.dim .plate {
+  filter: none;
+}
+.box .badge,
+.box .count,
+.box .m {
+  fill: var(--ink-3);
+}
+.box .knob {
+  fill: var(--made);
+}
+.box:hover .knob,
+.box.sel .knob {
+  fill: var(--focus);
+}
+.box.piece .plate {
+  fill: rgba(30, 25, 19, 0.93);
+}
+
+/* ── landing: a lamp in the dark ──────────────────────────────────────── */
+
+.landing {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(9, 8, 7, 0.93) 0%,
+    rgba(7, 6, 6, 0.95) 55%,
+    rgba(4, 4, 4, 0.98) 100%
+  );
+  backdrop-filter: blur(2px);
+}
+.landing .inner {
+  position: relative;
+}
+/* warm bloom */
+.landing .inner::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 460px;
+  height: 460px;
+  max-width: 90vw;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 174, 92, 0.2) 0%,
+    rgba(255, 138, 58, 0.06) 42%,
+    transparent 70%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: -1;
+}
+/* horizontal lens flare */
+.landing .inner::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(84vw, 720px);
+  height: 1px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, transparent, rgba(255, 207, 154, 0.5), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+.landing h1,
+.landing h1 em {
+  color: var(--ink);
+}
+.landing h1 em {
+  color: var(--ink-3);
+}
+.landing p {
+  color: var(--ink-2);
+}
+.landing .hint {
+  color: var(--focus);
+}
+.landing .keys span {
+  border-color: var(--rule);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* ── chrome ────────────────────────────────────────────────────────────── */
+
+.floater,
+.legend .lanes,
+.minimap,
+.statusbar {
+  background: var(--glass);
+  border-color: var(--rule);
+  box-shadow: 0 8px 26px -14px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(10px);
+}
+.floater button:hover:not(:disabled) {
+  background: var(--focus);
+  color: #1b0d05;
+}
+.floater .lbl {
+  color: var(--focus);
+}
+.legend .lanes i {
+  box-shadow: 0 0 7px currentColor;
+}
+.minimap .mm-box {
+  fill: rgba(255, 196, 128, 0.24);
+}
+.minimap .mm-box.on {
+  fill: var(--focus);
+}
+.minimap .mm-view {
+  fill: rgba(255, 157, 92, 0.11);
+  stroke: var(--made);
+}
+.peek {
+  background: rgba(20, 16, 12, 0.97);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.peek b {
+  color: var(--focus);
+  opacity: 0.7;
+}
+
+/* ── panels ────────────────────────────────────────────────────────────── */
+
+.sheet {
+  background: var(--card);
+  border-left-color: var(--rule);
+  box-shadow: -30px 0 60px -40px rgba(0, 0, 0, 0.9);
+}
+.sheet h2 {
+  color: var(--ink);
+}
+.sheet h3,
+.list li .n,
+.struct b,
+.reader .closebar .k,
+.archive .ad {
+  color: var(--focus);
+}
+.note {
+  border-left-color: var(--made);
+}
+.badge {
+  background: var(--paper-2);
+  border-color: var(--rule);
+  color: var(--ink-2);
+}
+.badge.explore {
+  background: var(--explore-soft);
+  border-color: rgba(138, 180, 255, 0.32);
+  color: #bcd2ff;
+}
+.badge.made {
+  background: var(--made-soft);
+  border-color: rgba(255, 157, 92, 0.32);
+  color: #ffc094;
+}
+.badge.shared {
+  background: var(--shared-soft);
+  border-color: rgba(127, 212, 180, 0.32);
+  color: #a9e8d0;
+}
+.badge.warn {
+  background: rgba(255, 196, 92, 0.13);
+  border-color: rgba(255, 196, 92, 0.32);
+  color: #ffd68a;
+}
+
+.chip {
+  background: var(--paper-2);
+  border-color: var(--rule);
+}
+.chip:hover {
+  background: var(--focus);
+  color: #1b0d05;
+  border-color: var(--focus);
+}
+.chip.primary {
+  background: var(--made);
+  color: #1b0d05;
+  border-color: var(--made);
+}
+.chip.primary:hover {
+  background: #ffb884;
+  border-color: #ffb884;
+}
+
+.linkrow a {
+  background: var(--paper-2);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+.linkrow a:hover {
+  background: var(--focus);
+  color: #1b0d05;
+  border-color: var(--focus);
+}
+.linkrow a:hover span {
+  color: rgba(27, 13, 5, 0.65);
+}
+
+.proof button,
+.proof a,
+.struct,
+.compose,
+.field input,
+.field select,
+.field textarea {
+  background: var(--paper-2);
+}
+.proof button:hover,
+.proof a:hover,
+.archive button:hover {
+  border-color: var(--focus);
+  background: rgba(255, 207, 154, 0.07);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--focus);
+  background: var(--paper-2);
+  box-shadow: 0 0 0 3px rgba(255, 207, 154, 0.08);
+}
+.btn {
+  border-color: #ffb070;
+  background: linear-gradient(180deg, #ffb070, #ef8a3d);
+  color: #1b0d05;
+  font-weight: 700;
+}
+.btn:hover {
+  background: #ffc48f;
+  border-color: #ffc48f;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule);
+  font-weight: 500;
+}
+.btn.ghost:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* ── reader ────────────────────────────────────────────────────────────── */
+
+.overlay {
+  background: rgba(3, 3, 3, 0.68);
+}
+.reader {
+  background: #0c0a09;
+  box-shadow: -40px 0 80px -50px rgba(0, 0, 0, 0.95);
+}
+.reader .closebar {
+  background: color-mix(in srgb, #0c0a09 92%, transparent);
+}
+.reader h1 {
+  color: var(--ink);
+}
+.reader .text {
+  color: #ded5c5;
+}
+.archive button {
+  background: var(--paper-2);
+}
+.archive .at {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage::before {
+    animation: none;
+  }
+}

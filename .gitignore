@@ -1,0 +1,7 @@
+node_modules/
+dist/
+ChatGPT Image*.png
+*.mm
+.openchamber/
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,241 @@
+/* ── persistent mode chrome ──────────────────────────────────────────────
+   Loaded after every mode's own stylesheet. Provides the shared mode
+   selector (rail / FAB), cross-mode chips, and per-mode body overrides
+   keyed off body[data-mode] (set by Shell). */
+
+:root {
+  --mode-rail-bg: rgba(8, 11, 18, 0.82);
+  --mode-rail-line: rgba(255, 255, 255, 0.14);
+  --mode-ink: #e8e4d8;
+  --mode-ink-dim: rgba(232, 228, 216, 0.55);
+  --mode-accent: #e8c47a;
+  --mode-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+/* ── desktop rail ── */
+.mode-rail {
+  position: fixed;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0;
+  background: var(--mode-rail-bg);
+  border: 1px solid var(--mode-rail-line);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.mode-rail__cap {
+  width: 1px;
+  height: 10px;
+  background: var(--mode-rail-line);
+}
+
+.mode-rail__btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 58px;
+  padding: 9px 0 7px;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--mode-ink-dim);
+  font-family: var(--mode-font-mono);
+}
+
+.mode-rail__btn:hover,
+.mode-rail__btn:focus-visible {
+  color: var(--mode-ink);
+  outline: none;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mode-rail__btn.is-current {
+  color: var(--mode-accent);
+}
+
+.mode-rail__glyph {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.mode-rail__label {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mode-rail__dot {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--mode-accent);
+}
+
+/* ── mobile FAB (hidden on desktop) ── */
+.mode-fab {
+  display: none;
+}
+
+/* ── cross-mode chips ── */
+.mc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--mode-rail-line);
+}
+
+.mc-row__label {
+  font-family: var(--mode-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--mode-ink-dim);
+}
+
+.mc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--mode-rail-line);
+  border-radius: 999px;
+  color: var(--mode-ink);
+  font-family: var(--mode-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.mc-chip:hover,
+.mc-chip:focus-visible {
+  border-color: var(--mode-accent);
+  background: rgba(232, 196, 122, 0.1);
+  outline: none;
+}
+
+/* ── per-mode body contract ──
+   Each mode's stylesheet may assume it owns the document; data-mode
+   reconciles the conflicts when all four live in one SPA. */
+.mode-root {
+  height: 100%;
+}
+
+body[data-mode="universe"] {
+  background: #04060c;
+  overflow: hidden;
+  height: 100%;
+}
+
+body[data-mode="map"] {
+  overflow: hidden;
+  height: 100%;
+}
+
+body[data-mode="rpg"] {
+  overflow: hidden;
+  height: 100%;
+}
+
+body[data-mode="editorial"] {
+  overflow-x: hidden;
+}
+
+@media (max-width: 860px) {
+  .mode-rail {
+    display: none;
+  }
+
+  .mode-fab {
+    display: block;
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 2100;
+  }
+
+  .mode-fab__btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--mode-rail-bg);
+    border: 1px solid var(--mode-rail-line);
+    color: var(--mode-accent);
+    font-size: 16px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .mode-fab__menu {
+    position: absolute;
+    right: 0;
+    bottom: 54px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+    padding: 6px;
+    background: var(--mode-rail-bg);
+    border: 1px solid var(--mode-rail-line);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .mode-fab__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    padding: 9px 10px;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    color: var(--mode-ink-dim);
+    font-family: var(--mode-font-mono);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mode-fab__item.is-current {
+    color: var(--mode-accent);
+  }
+
+  .mode-fab__glyph {
+    width: 18px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .mode-fab__label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .mode-fab__hint {
+    display: block;
+    font-size: 9px;
+    color: var(--mode-ink-dim);
+    letter-spacing: 0.02em;
+  }
+}

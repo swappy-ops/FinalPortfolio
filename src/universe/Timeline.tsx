@@ -1,0 +1,93 @@
+/* The shared timeline — one slider that drives the visible historical
+   state of the Universe (and dims the Map's records). Vertical on
+   desktop, horizontal on mobile. Milestones come from the archive's own
+   chronology; approximate periods stay approximate. */
+
+import React, { useCallback, useRef } from "react";
+import { TIMELINE_MAX, TIMELINE_MIN, setTimelineYear, useTimelineYear } from "../model/store";
+import { TIMELINE_MILESTONES } from "../model/registry";
+
+const YEARS: number[] = [...new Set(TIMELINE_MILESTONES.map((m) => m.year))].sort((a, b) => a - b);
+
+export function Timeline() {
+  const year = useTimelineYear();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+
+  const apply = useCallback((clientX: number, clientY: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const vertical = r.height >= r.width;
+    const frac = vertical
+      ? 1 - (clientY - r.top) / r.height
+      : (clientX - r.left) / r.width;
+    const v = TIMELINE_MIN + Math.min(1, Math.max(0, frac)) * (TIMELINE_MAX - TIMELINE_MIN);
+    setTimelineYear(Math.round(v));
+  }, []);
+
+  const nearestMilestone = useCallback(() => {
+    const past = TIMELINE_MILESTONES.filter((m) => m.year <= year);
+    return past.length ? past[past.length - 1] : TIMELINE_MILESTONES[0];
+  }, [year]);
+
+  const pct = ((year - TIMELINE_MIN) / (TIMELINE_MAX - TIMELINE_MIN)) * 100;
+  const ms = nearestMilestone();
+
+  return (
+    <div className="u-timeline" role="group" aria-label="Timeline — drag to move through the record">
+      <div className="u-timeline__head">
+        <span className="u-timeline__year">{year}</span>
+        <span className="u-timeline__ms" title={ms?.label}>{ms?.label.split(" — ")[0] ?? ""}</span>
+      </div>
+      <div
+        ref={trackRef}
+        className="u-timeline__track"
+        onPointerDown={(e) => {
+          dragging.current = true;
+          (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+          apply(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (dragging.current) apply(e.clientX, e.clientY);
+        }}
+        onPointerUp={() => {
+          dragging.current = false;
+        }}
+        onPointerCancel={() => {
+          dragging.current = false;
+        }}
+      >
+        <div className="u-timeline__rail" />
+        <div className="u-timeline__fill" style={{ "--p": `${pct}%` } as React.CSSProperties} />
+        <div className="u-timeline__thumb" style={{ "--p": `${pct}%` } as React.CSSProperties} />
+        {YEARS.map((y) => {
+          const p = ((y - TIMELINE_MIN) / (TIMELINE_MAX - TIMELINE_MIN)) * 100;
+          return (
+            <span
+              key={y}
+              className={`u-timeline__tick${y <= year ? " is-past" : ""}`}
+              style={{ "--p": `${p}%` } as React.CSSProperties}
+              aria-hidden="true"
+            >
+              <i />
+              <b>{String(y).slice(2)}</b>
+            </span>
+          );
+        })}
+        <input
+          className="u-timeline__native"
+          type="range"
+          min={TIMELINE_MIN}
+          max={TIMELINE_MAX}
+          step={1}
+          value={year}
+          onChange={(e) => setTimelineYear(Number(e.target.value))}
+          aria-label={`Timeline year: ${year}. ${ms?.label ?? ""}`}
+          aria-valuetext={`${year}, ${ms?.label ?? ""}`}
+        />
+      </div>
+      <span className="u-timeline__cap">NOW</span>
+    </div>
+  );
+}
