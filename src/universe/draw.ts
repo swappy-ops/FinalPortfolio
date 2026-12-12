@@ -593,6 +593,9 @@ function drawLabels(d: DrawContext): void {
   } catch {
     /* older browsers */
   }
+  /* label placement with collision avoidance: right side if it fits,
+     else left side, else omitted at this zoom (hover/selection shows it) */
+  const placed: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
   const draw = (b: Body, size: number, gap: number, dim: number) => {
     const a = labelAlphaFor(d, b);
     if (a <= 0.02) return;
@@ -600,13 +603,33 @@ function drawLabels(d: DrawContext): void {
     if (sx < -80 || sy < -30 || sx > d.w + 80 || sy > d.h + 30) return;
     const isHot = d.hoverId === b.id || d.selectedId === b.id;
     ctx.font = `${size}px "JetBrains Mono", ui-monospace, monospace`;
-    ctx.fillStyle = isHot ? `rgba(${ACCENT}, ${a})` : `rgba(${INK}, ${dim * a})`;
-    /* anchor left of the body only when the label would overflow the edge */
     const text = b.label.toUpperCase();
-    const flip = sx + gap + ctx.measureText(text).width > d.w - 6;
-    ctx.textAlign = flip ? "right" : "left";
-    ctx.fillText(text, flip ? sx - gap : sx + gap, sy);
-    ctx.textAlign = "left";
+    const tw = ctx.measureText(text).width;
+    const hh = size + 5;
+    const trySide = (left: boolean) => {
+      const x1 = left ? sx - gap - tw : sx + gap;
+      const rect = { x1, y1: sy - hh / 2, x2: x1 + tw, y2: sy + hh / 2 };
+      if (rect.x1 < 4 || rect.x2 > d.w - 4) return false;
+      for (const p of placed) {
+        if (rect.x1 < p.x2 + 3 && rect.x2 > p.x1 - 3 && rect.y1 < p.y2 + 2 && rect.y2 > p.y1 - 2) return false;
+      }
+      placed.push(rect);
+      ctx.fillStyle = isHot ? `rgba(${ACCENT}, ${a})` : `rgba(${INK}, ${dim * a})`;
+      ctx.textAlign = left ? "right" : "left";
+      ctx.fillText(text, left ? sx - gap : sx + gap, sy);
+      ctx.textAlign = "left";
+      return true;
+    };
+    if (isHot) {
+      /* the hovered/selected label always shows */
+      const flip = sx + gap + tw > d.w - 6;
+      ctx.fillStyle = `rgba(${ACCENT}, ${a})`;
+      ctx.textAlign = flip ? "right" : "left";
+      ctx.fillText(text, flip ? sx - gap : sx + gap, sy);
+      ctx.textAlign = "left";
+      return;
+    }
+    if (!trySide(false)) trySide(true);
   };
   scene.galaxies.forEach((g) => draw(g, 12, 18, 0.92));
   draw(scene.core, 13, 24, 0.95);
