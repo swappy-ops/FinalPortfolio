@@ -77,7 +77,7 @@ export function UniverseApp() {
     const { w, h } = sizeRef.current;
     // Fit each axis separately (with headroom for labels) so nothing clips
     // on square/portrait viewports, not just wide ones.
-    const kx = w / (2 * scene.radius * 1.22);
+    const kx = w / (2 * scene.radius * 1.3);
     const ky = h / (2 * scene.radius * 1.04);
     return { x: 0, y: 0, k: Math.min(kx, ky) };
   }, [scene]);
@@ -97,7 +97,7 @@ export function UniverseApp() {
   const zoomAbs = useCallback((sx: number, sy: number, k2raw: number) => {
     const cam = camRef.current;
     const { w, h } = sizeRef.current;
-    const kFit = Math.min(w / (2 * scene.radius * 1.22), h / (2 * scene.radius * 1.04));
+    const kFit = Math.min(w / (2 * scene.radius * 1.3), h / (2 * scene.radius * 1.04));
     const kMin = kFit * 0.55;
     const k2 = clamp(k2raw, kMin, 6.5);
     const wx = (sx - w / 2) / cam.k + cam.x;

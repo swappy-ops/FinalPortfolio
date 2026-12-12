@@ -601,10 +601,11 @@ function drawLabels(d: DrawContext): void {
     const isHot = d.hoverId === b.id || d.selectedId === b.id;
     ctx.font = `${size}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.fillStyle = isHot ? `rgba(${ACCENT}, ${a})` : `rgba(${INK}, ${dim * a})`;
-    /* near the right edge, anchor the label to the left of its body */
-    const flip = sx > d.w * 0.62;
+    /* anchor left of the body only when the label would overflow the edge */
+    const text = b.label.toUpperCase();
+    const flip = sx + gap + ctx.measureText(text).width > d.w - 6;
     ctx.textAlign = flip ? "right" : "left";
-    ctx.fillText(b.label.toUpperCase(), flip ? sx - gap : sx + gap, sy);
+    ctx.fillText(text, flip ? sx - gap : sx + gap, sy);
     ctx.textAlign = "left";
   };
   scene.galaxies.forEach((g) => draw(g, 12, 18, 0.92));
