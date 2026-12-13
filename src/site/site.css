@@ -384,12 +384,11 @@ html { scrollbar-color: var(--ink4) transparent; }
 .feature--lead .feature__top, .feature--wide .feature__top { width: 100%; flex: none; margin-bottom: 0; }
 .feature--lead .plate, .feature--wide .plate { flex: 1.15; min-width: 0; }
 .feature--lead .feature__body, .feature--wide .feature__body { flex: 1; align-self: center; }
-/* Reading order is text → plate (DOM); these orders restore the original
-   side-by-side arrangement (lead: plate left, wide: plate right). */
-.feature--lead .plate { order: 1; }
-.feature--lead .feature__body { order: 2; }
-.feature--wide .feature__body { order: 1; }
-.feature--wide .plate { order: 2; }
+/* Text-first, visually as well as in reading order: on desktop lead and
+   wide cards alike render title + description before the plate (body
+   left, plate right). Card dimensions are unchanged. */
+.feature--lead .feature__body, .feature--wide .feature__body { order: 1; }
+.feature--lead .plate, .feature--wide .plate { order: 2; }
 .feature__top {
   display: flex; justify-content: space-between; align-items: center; gap: 14px;
   font-size: 9px; color: var(--ink3); margin-bottom: 12px;

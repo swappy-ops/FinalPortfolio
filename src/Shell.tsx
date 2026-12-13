@@ -55,9 +55,14 @@ export default function Shell() {
     if (mode === "map") document.title = "Map — Swapnil S. Karki";
   }, [mode]);
 
-  /* Editorial consumes the selection's own page when it mounts at a mode
-     root (reload on /portfolio with a live selection, or arrival from
-     another mode). Deep editorial URLs always win. */
+  /* Editorial shows the URL's own page. The redirect below only fires at
+     other modes' roots ("/universe", "/map", …) — paths that mount their
+     own modes, so in practice cross-mode entity landings arrive via the
+     bridge (src/model/bridge.ts) navigating straight to editorialRoute.
+     "/" and "/portfolio" are deliberately NOT redirect roots: a fresh
+     visit, a reload, or tapping Editorial in the mode selector must show
+     the home, never jump to a remembered selection. Deep editorial URLs
+     always win over any selection. */
   const editorialPath = useMemo(() => {
     const p = stripBase(path).replace(/\/+$/, "") || "/";
     const e = entity(selection);

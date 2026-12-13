@@ -540,17 +540,16 @@ const creative: BoardNode[] = [
   },
   {
     id: "mautkamela",
-    title: "maut ka mela (jashn-e-mrityu)",
+    title: "maut ka mela",
     kind: "item",
     lens: "explore",
     peek: "Immersive Next.js cognitive experience — a Hindi/Roman poetic mental space on life & death.",
     badge: "VERIFIED",
     status: "verified",
     summary: [
-      "Immersive Next.js cognitive web experience (Framer Motion, Tone.js, Zustand, Tailwind): a Hindi/Roman poetic 'mental space' on life and death that the visitor inhabits rather than browses — deliberately no hero or CTA. Repo jashn-e-mrityu.",
+      "Immersive Next.js cognitive web experience (Framer Motion, Tone.js, Zustand, Tailwind): a Hindi/Roman poetic 'mental space' on life and death that the visitor inhabits rather than browses — deliberately no hero or CTA.",
       "Daybook source poems: 'Maut ka mela' (2025-06-23 and 2025-06-20 entries) and 'maut ka mela pt. II' (2026-05-25). Creative kin to AUDITORIUM, a distinct build.",
     ],
-    links: [{ label: "GitHub", url: "https://github.com/swappy-ops/jashn-e-mrityu" }],
     related: [
       "p-2025-06-23-maut-ka-mela",
       "p-2025-06-20-maut-ka-mela",
@@ -769,7 +768,7 @@ export const ROOT: BoardNode = {
       date: "music · film · visual · creative tech",
       peek: "AUDITORIUM, maut ka mela, psytrance × spoken word, video work, production gear.",
       summary: [
-        "Music production and audio, film and video, visual communication and creative technology: AUDITORIUM, maut ka mela (jashn-e-mrityu), Psytrance × Spoken Word ('Fallacy of Belief in a System'), YouTube music & video roles, and the production setup behind them.",
+        "Music production and audio, film and video, visual communication and creative technology: AUDITORIUM, maut ka mela, Psytrance × Spoken Word ('Fallacy of Belief in a System'), YouTube music & video roles, and the production setup behind them.",
       ],
       children: creative,
       related: ["writing", "svc-music"],

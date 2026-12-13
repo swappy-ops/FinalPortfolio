@@ -203,7 +203,7 @@ function Art({ project }: { project: Project }) {
           </g>
         ))}
         <text className="big" x="320" y="110" textAnchor="middle">maut ka mela</text>
-        <text x="320" y="372" textAnchor="middle">JASHN-E-MRITYU · NO HERO, NO CTA</text>
+        <text x="320" y="372" textAnchor="middle">NO HERO, NO CTA</text>
       </svg>
     );
   }

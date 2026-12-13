@@ -65,7 +65,7 @@ CONFIRMED = stated by Swapnil or verified live/GitHub · PROPOSED = dashed box, 
 ### Creative Practice & Media
 - Psytrance × Spoken Word — personal production 2025: dark psytrance 135 BPM in FL Studio/Serum, three-voice ElevenLabs narration for spoken-word AI collaboration. User-confirmed 2026-12-10: this psytrance track is 'Fallacy of Belief in a System'.
 - AUDITORIUM — long-form theatrical/spoken-word music project: four-movement English + Hindi/Urdu monologue concept, sample-based hip-hop and strings; archetypes Observer / Auditorium / Gambler-Lover-Thinker. Daybook linkage: titled pieces "Gambler, Lover and Thinker" (2026-09-28), "Gamblers (pt.2)", "AUD" (2025-10-25). Evolving project.
-- maut ka mela (jashn-e-mrityu) — VERIFIED GitHub. Immersive Next.js cognitive web experience (Framer Motion, Tone.js, Zustand, Tailwind): Hindi/Roman poetic "mental space" on life & death, deliberately no hero/CTA. Daybook source poems: "Maut ka mela" (2025-06-23 and 2025-06-20 entries) and "maut ka mela pt. II" (2026-05-25).
+- maut ka mela — VERIFIED. Immersive Next.js cognitive web experience (Framer Motion, Tone.js, Zustand, Tailwind): Hindi/Roman poetic "mental space" on life & death, deliberately no hero/CTA. Daybook source poems: "Maut ka mela" (2025-06-23 and 2025-06-20 entries) and "maut ka mela pt. II" (2026-05-25).
 - YouTube Music & Video Work — resume roles: 2nd Assistant Director (music video); Video Editor (music video); Director/Audio/Editor (interview). Specific titles/dates not supplied.
 - Music Production & Audio — FL Studio, Ableton Live, Serum; sound design, spoken-word production, audiovisual storytelling. HD560S/MiniLab 3 are workflow context, not portfolio achievements.
 ### Skills & Tooling

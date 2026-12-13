@@ -136,7 +136,6 @@ const FACT_LABEL: Record<string, string> = {
 
 const LINK_LABEL: Record<string, string> = {
   workgraph: "Live and source",
-  mautkamela: "Source repository",
   lifeos: "Repositories",
   projskep: "Repository and homepage",
   psytrance: "Listen",
