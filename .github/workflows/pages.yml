@@ -27,7 +27,7 @@ jobs:
       - name: Build (project subpath)
         run: npm run build
         env:
-          VITE_BASE: /SpacePortfolio/
+          VITE_BASE: /FinalPortfolio/
       - name: SPA fallback for deep links
         run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5

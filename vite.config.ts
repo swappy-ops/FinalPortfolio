@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 
 export default defineConfig({
-  // "/SpacePortfolio/" for the GitHub Pages build (CI sets VITE_BASE);
+  // "/FinalPortfolio/" for the GitHub Pages build (CI sets VITE_BASE);
   // "/" locally and on root deployments (Vercel/Netlify).
   base: process.env.VITE_BASE ?? "/",
   plugins: [react()],

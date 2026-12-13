@@ -114,7 +114,7 @@ export function useTimelineYear(): number {
 
 const NAVIGATE_EVENT = "universe:navigate";
 
-/** Deployment subpath ("" locally, "/SpacePortfolio" on GitHub Pages). */
+/** Deployment subpath ("" locally, "/FinalPortfolio" on GitHub Pages). */
 export const BASE_PATH = (import.meta.env.BASE_URL ?? "/").replace(/\/+$/, "");
 
 export function withBase(path: string): string {

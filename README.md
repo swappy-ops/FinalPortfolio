@@ -29,8 +29,8 @@ npm run build  # type-check + production build to dist/
 ```
 
 - **GitHub Pages** — push to `main`; `.github/workflows/pages.yml` builds with
-  `VITE_BASE=/SpacePortfolio/` and deploys. Live at
-  <https://swappy-ops.github.io/SpacePortfolio/>.
+  `VITE_BASE=/FinalPortfolio/` and deploys. Live at
+  <https://swappy-ops.github.io/FinalPortfolio/>.
 - **Vercel / Netlify** — import the repo; `vercel.json` / `public/_redirects`
   provide the SPA fallback. Build with the default base `/`.
 
