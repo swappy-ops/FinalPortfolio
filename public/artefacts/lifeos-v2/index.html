@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeOS v2 — Telemetry Interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg0: #080b0f;
+    --bg1: #0d1117;
+    --bg2: #111820;
+    --bg3: #161e2a;
+    --bg4: #1c2636;
+    --border: rgba(99,153,255,0.12);
+    --border2: rgba(99,153,255,0.22);
+    --accent: #3d8bff;
+    --accent2: #00e5a0;
+    --accent3: #f5a623;
+    --accent4: #ff6b6b;
+    --text0: #e8f0fe;
+    --text1: #a8b8d0;
+    --text2: #5a7090;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+    --green: #00e5a0;
+    --yellow: #f5a623;
+    --blue: #3d8bff;
+    --red: #ff6b6b;
+    --purple: #a78bfa;
+  }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg0);
+    color: var(--text0);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    background: var(--bg1);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    z-index: 100;
+    -webkit-app-region: drag;
+  }
+
+  #logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    -webkit-app-region: no-drag;
+  }
+
+  #cmdwrap {
+    flex: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    position: relative;
+    -webkit-app-region: no-drag;
+  }
+
+  #cmdinput {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text0);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 9px 52px 9px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #cmdinput:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(61,139,255,0.15);
+  }
+  #cmdinput::placeholder { color: var(--text2); }
+
+  #cmdkbd {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text2);
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 5px;
+    pointer-events: none;
+  }
+
+  #cmdstatus {
+    font-family: var(--mono);
+    font-size: 11px;
+    min-width: 210px;
+    text-align: right;
+    -webkit-app-region: no-drag;
+  }
+  .status-idle    { color: var(--text2); }
+  .status-loading { color: var(--accent3); }
+  .status-success { color: var(--accent2); }
+  .status-error   { color: var(--accent4); }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; flex: 1; overflow: hidden; }
+
+  #sidebar {
+    width: 56px;
+    background: var(--bg1);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .nav-btn {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    background: transparent; border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+    color: var(--text2);
+  }
+  .nav-btn:hover  { background: var(--bg3); color: var(--text1); }
+  .nav-btn.active { background: var(--bg3); color: var(--accent); }
+  .nav-btn svg { width: 18px; height: 18px; }
+
+  .nav-divider { width: 28px; height: 1px; background: var(--border); margin: 4px 0; }
+
+  #main { flex: 1; display: flex; overflow: hidden; }
+
+  /* ── PANELS ── */
+  #timeline-panel {
+    flex: 1.4;
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  #right-col {
+    flex: 1;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel { display: flex; flex-direction: column; overflow: hidden; }
+
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg1);
+  }
+
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .panel-title .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  .panel-actions { display: flex; gap: 6px; }
+
+  .pill {
+    font-family: var(--mono); font-size: 10px;
+    padding: 2px 8px; border-radius: 100px;
+    border: 1px solid var(--border2);
+    color: var(--text2); cursor: pointer; background: transparent;
+    transition: all 0.15s;
+  }
+  .pill:hover, .pill.active { border-color: var(--accent); color: var(--accent); }
+
+  .panel-body { flex: 1; overflow-y: auto; padding: 12px; }
+  .panel-body::-webkit-scrollbar { width: 3px; }
+  .panel-body::-webkit-scrollbar-track { background: transparent; }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ── EVENTS ── */
+  .day-group { margin-bottom: 16px; }
+  .day-label {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text2); letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .day-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .event-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .event-card::before {
+    content:'';
+    position: absolute; left:0; top:0; bottom:0;
+    width: 2px; border-radius: 2px 0 0 2px;
+  }
+  .event-card:hover { background: var(--bg3); border-color: var(--border2); }
+  .event-card.new-event { animation: slideIn 0.3s ease; border-color: var(--accent2); }
+  @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+  .event-card.domain-fitness::before { background: var(--green); }
+  .event-card.domain-finance::before { background: var(--yellow); }
+  .event-card.domain-work::before    { background: var(--blue); }
+  .event-card.domain-health::before  { background: var(--purple); }
+  .event-card.domain-general::before { background: var(--text2); }
+
+  .event-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 8px; margin-bottom: 4px;
+  }
+  .event-summary { font-size: 13px; color: var(--text0); line-height: 1.4; }
+  .event-time { font-family: var(--mono); font-size: 10px; color: var(--text2); white-space: nowrap; flex-shrink: 0; }
+  .event-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .tag { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 3px; border: 1px solid; }
+  .tag.fitness { color:var(--green);  border-color:rgba(0,229,160,0.3);  background:rgba(0,229,160,0.06); }
+  .tag.finance { color:var(--yellow); border-color:rgba(245,166,35,0.3); background:rgba(245,166,35,0.06); }
+  .tag.work    { color:var(--blue);   border-color:rgba(61,139,255,0.3); background:rgba(61,139,255,0.06); }
+  .tag.health  { color:var(--purple); border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.06); }
+  .tag.general { color:var(--text2);  border-color:var(--border);        background:var(--bg3); }
+
+  .event-payload {
+    display: none; margin-top: 8px;
+    background: var(--bg0); border: 1px solid var(--border); border-radius: 4px;
+    padding: 8px; font-family: var(--mono); font-size: 11px;
+    color: var(--text1); line-height: 1.6; max-height: 120px; overflow-y: auto;
+  }
+  .event-payload.visible { display: block; }
+
+  /* ── AGENTS ── */
+  #agents-panel { border-bottom: 1px solid var(--border); flex-shrink: 0; }
+
+  .agent-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .agent-row:last-child { border-bottom: none; }
+  .agent-row.triggered { background: rgba(0,229,160,0.04); }
+
+  .agent-indicator { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .agent-indicator.idle    { background: var(--text2); }
+  .agent-indicator.running { background: var(--accent2); animation: pulse 0.8s infinite; }
+
+  .agent-name { font-family: var(--mono); font-size: 11px; color: var(--text1); flex: 1; }
+  .agent-status-text { font-family: var(--mono); font-size: 10px; color: var(--text2); }
+  .agent-status-text.running { color: var(--accent2); }
+
+  /* ── INSIGHTS ── */
+  #insights-panel { flex:1; border-bottom:1px solid var(--border); overflow:hidden; display:flex; flex-direction:column; }
+
+  .insight-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .insight-item:last-child { border-bottom: none; }
+  .insight-icon {
+    width:20px; height:20px; border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; font-size:11px;
+  }
+  .insight-text { font-size:12px; color:var(--text1); line-height:1.4; }
+  .insight-text strong { color:var(--text0); font-weight:500; }
+
+  /* ── STATS ── */
+  #stats-panel { flex-shrink: 0; }
+  .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:10px 12px; }
+
+  .stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .stat-label { font-family:var(--mono); font-size:10px; color:var(--text2); letter-spacing:0.06em; margin-bottom:4px; }
+  .stat-value { font-family:var(--mono); font-size:18px; font-weight:500; color:var(--text0); line-height:1; }
+  .stat-value.green  { color: var(--green); }
+  .stat-value.yellow { color: var(--yellow); }
+  .stat-value.blue   { color: var(--blue); }
+  .stat-value.purple { color: var(--purple); }
+  .stat-delta { font-family:var(--mono); font-size:10px; margin-top:2px; color:var(--text2); }
+  .stat-delta.up { color: var(--green); }
+
+  /* ── SKELETON / ERROR ── */
+  .skeleton {
+    background: linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px; height: 12px; margin-bottom: 6px;
+  }
+  @keyframes shimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
+
+  .error-state {
+    padding:16px; text-align:center;
+    font-family:var(--mono); font-size:11px; color:var(--red);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .retry-btn {
+    font-family:var(--mono); font-size:11px; color:var(--accent);
+    background:transparent; border:1px solid var(--border2); border-radius:4px;
+    padding:4px 10px; cursor:pointer; transition:all 0.15s;
+  }
+  .retry-btn:hover { background:var(--bg3); border-color:var(--accent); }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--bg0);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999;
+  }
+  #login-screen.hidden { display: none; }
+
+  .login-box {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 32px;
+    width: 340px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .login-title {
+    font-family: var(--mono);
+    font-size: 13px; font-weight: 500;
+    color: var(--accent); letter-spacing: 0.1em;
+    text-align: center; margin-bottom: 8px;
+  }
+  .login-input {
+    width: 100%;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 6px; color: var(--text0);
+    font-family: var(--mono); font-size: 13px;
+    padding: 9px 12px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-input:focus { border-color: var(--accent); }
+  .login-input::placeholder { color: var(--text2); }
+  .login-btn {
+    width: 100%; padding: 10px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 6px;
+    font-family: var(--mono); font-size: 13px;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .login-btn:hover { opacity: 0.85; }
+  .login-err { font-family:var(--mono); font-size: 11px; color: var(--red); text-align: center; min-height: 16px; }
+  .login-skip { font-family:var(--mono); font-size:10px; color:var(--text2); text-align:center; }
+  .login-skip span { color:var(--accent); cursor:pointer; }
+  .login-skip span:hover { text-decoration: underline; }
+
+  /* ── FOCUS TIMER ── */
+  #focus-widget { padding: 10px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  #focus-display {
+    font-family: var(--mono); font-size: 22px; font-weight: 300;
+    color: var(--text0); letter-spacing: 0.08em;
+    text-align: center; margin-bottom: 8px;
+  }
+  #focus-display.running { color: var(--accent2); }
+  .focus-controls { display:flex; gap:6px; justify-content:center; }
+  .focus-btn {
+    font-family:var(--mono); font-size:10px;
+    padding:4px 12px; border-radius:4px;
+    border:1px solid var(--border2);
+    background:var(--bg3); color:var(--text1);
+    cursor:pointer; transition:all 0.15s;
+  }
+  .focus-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .focus-btn.primary { border-color:var(--accent2); color:var(--accent2); }
+  .focus-btn.primary:hover { background:rgba(0,229,160,0.1); }
+  .focus-btn.stop { border-color:var(--red); color:var(--red); }
+
+  /* ── STATUS BAR ── */
+  #statusbar {
+    height: 24px; background: var(--bg0);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 16px; gap: 20px; flex-shrink: 0;
+  }
+  .statusbar-item {
+    font-family:var(--mono); font-size:10px; color:var(--text2);
+    display:flex; align-items:center; gap:4px;
+  }
+  .statusbar-item .dot { width:5px; height:5px; border-radius:50%; }
+
+  #poll-indicator {
+    width:6px; height:6px; border-radius:50%;
+    background:var(--accent2); opacity:0; transition:opacity 0.2s;
+  }
+  #poll-indicator.flash { opacity:1; }
+
+  select {
+    font-family:var(--mono); font-size:10px;
+    background:var(--bg3); border:1px solid var(--border2);
+    color:var(--text1); border-radius:4px; padding:4px 6px; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-title">LIFE//OS v2 — AUTHENTICATE</div>
+    <input class="login-input" id="login-user" type="text" placeholder="username" autocomplete="off" />
+    <input class="login-input" id="login-pass" type="password" placeholder="password" />
+    <div class="login-err" id="login-err"></div>
+    <button class="login-btn" onclick="doLogin()">ACCESS SYSTEM</button>
+    <div class="login-skip">or <span onclick="skipLogin()">continue with mock data →</span></div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div id="logo">LIFE//OS v2</div>
+  <div id="cmdwrap">
+    <input id="cmdinput" type="text" placeholder="Log anything... (gym, ₹500 food, meeting, mood)" autocomplete="off" />
+    <span id="cmdkbd">⌘K</span>
+  </div>
+  <div id="cmdstatus" class="status-idle">● connecting...</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="sidebar">
+    <button class="nav-btn active" onclick="setView(this)" title="Timeline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+    <button class="nav-btn" onclick="setView(this)" title="Agents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </button>
+    <button class="nav-btn" onclick="setView(this)" title="Analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V10l4-4 4 4 4-8 4 4v14H4z"/></svg>
+    </button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn" onclick="refreshAll()" title="Refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4v6h6M23 20v-6h-6M20.5 9A9 9 0 0 0 5.6 5.6L1 10M23 14l-4.6 4.4A9 9 0 0 1 3.5 15"/></svg>
+    </button>
+    <button class="nav-btn" onclick="doLogout()" title="Logout" style="margin-top:auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    </button>
+  </div>
+
+  <div id="main">
+    <div id="timeline-panel" class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><div class="dot"></div>EVENT STREAM</div>
+        <div class="panel-actions">
+          <button class="pill active" onclick="filterDomain('all')">ALL</button>
+          <button class="pill" onclick="filterDomain('fitness')">FITNESS</button>
+          <button class="pill" onclick="filterDomain('finance')">FINANCE</button>
+          <button class="pill" onclick="filterDomain('work')">WORK</button>
+        </div>
+      </div>
+      <div class="panel-body" id="timeline-body"></div>
+    </div>
+
+    <div id="right-col">
+      <div id="focus-widget" class="panel">
+        <div class="panel-header"><div class="panel-title">FOCUS TIMER</div></div>
+        <div style="padding:10px 12px">
+          <div id="focus-display">25:00</div>
+          <div class="focus-controls">
+            <button class="focus-btn primary" id="focus-start-btn" onclick="toggleFocus()">START</button>
+            <button class="focus-btn" onclick="resetFocus()">RESET</button>
+            <select id="focus-duration" onchange="resetFocus()">
+              <option value="25">25 min</option>
+              <option value="50">50 min</option>
+              <option value="90">90 min</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="agents-panel" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">AGENT SWARM</div>
+          <span id="agents-active" style="font-family:var(--mono);font-size:10px;color:var(--accent2)">0 running</span>
+        </div>
+        <div class="panel-body" id="agents-body" style="padding:0 12px;max-height:140px"></div>
+      </div>
+
+      <div id="insights-panel" class="panel">
+        <div class="panel-header"><div class="panel-title">AI INSIGHTS</div></div>
+        <div class="panel-body" id="insights-body"></div>
+      </div>
+
+      <div id="stats-panel" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">DERIVED STATE</div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text2)">computed from events</span>
+        </div>
+        <div class="stats-grid" id="stats-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="statusbar">
+  <div class="statusbar-item"><div class="dot" style="background:var(--accent2)"></div><span id="event-count">0 events</span></div>
+  <div class="statusbar-item"><div id="poll-indicator"></div>AUTO-POLL 10s</div>
+  <div class="statusbar-item"><span id="last-update">–</span></div>
+  <div class="statusbar-item" style="margin-left:auto">LIFEOS v2.0 // AGENT SWARM ACTIVE</div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// CONFIG — edit these to go live
+// ══════════════════════════════════════
+const BASE_URL = 'https://lifeos-production-75bc.up.railway.app';
+const MOCK = true; // set false when backend routers are registered
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+const state = {
+  events:[], agents:[], insights:[],
+  filter:'all',
+  token: localStorage.getItem('lifeos_token') || null,
+  loading:{ events:false },
+  error:{ events:null },
+  focusRunning:false, focusSeconds:0, focusInterval:null,
+  cache:{ events:[], agents:[], insights:[] },
+};
+
+// ══════════════════════════════════════
+// MOCK DATA
+// ══════════════════════════════════════
+const MOCK_EVENTS = [
+  { id:1, timestamp:new Date(Date.now()-120000).toISOString(),    event_type:'workout',       tags:['fitness','gym'],       summary:'Morning gym session — bench press + cardio',  domain:'fitness', payload:{sets:4,reps:10,weight_kg:'80',duration:'45min',logged_at:new Date().toISOString()} },
+  { id:2, timestamp:new Date(Date.now()-3600000).toISOString(),   event_type:'expense',       tags:['finance','food'],      summary:'Lunch at Saravana Bhavan ₹340',               domain:'finance', payload:{amount:340,currency:'INR',category:'food',logged_at:new Date().toISOString()} },
+  { id:3, timestamp:new Date(Date.now()-7200000).toISOString(),   event_type:'task_complete', tags:['work','project'],      summary:'Completed API endpoint for telemetry v2',     domain:'work',    payload:{project:'LifeOS',task_id:'TSK-042',done:true} },
+  { id:4, timestamp:new Date(Date.now()-10800000).toISOString(),  event_type:'mood',          tags:['health','mood'],       summary:'Energy: high, focus: 8/10, stress: low',      domain:'health',  payload:{energy:'high',focus:8,stress:'low'} },
+  { id:5, timestamp:new Date(Date.now()-86400000).toISOString(),  event_type:'expense',       tags:['finance','transport'], summary:'Uber ride ₹180',                              domain:'finance', payload:{amount:180,currency:'INR',category:'transport'} },
+  { id:6, timestamp:new Date(Date.now()-90000000).toISOString(),  event_type:'workout',       tags:['fitness','run'],       summary:'5km morning run — 28:42',                     domain:'fitness', payload:{distance:'5km',time:'28:42',pace:'5:44/km',logged_at:new Date().toISOString()} },
+  { id:7, timestamp:new Date(Date.now()-172800000).toISOString(), event_type:'meeting',       tags:['work','meeting'],      summary:'Team standup — sprint planning Q2',            domain:'work',    payload:{duration:'45min',attendees:6,done:false} },
+];
+const MOCK_AGENTS = [
+  { name:'FinanceAgent', status:'idle', last_triggered:'2 min ago',  triggers:['finance','expense','payment'] },
+  { name:'WorkoutAgent', status:'idle', last_triggered:'1 hr ago',   triggers:['fitness','gym','run'] },
+  { name:'TaskAgent',    status:'idle', last_triggered:'2 hr ago',   triggers:['task','work','project'] },
+  { name:'MoodAgent',    status:'idle', last_triggered:'3 hr ago',   triggers:['mood','health','sleep'] },
+  { name:'InsightAgent', status:'idle', last_triggered:'10 min ago', triggers:['all'] },
+];
+const MOCK_INSIGHTS = [
+  { icon:'₹', color:'var(--yellow)', text:'Spent <strong>₹520</strong> on food & transport today — 12% above average.' },
+  { icon:'⚡', color:'var(--green)',  text:'Gym 4 days this week — <strong>on streak</strong>.' },
+  { icon:'◎', color:'var(--purple)', text:'Mood tracked 5 consecutive days. Energy peaks post-workout.' },
+  { icon:'✓', color:'var(--blue)',   text:'3 tasks completed. <strong>TaskAgent</strong> flagged 2 overdue.' },
+];
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function authHeaders() {
+  const h = { 'Content-Type':'application/json', 'Accept':'application/json' };
+  if (state.token) h['Authorization'] = 'Bearer ' + state.token;
+  return h;
+}
+
+async function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value.trim();
+  const err = document.getElementById('login-err');
+  if (!u || !p) { err.textContent = 'enter username and password'; return; }
+  err.textContent = '';
+  try {
+    const res = await fetch(BASE_URL + '/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ username:u, password:p }),
+    });
+    if (!res.ok) throw new Error('invalid credentials');
+    const data = await res.json();
+    state.token = data.access_token || data.token;
+    localStorage.setItem('lifeos_token', state.token);
+    document.getElementById('login-screen').classList.add('hidden');
+    setStatus('success','● authenticated ✓');
+    setTimeout(() => setStatus('idle','● backend: connected'), 2000);
+    refreshAll();
+  } catch(e) { err.textContent = e.message; }
+}
+
+function skipLogin() {
+  document.getElementById('login-screen').classList.add('hidden');
+  setStatus('idle','● mock mode active');
+}
+
+function doLogout() {
+  state.token = null;
+  localStorage.removeItem('lifeos_token');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+
+function checkAuth() {
+  if (MOCK) { document.getElementById('login-screen').classList.add('hidden'); return; }
+  if (state.token) document.getElementById('login-screen').classList.add('hidden');
+}
+
+// ══════════════════════════════════════
+// API
+// ══════════════════════════════════════
+function delay(ms) { return new Promise(r => setTimeout(r,ms)); }
+
+async function apiPost(path, body) {
+  if (MOCK) { await delay(900+Math.random()*400); return { ok:true }; }
+  const res = await fetch(BASE_URL+path, { method:'POST', headers:authHeaders(), body:JSON.stringify(body) });
+  if (res.status===401) { doLogout(); throw new Error('session expired — please login'); }
+  if (res.status>=500)  throw new Error('backend error, retrying...');
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+async function apiGet(path) {
+  if (MOCK) {
+    await delay(300+Math.random()*200);
+    if (path.includes('events'))    return MOCK_EVENTS;
+    if (path.includes('agents'))    return MOCK_AGENTS;
+    if (path.includes('analytics')) return MOCK_INSIGHTS;
+    return [];
+  }
+  try {
+    const res = await fetch(BASE_URL+path, { headers:authHeaders() });
+    if (res.status===401) { doLogout(); throw new Error('session expired'); }
+    if (res.status>=500)  throw new Error('backend error');
+    if (!res.ok) throw new Error('failed: '+path);
+    return res.json();
+  } catch(e) {
+    if (path.includes('events'))    return state.cache.events;
+    if (path.includes('agents'))    return state.cache.agents;
+    if (path.includes('analytics')) return state.cache.insights;
+    return [];
+  }
+}
+
+// ══════════════════════════════════════
+// COMMAND BAR
+// ══════════════════════════════════════
+const input     = document.getElementById('cmdinput');
+const cmdstatus = document.getElementById('cmdstatus');
+
+input.addEventListener('keydown', async (e) => {
+  if (e.key !== 'Enter' || !input.value.trim()) return;
+  const text = input.value.trim();
+  setStatus('loading','● processing via agents...');
+  input.disabled = true;
+  try {
+    await apiPost('/v2/telemetry/log', { input:text });
+    input.value = '';
+    setStatus('success','● event logged ✓');
+    setTimeout(() => setStatus('idle','● backend: connected'), 2500);
+    await injectOptimisticEvent(text);
+    triggerAgentFlash();
+    await refreshAll();
+  } catch(err) {
+    setStatus('error','● '+(err.message||'error'));
+    setTimeout(() => setStatus('idle','● backend: connected'), 3000);
+  } finally {
+    input.disabled = false;
+    input.focus();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); input.focus(); input.select(); }
+});
+
+function setStatus(type, text) { cmdstatus.className='status-'+type; cmdstatus.textContent=text; }
+
+// ══════════════════════════════════════
+// DOMAIN DETECTION
+// ══════════════════════════════════════
+function detectDomain(text) {
+  const t = text.toLowerCase();
+  if (/gym|workout|run|lift|cardio|exercise|walk|yoga|bench|squat|protein/.test(t)) return 'fitness';
+  if (/₹|rs |rs\.|usd|\$|spent|paid|bought|food|lunch|dinner|uber|zomato|swiggy|coffee|tea/.test(t)) return 'finance';
+  if (/meeting|task|project|code|standup|pr|deploy|work|commit|review|bug|feature/.test(t)) return 'work';
+  if (/mood|energy|sleep|stress|feel|health|meditation|tired|anxious|happy/.test(t)) return 'health';
+  return 'general';
+}
+
+async function injectOptimisticEvent(text) {
+  const domain = detectDomain(text);
+  state.events.unshift({
+    id:'opt_'+Date.now(), timestamp:new Date().toISOString(),
+    event_type:domain+'_event', tags:[domain],
+    summary:text, domain,
+    payload:{ raw_input:text, source:'command_bar' },
+    isOptimistic:true,
+  });
+  renderTimeline();
+}
+
+// ══════════════════════════════════════
+// AGENT FLASH
+// ══════════════════════════════════════
+function triggerAgentFlash() {
+  ['FinanceAgent','WorkoutAgent','TaskAgent'].forEach((name,i) => {
+    setTimeout(() => {
+      const row = document.querySelector(`[data-agent="${name}"]`);
+      if (!row) return;
+      const dot=row.querySelector('.agent-indicator'), st=row.querySelector('.agent-status-text');
+      dot.className='agent-indicator running'; st.className='agent-status-text running'; st.textContent='running';
+      row.classList.add('triggered');
+      setTimeout(() => {
+        dot.className='agent-indicator idle'; st.className='agent-status-text'; st.textContent='idle';
+        row.classList.remove('triggered');
+      }, 1800);
+    }, i*300);
+  });
+}
+
+// ══════════════════════════════════════
+// FETCH + REFRESH
+// ══════════════════════════════════════
+async function fetchEvents() {
+  state.loading.events=true;
+  try { state.events=await apiGet('/events'); state.cache.events=state.events; state.error.events=null; }
+  catch(e) { state.error.events=e.message; }
+  state.loading.events=false;
+}
+
+async function fetchAgents() {
+  try { state.agents=await apiGet('/agents/status'); state.cache.agents=state.agents; renderAgents(); } catch(e) {}
+}
+
+async function fetchInsights() {
+  try { state.insights=await apiGet('/analytics/timeline'); state.cache.insights=state.insights; renderInsights(); } catch(e) {}
+}
+
+async function refreshAll() {
+  await Promise.all([fetchEvents(), fetchAgents(), fetchInsights()]);
+  renderTimeline(); renderStats(); updateStatusBar(); flashPollIndicator();
+}
+
+function flashPollIndicator() {
+  const el=document.getElementById('poll-indicator');
+  el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),400);
+}
+
+function updateStatusBar() {
+  document.getElementById('event-count').textContent=state.events.length+' events';
+  document.getElementById('last-update').textContent='last sync: '+new Date().toLocaleTimeString();
+}
+
+// ══════════════════════════════════════
+// RENDER TIMELINE
+// ══════════════════════════════════════
+function filterDomain(domain) {
+  state.filter=domain;
+  document.querySelectorAll('.panel-actions .pill').forEach(p => {
+    p.classList.toggle('active',
+      (p.textContent==='ALL' && domain==='all') ||
+      p.textContent.toLowerCase()===domain.toLowerCase()
+    );
+  });
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const body=document.getElementById('timeline-body');
+  const evs=state.filter==='all' ? state.events : state.events.filter(e=>e.domain===state.filter);
+  if (state.loading.events && !evs.length) {
+    body.innerHTML='<div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:70%"></div>';
+    return;
+  }
+  if (state.error.events) {
+    body.innerHTML=`<div class="error-state"><span>⚠ ${state.error.events}</span><button class="retry-btn" onclick="refreshAll()">RETRY</button></div>`;
+    return;
+  }
+  if (!evs.length) {
+    body.innerHTML='<div style="padding:24px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text2)">no events yet — start logging</div>';
+    return;
+  }
+  const groups={};
+  evs.forEach(ev => { const k=new Date(ev.timestamp).toDateString(); if(!groups[k])groups[k]=[]; groups[k].push(ev); });
+  const today=new Date().toDateString(), yest=new Date(Date.now()-86400000).toDateString();
+  const lbl=k=>k===today?'TODAY':k===yest?'YESTERDAY':new Date(k).toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+  body.innerHTML=Object.entries(groups).map(([day,devs])=>`
+    <div class="day-group">
+      <div class="day-label">${lbl(day)}</div>
+      ${devs.map(renderEventCard).join('')}
+    </div>`).join('');
+}
+
+function renderEventCard(ev) {
+  const time=new Date(ev.timestamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const tags=(ev.tags||[]).map(t=>`<span class="tag ${ev.domain||'general'}">${t}</span>`).join('');
+  const payload=JSON.stringify(ev.payload||{},null,2);
+  return `
+    <div class="event-card domain-${ev.domain||'general'} ${ev.isOptimistic?'new-event':''}"
+         onclick="this.querySelector('.event-payload').classList.toggle('visible')">
+      <div class="event-top">
+        <div class="event-summary">${ev.summary}</div>
+        <div class="event-time">${time}</div>
+      </div>
+      <div class="event-meta">
+        ${tags}
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text2);margin-left:auto">${ev.event_type||'event'}</span>
+      </div>
+      <div class="event-payload"><pre>${payload}</pre></div>
+    </div>`;
+}
+
+// ══════════════════════════════════════
+// RENDER AGENTS
+// ══════════════════════════════════════
+function renderAgents() {
+  const agents=state.agents.length?state.agents:MOCK_AGENTS;
+  document.getElementById('agents-active').textContent=agents.filter(a=>a.status==='running').length+' running';
+  document.getElementById('agents-body').innerHTML=agents.map(ag=>{
+    const triggerText=Array.isArray(ag.triggers)?'watches: '+ag.triggers.join(', '):(ag.last_triggered||ag.status);
+    return `<div class="agent-row" data-agent="${ag.name}">
+      <div class="agent-indicator ${ag.status}"></div>
+      <div class="agent-name">${ag.name}</div>
+      <div class="agent-status-text ${ag.status}">${triggerText}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// RENDER INSIGHTS
+// ══════════════════════════════════════
+function renderInsights() {
+  const ins=state.insights.length?state.insights:MOCK_INSIGHTS;
+  document.getElementById('insights-body').innerHTML=ins.map(i=>`
+    <div class="insight-item">
+      <div class="insight-icon" style="background:rgba(255,255,255,0.05);color:${i.color}">${i.icon}</div>
+      <div class="insight-text">${i.text}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// RENDER STATS
+// ══════════════════════════════════════
+function renderStats() {
+  const evs=state.events;
+  const today=new Date().toDateString();
+  const todayEvs=evs.filter(e=>new Date(e.timestamp).toDateString()===today);
+  const finEvs=evs.filter(e=>e.domain==='finance');
+  const fitEvs=evs.filter(e=>e.domain==='fitness');
+  const workEvs=evs.filter(e=>e.domain==='work');
+  const spend=finEvs.reduce((s,e)=>s+(e.payload?.amount||0),0);
+  const done=evs.filter(e=>e.payload?.done===true).length;
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card">
+      <div class="stat-label">EVENTS TODAY</div>
+      <div class="stat-value blue">${todayEvs.length}</div>
+      <div class="stat-delta up">↑ live</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">SPEND ₹</div>
+      <div class="stat-value yellow">${spend}</div>
+      <div class="stat-delta">from ${finEvs.length} events</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">GYM SESSIONS</div>
+      <div class="stat-value green">${fitEvs.length}</div>
+      <div class="stat-delta up">this week</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">TASKS DONE</div>
+      <div class="stat-value purple">${done}</div>
+      <div class="stat-delta">of ${workEvs.length} work events</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════
+// FOCUS TIMER
+// ══════════════════════════════════════
+function toggleFocus() { state.focusRunning?stopFocus():startFocus(); }
+
+function startFocus() {
+  const mins=parseInt(document.getElementById('focus-duration').value);
+  state.focusSeconds=mins*60; state.focusRunning=true;
+  document.getElementById('focus-start-btn').textContent='PAUSE';
+  document.getElementById('focus-start-btn').className='focus-btn stop';
+  document.getElementById('focus-display').classList.add('running');
+  state.focusInterval=setInterval(()=>{
+    state.focusSeconds--; updateFocusDisplay();
+    if(state.focusSeconds<=0){stopFocus();logQuiet('Completed '+mins+' min focus session');}
+  },1000);
+  logQuiet('Started '+mins+' min focus session');
+}
+
+function stopFocus() {
+  clearInterval(state.focusInterval); state.focusRunning=false;
+  document.getElementById('focus-start-btn').textContent='START';
+  document.getElementById('focus-start-btn').className='focus-btn primary';
+  document.getElementById('focus-display').classList.remove('running');
+}
+
+function resetFocus() {
+  stopFocus();
+  state.focusSeconds=parseInt(document.getElementById('focus-duration').value)*60;
+  updateFocusDisplay();
+}
+
+function updateFocusDisplay() {
+  const m=Math.floor(state.focusSeconds/60), s=state.focusSeconds%60;
+  document.getElementById('focus-display').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+async function logQuiet(text) {
+  try { await apiPost('/v2/telemetry/log',{input:text}); await injectOptimisticEvent(text); triggerAgentFlash(); } catch(e){}
+}
+
+// ══════════════════════════════════════
+// NAV
+// ══════════════════════════════════════
+function setView(btn) {
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+checkAuth();
+renderAgents();
+renderInsights();
+refreshAll();
+resetFocus();
+setInterval(refreshAll, 10000);
+</script>
+</body>
+</html>

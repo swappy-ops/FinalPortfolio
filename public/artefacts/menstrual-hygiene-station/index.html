@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>मासिक धर्म और पेशाब: क्या अंतर है?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
+
+  :root {
+    --cream: #FDF6EC;
+    --dusty-rose: #E8A598;
+    --sage: #8DB5A0;
+    --warm-yellow: #F5C842;
+    --soft-blue: #A3C4D4;
+    --terracotta: #C4613A;
+    --charcoal: #2D2D2D;
+    --light-sage: #D4EAE1;
+    --light-rose: #F7DDD8;
+    --light-yellow: #FEF5C8;
+    --light-blue: #DFF0F7;
+    --myth-red: #D94F3D;
+    --fact-green: #3D8A5E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif;
+    color: var(--charcoal);
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--terracotta);
+    border-radius: 18px;
+    padding: 28px 32px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: -20px;
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .station-label {
+    display: inline-block;
+    background: var(--warm-yellow);
+    color: var(--charcoal);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 400;
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .section-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .num {
+    background: var(--terracotta);
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* ── SIMILARITIES GRID ── */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .sim-card {
+    background: var(--light-sage);
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .sim-card .icon {
+    font-size: 24px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .sim-banner {
+    background: var(--sage);
+    color: #fff;
+    text-align: center;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .compare-table th {
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 0;
+  }
+  .compare-table th:first-child {
+    background: var(--soft-blue);
+    border-radius: 10px 0 0 0;
+    width: 50%;
+  }
+  .compare-table th:last-child {
+    background: var(--dusty-rose);
+    border-radius: 0 10px 0 0;
+    width: 50%;
+  }
+  .compare-table td {
+    padding: 9px 14px;
+    vertical-align: top;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .compare-table tr:nth-child(odd) td:first-child { background: var(--light-blue); }
+  .compare-table tr:nth-child(odd) td:last-child { background: var(--light-rose); }
+  .compare-table tr:nth-child(even) td:first-child { background: #edf5f9; }
+  .compare-table tr:nth-child(even) td:last-child { background: #faeae7; }
+  .compare-table tr:last-child td:first-child { border-radius: 0 0 0 10px; }
+  .compare-table tr:last-child td:last-child { border-radius: 0 0 10px 0; }
+
+  .highlight-line {
+    background: var(--warm-yellow);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* ── PROBLEMS GRID ── */
+  .problems-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .problem-card {
+    background: var(--light-rose);
+    border-left: 4px solid var(--terracotta);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 14px;
+  }
+  .problem-card .prob-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .problem-card .prob-title .emoji { font-size: 16px; }
+  .problem-card .prob-desc {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.5;
+  }
+
+  /* ── MYTH vs FACT ── */
+  .myth-fact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .myth-fact-pair {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .myth-block {
+    background: #FDE8E5;
+    padding: 12px 14px;
+    border-left: 4px solid var(--myth-red);
+  }
+  .myth-block .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--myth-red);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .myth-block .text {
+    font-size: 12px;
+    font-weight: 600;
+    font-style: italic;
+    color: #5a2020;
+  }
+  .fact-block {
+    background: #E6F4ED;
+    padding: 12px 14px;
+    border-left: 4px solid var(--fact-green);
+  }
+  .fact-block .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--fact-green);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .fact-block .text {
+    font-size: 12px;
+    color: #1a4030;
+    line-height: 1.5;
+  }
+
+  /* ── DO'S LIST ── */
+  .dos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .do-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--light-sage);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .do-item .check {
+    background: var(--sage);
+    color: #fff;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── BIG QUESTION ── */
+  .big-question {
+    background: var(--terracotta);
+    border-radius: 18px;
+    padding: 26px 28px;
+    color: #fff;
+    margin-bottom: 18px;
+  }
+  .big-question .q-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--warm-yellow);
+    margin-bottom: 10px;
+  }
+  .big-question .q-text {
+    font-size: 18px;
+    font-weight: 800;
+    font-family: 'Baloo 2', sans-serif;
+    line-height: 1.45;
+    margin-bottom: 16px;
+  }
+  .sticker-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .sticker-option {
+    background: rgba(255,255,255,0.15);
+    border: 2px dashed rgba(255,255,255,0.4);
+    border-radius: 30px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .sticker-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 6px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 18px;
+    color: #bbb;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #e5e5e5;
+  }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="station-label">स्वास्थ्य जागरूकता स्टेशन</div>
+    <h1>मासिक धर्म और पेशाब:<br>क्या अंतर है?</h1>
+    <div class="subtitle">जब दोनों प्राकृतिक हैं — तो एक पर चुप्पी क्यों?</div>
+  </div>
+
+  <!-- SECTION 1: SIMILARITIES -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">१</span>
+      पहले समझिए: दोनों में क्या समानता है?
+    </div>
+    <div class="sim-grid">
+      <div class="sim-card">
+        <span class="icon">🌿</span>
+        शरीर की प्राकृतिक<br>प्रक्रिया है
+      </div>
+      <div class="sim-card">
+        <span class="icon">🚿</span>
+        स्वच्छता और<br>पानी जरूरी है
+      </div>
+      <div class="sim-card">
+        <span class="icon">🔒</span>
+        गोपनीयता और<br>आराम चाहिए
+      </div>
+      <div class="sim-card">
+        <span class="icon">🏥</span>
+        कोई बीमारी<br>नहीं है
+      </div>
+      <div class="sim-card">
+        <span class="icon">🚻</span>
+        शौचालय की<br>जरूरत होती है
+      </div>
+      <div class="sim-card">
+        <span class="icon">👩</span>
+        हर महिला के<br>जीवन का हिस्सा
+      </div>
+    </div>
+    <div class="sim-banner">✓ दोनों प्राकृतिक हैं — दोनों के लिए सुविधा ज़रूरी है</div>
+  </div>
+
+  <!-- SECTION 2: DIFFERENCES -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">२</span>
+      अब अंतर देखिए — और सोचिए
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>🚽 पेशाब</th>
+          <th>🩸 मासिक धर्म</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>कुछ मिनटों की प्रक्रिया</td>
+          <td>४–७ दिन तक चलती है</td>
+        </tr>
+        <tr>
+          <td>अलग उत्पाद की जरूरत नहीं</td>
+          <td>पैड / कपड़ा / कप जरूरी</td>
+        </tr>
+        <tr>
+          <td>निपटान की समस्या कम</td>
+          <td>सुरक्षित निपटान जरूरी</td>
+        </tr>
+        <tr>
+          <td>बार-बार बदलना नहीं पड़ता</td>
+          <td>हर ४–६ घंटे में बदलना जरूरी</td>
+        </tr>
+        <tr>
+          <td>सामाजिक कलंक लगभग नहीं</td>
+          <td>सामाजिक शर्म और कलंक अधिक</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="highlight-line">⚠ यहीं से स्वच्छता की जरूरत बढ़ जाती है — और सुविधाओं की कमी खतरनाक हो जाती है।</div>
+  </div>
+
+  <!-- SECTION 3: PROBLEMS -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">३</span>
+      समस्या कहाँ है? — रुकावटें जो असर डालती हैं
+    </div>
+    <div class="problems-grid">
+      <div class="problem-card">
+        <div class="prob-title"><span class="emoji">🚶‍♀️</span> शौचालय घर से बाहर</div>
+        <div class="prob-desc">लंबी दूरी के कारण पैड समय पर बदलना मुश्किल हो जाता है — संक्रमण का खतरा बढ़ता है।</div>
+      </div>
+      <div class="problem-card">
+        <div class="prob-title"><span class="emoji">💧</span> पानी की कमी</div>
+        <div class="prob-desc">हाथ और शरीर की सफाई प्रभावित होती है — जो सबसे जरूरी है।</div>
+      </div>
+      <div class="problem-card">
+        <div class="prob-title"><span class="emoji">🤐</span> शर्म और झिझक</div>
+        <div class="prob-desc">मदद माँगने में कठिनाई — जानकारी नहीं मिल पाती, गलत तरीके अपनाए जाते हैं।</div>
+      </div>
+      <div class="problem-card">
+        <div class="prob-title"><span class="emoji">❌</span> सुरक्षित निपटान नहीं</div>
+        <div class="prob-desc">इस्तेमाल किए गए पैड का गलत निपटान — संक्रमण और गंदगी का खतरा।</div>
+      </div>
+      <div class="problem-card">
+        <div class="prob-title"><span class="emoji">📚</span> सही जानकारी का अभाव</div>
+        <div class="prob-desc">गलत धारणाएँ पीढ़ी-दर-पीढ़ी चलती रहती हैं — सुधार रुक जाता है।</div>
+      </div>
+      <div class="problem-card">
+        <div class="prob-title"><span class="emoji">💸</span> आर्थिक कारण</div>
+        <div class="prob-desc">पैड की कीमत और उपलब्धता — कई परिवारों की पहुँच से बाहर।</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: MYTH vs FACT -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">४</span>
+      मिथक बनाम सच्चाई
+    </div>
+    <div class="myth-fact-grid">
+      <div class="myth-fact-pair">
+        <div class="myth-block">
+          <div class="label">मिथक</div>
+          <div class="text">"पीरियड्स में अचार छूने से वो खराब हो जाता है।"</div>
+        </div>
+        <div class="fact-block">
+          <div class="label">सच्चाई</div>
+          <div class="text">इसका कोई वैज्ञानिक आधार नहीं है। मासिक धर्म और अचार का कोई संबंध नहीं।</div>
+        </div>
+      </div>
+      <div class="myth-fact-pair">
+        <div class="myth-block">
+          <div class="label">मिथक</div>
+          <div class="text">"पीरियड्स में लड़की अशुद्ध होती है।"</div>
+        </div>
+        <div class="fact-block">
+          <div class="label">सच्चाई</div>
+          <div class="text">मासिक धर्म एक सामान्य जैविक प्रक्रिया है। इसमें अशुद्धता का कोई प्रश्न नहीं।</div>
+        </div>
+      </div>
+      <div class="myth-fact-pair">
+        <div class="myth-block">
+          <div class="label">मिथक</div>
+          <div class="text">"पीरियड्स के बारे में बात नहीं करनी चाहिए।"</div>
+        </div>
+        <div class="fact-block">
+          <div class="label">सच्चाई</div>
+          <div class="text">खुली बातचीत ही बेहतर स्वास्थ्य और सही स्वच्छता की पहली शर्त है।</div>
+        </div>
+      </div>
+      <div class="myth-fact-pair">
+        <div class="myth-block">
+          <div class="label">मिथक</div>
+          <div class="text">"पुराना कपड़ा हमेशा सुरक्षित होता है।"</div>
+        </div>
+        <div class="fact-block">
+          <div class="label">सच्चाई</div>
+          <div class="text">केवल साफ, सूखा और धूप में सुखाया हुआ कपड़ा ही सुरक्षित है।</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: DO'S -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">५</span>
+      क्या करें? — सही आदतें
+    </div>
+    <div class="dos-grid">
+      <div class="do-item">
+        <span class="check">✓</span>
+        हर ४–६ घंटे में पैड बदलें
+      </div>
+      <div class="do-item">
+        <span class="check">✓</span>
+        हाथ साबुन से धोएँ
+      </div>
+      <div class="do-item">
+        <span class="check">✓</span>
+        साफ़ पानी का उपयोग करें
+      </div>
+      <div class="do-item">
+        <span class="check">✓</span>
+        इस्तेमाल किए पैड का सुरक्षित निपटान करें
+      </div>
+      <div class="do-item">
+        <span class="check">✓</span>
+        स्वास्थ्य कार्यकर्ता से सलाह लें
+      </div>
+      <div class="do-item">
+        <span class="check">✓</span>
+        पीरियड्स पर खुलकर बात करें
+      </div>
+    </div>
+  </div>
+
+  <!-- BIG QUESTION ACTIVITY -->
+  <div class="big-question">
+    <div class="q-label">स्टेशन गतिविधि — अपनी राय दें</div>
+    <div class="q-text">
+      "अगर पेशाब के लिए हम शौचालय, पानी और सफाई को ज़रूरी मानते हैं —<br>
+      तो मासिक धर्म के लिए वही सुविधाएँ क्यों नहीं?"
+    </div>
+    <div class="sticker-label">आपके अनुसार सबसे बड़ी रुकावट क्या है? स्टिकर लगाएँ:</div>
+    <div class="sticker-row">
+      <span class="sticker-option">📚 जानकारी की कमी</span>
+      <span class="sticker-option">😶 शर्म / कलंक</span>
+      <span class="sticker-option">🚽 सुविधाओं की कमी</span>
+      <span class="sticker-option">💸 आर्थिक कारण</span>
+      <span class="sticker-option">✏ अन्य</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

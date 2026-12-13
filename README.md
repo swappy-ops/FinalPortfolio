@@ -37,3 +37,33 @@ npm run build  # type-check + production build to dist/
 Nothing is invented: every fact, date and link comes from the source archive.
 Where process material (research, sketches, flows) is missing, case studies
 say so explicitly on their process boards.
+
+## Archive additions (December 2026)
+
+Sorted from the local Downloads/College archive into the shared data model
+(Editorial, Universe, Map and RPG all pick them up automatically):
+
+- **College case studies** — `elena-tutor` (persona dashboard concept +
+  Assignments 2–3 PDFs), `healthcare-omnichannel` (submission PDF; its
+  storyboard/wireframe images were to be attached separately and are **not**
+  embedded — the case study says so), `soundcloud-analysis` (lifecycle deck +
+  UX analytics assignment), `ntcc-erickshaw` (37-page NTCC report, shipped as
+  a 5.4 MB compressed web copy of the 22 MB submitted original).
+- **Research** — `kasar-digital-twin`, the latest of the Kasar single-file
+  builds; earlier identical copies collapse into this one artefact. Also
+  `menstrual-hygiene-station`, a Hindi health-awareness station page
+  (authorship confirmed by Swapnil, Dec 2026 — the file itself carries no
+  credit line).
+- **Products** — `cognition` (COGNITION v4), `portfolio-quest` (standalone
+  HTML game), `abbys-place`, `thoda-slow` and `bhaichara-cafe` (proposal/
+  prototype builds, labelled as such). Artefact links were also added to the
+  existing WorkGraph (Nexus prototype), LifeOS (v2 HTML), Semantic
+  Observatory (Narrative System) and Stars & Pines (v3.5 site) entries.
+
+Static artefacts live in `public/artefacts/<slug>/` and are linked with
+`import.meta.env.BASE_URL`, so they resolve at both `/` and
+`/FinalPortfolio/`. Deliberately excluded: personal documents (ID/bank
+papers), other students' work found in the same folders (e.g. the Niharika
+Upadhyay NTCC report and its compressed copies), and files with no verifiable
+authorship (e.g. the Hasiru Harmony blueprint and the
+neuroinclusive/ageing research papers).

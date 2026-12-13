@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#05050f">
+<title>Swapnil Karki — Portfolio Quest</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html, body {
+    width:100%; height:100%;
+    background:#05050f;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    overflow:hidden;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    font-family:'Press Start 2P', monospace;
+  }
+
+  #gameWrapper {
+    position:relative;
+    /* Size set by JS */
+    border:3px solid #1a1a2e;
+    box-shadow:0 0 60px rgba(255,120,30,0.2), 0 0 120px rgba(60,100,255,0.12);
+    overflow:hidden;
+    background:#080810;
+    flex-shrink:0;
+  }
+
+  #gameCanvas { display:block; }
+
+  /* ── HUD ── */
+  #ui {
+    position:absolute; top:0; left:0; right:0;
+    padding:8px 12px;
+    display:flex; justify-content:space-between; align-items:flex-start;
+    pointer-events:none; z-index:10;
+    background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent);
+  }
+  .player-hud { font-size:6px; line-height:1.9; letter-spacing:0.5px; }
+  .hud-fire  { color:#ff6a00; text-shadow:0 0 10px #ff6a00; }
+  .hud-water { color:#44aaff; text-shadow:0 0 10px #44aaff; text-align:right; }
+  #roomLabel {
+    font-size:6px; color:#ffd700;
+    text-shadow:0 0 12px #ffaa00;
+    text-align:center; letter-spacing:1px; padding-top:2px;
+    max-width:200px;
+  }
+
+  /* keyboard hint — hidden on touch */
+  #kbHint {
+    position:absolute; bottom:5px; left:50%; transform:translateX(-50%);
+    font-size:5px; color:rgba(255,255,255,0.25);
+    pointer-events:none; z-index:10; white-space:nowrap; letter-spacing:0.5px;
+  }
+
+  /* ── INFO PANEL ── */
+  #infoPanel {
+    position:absolute; bottom:0; left:0; right:0;
+    background:linear-gradient(to top,rgba(4,4,18,0.99) 65%,rgba(4,4,18,0.8));
+    border-top:2px solid #252545;
+    padding:14px 20px 16px;
+    transform:translateY(100%);
+    transition:transform 0.42s cubic-bezier(0.16,1,0.3,1);
+    z-index:30; pointer-events:none;
+    max-height:52%; overflow-y:auto;
+  }
+  #infoPanel.open { transform:translateY(0); pointer-events:all; }
+  #infoPanel h2 { font-size:8px; margin-bottom:10px; letter-spacing:1.5px; }
+  #infoPanel li {
+    font-family:'VT323',monospace; font-size:19px;
+    color:#bbb; line-height:1.45; list-style:none; padding:1px 0;
+  }
+  #infoPanel li::before { content:'▸ '; color:#555; }
+  #infoPanel li.sub { padding-left:18px; color:#888; font-size:16px; }
+  #infoPanel li.sub::before { content:'  · '; }
+  #closePanel {
+    position:absolute; top:10px; right:12px;
+    background:none; border:1px solid #444; color:#888;
+    font-family:'Press Start 2P',monospace; font-size:6px;
+    padding:6px 10px; cursor:pointer;
+    transition:all 0.2s; z-index:31; min-width:44px; min-height:44px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #closePanel:hover, #closePanel:active { border-color:#ffd700; color:#ffd700; }
+
+  /* ── TITLE SCREEN ── */
+  #titleScreen {
+    position:absolute; inset:0; background:#05050f;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; z-index:100;
+    padding:16px;
+  }
+  .title-fire  { color:#ff6a00; text-shadow:0 0 30px #ff6a00,0 0 60px #ff3300; }
+  .title-water { color:#44aaff; text-shadow:0 0 30px #44aaff,0 0 60px #0066ff; }
+  #titleScreen h1 { font-size:clamp(14px,4vw,24px); letter-spacing:3px; text-align:center; line-height:1.5; }
+  .t-subtitle { font-size:clamp(5px,1.5vw,7px); color:#6688aa; letter-spacing:2px; text-align:center; }
+  .t-tagline  { font-size:clamp(4px,1.2vw,6px); color:#445566; letter-spacing:1.5px; text-align:center; }
+  #legend { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; font-size:clamp(4px,1.3vw,6px); }
+  .leg-fire  { color:#ff6a00; text-shadow:0 0 8px #ff6a00; }
+  .leg-water { color:#44aaff; text-shadow:0 0 8px #44aaff; }
+  #startBtn {
+    background:none; border:2px solid #ffd700; color:#ffd700;
+    font-family:'Press Start 2P',monospace; font-size:clamp(7px,2vw,10px);
+    padding:12px 24px; cursor:pointer;
+    animation:blink 1.1s step-end infinite; letter-spacing:2px;
+    min-width:44px; min-height:44px;
+  }
+  #startBtn:hover, #startBtn:active { background:rgba(255,215,0,0.08); animation:none; }
+  .torch-hint { font-size:clamp(4px,1.1vw,5.5px); color:#554422; letter-spacing:1px; text-align:center; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.1} }
+
+  /* ── TOUCH CONTROLS ── */
+  #touchControls {
+    position:absolute; bottom:0; left:0; right:0;
+    display:none; /* shown by JS on touch */
+    pointer-events:none; z-index:20;
+    height:140px;
+  }
+
+  /* joystick zones */
+  .joy-zone {
+    position:absolute; bottom:10px;
+    width:130px; height:120px;
+    pointer-events:all;
+  }
+  #joyLeft  { left:8px; }
+  #joyRight { right:8px; }
+
+  .joy-base {
+    position:absolute; left:50%; top:50%;
+    width:90px; height:90px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.12);
+    background:rgba(0,0,0,0.35);
+  }
+  .joy-knob {
+    position:absolute; left:50%; top:50%;
+    width:38px; height:38px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    pointer-events:none;
+  }
+  #joyLeft  .joy-knob { background:radial-gradient(circle,#ff8844,#cc3300); box-shadow:0 0 14px #ff6600; }
+  #joyRight .joy-knob { background:radial-gradient(circle,#66ccff,#1166cc); box-shadow:0 0 14px #44aaff; }
+
+  /* jump buttons */
+  .jump-btn {
+    position:absolute; bottom:85px;
+    width:52px; height:52px; border-radius:50%;
+    border:2px solid rgba(255,255,255,0.18);
+    font-size:20px;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:all; cursor:pointer;
+    transition:transform 0.08s, box-shadow 0.08s;
+    background:rgba(0,0,0,0.4);
+  }
+  #jumpFire  { left:118px; border-color:rgba(255,100,0,0.5); box-shadow:0 0 12px rgba(255,80,0,0.3); }
+  #jumpWater { right:118px; border-color:rgba(60,140,255,0.5); box-shadow:0 0 12px rgba(60,140,255,0.3); }
+  .jump-btn:active { transform:scale(0.88); }
+
+  /* player label badges over joysticks */
+  .joy-label {
+    position:absolute; top:2px; left:50%;
+    transform:translateX(-50%);
+    font-size:5px; letter-spacing:0.5px; white-space:nowrap;
+  }
+  #joyLeft  .joy-label { color:#ff8844; text-shadow:0 0 8px #ff6a00; }
+  #joyRight .joy-label { color:#66ccff; text-shadow:0 0 8px #44aaff; }
+
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:#111; }
+  ::-webkit-scrollbar-thumb { background:#333; border-radius:2px; }
+</style>
+</head>
+<body>
+<div id="gameWrapper">
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="ui">
+    <div class="player-hud hud-fire">🔥 FIRE<br>WASD</div>
+    <div id="roomLabel">DUNGEON OF SWAPNIL KARKI</div>
+    <div class="player-hud hud-water">💧 WATER<br>ARROWS</div>
+  </div>
+
+  <div id="kbHint">WASD = 🔥 · ARROWS = 💧 · WALK INTO DOORS · ESC = CLOSE</div>
+
+  <div id="infoPanel">
+    <button id="closePanel">✕ CLOSE</button>
+    <h2 id="panelTitle"></h2>
+    <ul id="panelContent"></ul>
+  </div>
+
+  <!-- Touch Controls -->
+  <div id="touchControls">
+    <!-- Fire joystick (left) -->
+    <div class="joy-zone" id="joyLeft">
+      <span class="joy-label">🔥 FIRE</span>
+      <div class="joy-base"></div>
+      <div class="joy-knob" id="knobLeft"></div>
+    </div>
+
+    <!-- Water joystick (right) -->
+    <div class="joy-zone" id="joyRight">
+      <span class="joy-label">💧 WATER</span>
+      <div class="joy-base"></div>
+      <div class="joy-knob" id="knobRight"></div>
+    </div>
+
+    <!-- Jump buttons -->
+    <button class="jump-btn" id="jumpFire">⬆</button>
+    <button class="jump-btn" id="jumpWater">⬆</button>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="titleScreen">
+    <h1><span class="title-fire">SWAPNIL</span> <span class="title-water">KARKI</span></h1>
+    <div class="t-subtitle">— PORTFOLIO DUNGEON —</div>
+    <div class="t-tagline">UI/UX · GRAPHIC DESIGN · GAME DEV · MUSIC PRODUCTION</div>
+    <div id="legend">
+      <span class="leg-fire">🔥 WASD / LEFT STICK</span>
+      <span class="leg-water">💧 ARROWS / RIGHT STICK</span>
+    </div>
+    <button id="startBtn">▶ ENTER DUNGEON</button>
+    <div class="torch-hint">★ EXPLORE ROOMS · DISCOVER THE PORTFOLIO ★</div>
+  </div>
+</div>
+
+<script>
+// ─── CANVAS SCALING ────────────────────────────────────────────────────────────
+const GAME_W = 900, GAME_H = 560;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const wrapper = document.getElementById('gameWrapper');
+canvas.width = GAME_W; canvas.height = GAME_H;
+
+let scale = 1;
+function resize() {
+  const maxW = window.innerWidth  - 4;
+  const maxH = window.innerHeight - 4;
+  scale = Math.min(maxW / GAME_W, maxH / GAME_H, 1); // never upscale beyond 1 on desktop
+  const w = Math.floor(GAME_W * scale);
+  const h = Math.floor(GAME_H * scale);
+  wrapper.style.width  = w + 'px';
+  wrapper.style.height = h + 'px';
+  canvas.style.width   = w + 'px';
+  canvas.style.height  = h + 'px';
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ─── TOUCH DETECTION ──────────────────────────────────────────────────────────
+let isTouchDevice = false;
+function enableTouchUI() {
+  if (isTouchDevice) return;
+  isTouchDevice = true;
+  document.getElementById('touchControls').style.display = 'block';
+  document.getElementById('kbHint').style.display = 'none';
+  // update HUD labels
+  document.querySelector('.hud-fire').innerHTML  = '🔥 FIRE<br>LEFT STICK';
+  document.querySelector('.hud-water').innerHTML = '💧 WATER<br>RIGHT STICK';
+}
+window.addEventListener('touchstart', enableTouchUI, {once:true, passive:true});
+
+// ─── VIRTUAL JOYSTICK STATE ────────────────────────────────────────────────────
+const joy = {
+  left:  {active:false, id:-1, bx:0, by:0, dx:0, dy:0},
+  right: {active:false, id:-1, bx:0, by:0, dx:0, dy:0},
+};
+const touchJump = {fire:false, water:false};
+const JOY_RADIUS = 32;
+
+function getJoyEl(side) {
+  return side==='left' ? document.getElementById('joyLeft') : document.getElementById('joyRight');
+}
+function getKnobEl(side) {
+  return side==='left' ? document.getElementById('knobLeft') : document.getElementById('knobRight');
+}
+
+function joyRect(side) {
+  return getJoyEl(side).getBoundingClientRect();
+}
+
+function updateKnob(side) {
+  const j = joy[side];
+  const knob = getKnobEl(side);
+  const el = getJoyEl(side);
+  const bw = el.offsetWidth, bh = el.offsetHeight;
+  const cx = bw/2 + j.dx, cy = bh/2 + j.dy;
+  knob.style.left = cx + 'px';
+  knob.style.top  = cy + 'px';
+  knob.style.transform = 'translate(-50%,-50%)';
+}
+
+function resetKnob(side) {
+  const knob = getKnobEl(side);
+  knob.style.left = '50%'; knob.style.top = '50%';
+  knob.style.transform = 'translate(-50%,-50%)';
+}
+
+// Map each side to which player it controls
+// left → fire, right → water
+
+function onTouchStart(e) {
+  if (panelOpen) return;
+  for (const t of e.changedTouches) {
+    // check left joystick
+    const lr = joyRect('left');
+    if (t.clientX>=lr.left && t.clientX<=lr.right && t.clientY>=lr.top && t.clientY<=lr.bottom) {
+      joy.left.active=true; joy.left.id=t.identifier;
+      joy.left.bx=t.clientX; joy.left.by=t.clientY;
+      joy.left.dx=0; joy.left.dy=0;
+      continue;
+    }
+    const rr = joyRect('right');
+    if (t.clientX>=rr.left && t.clientX<=rr.right && t.clientY>=rr.top && t.clientY<=rr.bottom) {
+      joy.right.active=true; joy.right.id=t.identifier;
+      joy.right.bx=t.clientX; joy.right.by=t.clientY;
+      joy.right.dx=0; joy.right.dy=0;
+      continue;
+    }
+  }
+}
+
+function onTouchMove(e) {
+  for (const t of e.changedTouches) {
+    for (const side of ['left','right']) {
+      const j = joy[side];
+      if (j.active && j.id===t.identifier) {
+        const rawDx = (t.clientX - j.bx) / scale;
+        const rawDy = (t.clientY - j.by) / scale;
+        const dist = Math.sqrt(rawDx*rawDx+rawDy*rawDy);
+        const clamped = Math.min(dist, JOY_RADIUS);
+        const angle = Math.atan2(rawDy, rawDx);
+        j.dx = Math.cos(angle)*clamped;
+        j.dy = Math.sin(angle)*clamped;
+        updateKnob(side);
+      }
+    }
+  }
+}
+
+function onTouchEnd(e) {
+  for (const t of e.changedTouches) {
+    for (const side of ['left','right']) {
+      const j = joy[side];
+      if (j.id===t.identifier) {
+        j.active=false; j.id=-1; j.dx=0; j.dy=0;
+        resetKnob(side);
+      }
+    }
+  }
+}
+
+['touchstart','touchmove','touchend','touchcancel'].forEach((ev, i) => {
+  const fns = [onTouchStart, onTouchMove, onTouchEnd, onTouchEnd];
+  document.getElementById('joyLeft').addEventListener(ev, fns[i], {passive:true});
+  document.getElementById('joyRight').addEventListener(ev, fns[i], {passive:true});
+});
+
+// Jump buttons
+document.getElementById('jumpFire').addEventListener('touchstart', e => { touchJump.fire=true; e.preventDefault(); }, {passive:false});
+document.getElementById('jumpFire').addEventListener('touchend', () => touchJump.fire=false);
+document.getElementById('jumpWater').addEventListener('touchstart', e => { touchJump.water=true; e.preventDefault(); }, {passive:false});
+document.getElementById('jumpWater').addEventListener('touchend', () => touchJump.water=false);
+
+// ─── ROOM DATA ────────────────────────────────────────────────────────────────
+const ROOMS = {
+  hub:{
+    id:'hub', label:'THE CENTRAL HUB — CHOOSE YOUR PATH',
+    bg:[10,8,20],
+    torches:[{x:130,y:170},{x:770,y:170},{x:450,y:100}],
+    platforms:[
+      {x:0,y:480,w:900,h:80},
+      {x:160,y:370,w:170,h:16},
+      {x:570,y:370,w:170,h:16},
+      {x:360,y:285,w:180,h:16},
+    ],
+    doors:[
+      {x:30, y:390,w:50,h:90,label:'ABOUT',   to:'about',     color:'#ff6a00'},
+      {x:820,y:390,w:50,h:90,label:'CONTACT',  to:'contact',   color:'#44aaff'},
+      {x:162,y:285,w:50,h:85,label:'SKILLS',   to:'skills',    color:'#c084fc'},
+      {x:688,y:285,w:50,h:85,label:'EXP',      to:'experience',color:'#4ade80'},
+      {x:362,y:200,w:50,h:85,label:'PROJECTS', to:'projects',  color:'#ffd700'},
+      {x:488,y:200,w:50,h:85,label:'CERTS',    to:'certs',     color:'#fb7185'},
+    ]
+  },
+  about:{
+    id:'about', label:'ABOUT ME — THE ORIGIN CHAMBER',
+    bg:[18,7,7],
+    torches:[{x:110,y:150},{x:790,y:150},{x:450,y:280}],
+    platforms:[
+      {x:0,y:480,w:900,h:80},
+      {x:80,y:370,w:200,h:16},
+      {x:620,y:370,w:200,h:16},
+      {x:280,y:270,w:340,h:16},
+    ],
+    doors:[{x:415,y:390,w:70,h:90,label:'← HUB',to:'hub',color:'#555'}],
+    info:{title:'🔥 SWAPNIL KARKI',color:'#ff8844',items:[
+      {t:'B.Des in Design — Amity University, Noida (2023–Present)'},
+      {t:'Senior Secondary — DPS Noida — 88.75%'},
+      {t:'Based in India · Designer, Creator & Developer'},
+      {t:'Built a side-scrolling RPG — UI/UX, sound & visuals'},
+      {t:'Passionate about music production & visual storytelling'},
+      {t:'Email: swapnil.karki@gmail.com'},
+      {t:'Phone: +91 79825 23582'},
+    ]}
+  },
+  skills:{
+    id:'skills', label:'SKILLS VAULT — THE CRYSTAL CAVERN',
+    bg:[8,5,22],
+    torches:[{x:80,y:155},{x:820,y:155},{x:220,y:310},{x:680,y:310}],
+    platforms:[
+      {x:0,y:480,w:900,h:80},
+      {x:50,y:390,w:140,h:16},{x:240,y:355,w:140,h:16},
+      {x:430,y:320,w:140,h:16},{x:620,y:355,w:140,h:16},
+      {x:760,y:390,w:140,h:16},
+      {x:140,y:265,w:180,h:16},{x:580,y:265,w:180,h:16},
+    ],
+    doors:[{x:415,y:390,w:70,h:90,label:'← HUB',to:'hub',color:'#555'}],
+    info:{title:'⚡ SKILLS & ARSENAL',color:'#c084fc',items:[
+      {t:'DESIGN   ·  Figma · Photoshop · GIMP · Wireframing'},
+      {t:'VIDEO    ·  DaVinci Resolve · Premiere Pro'},
+      {t:'CODE     ·  HTML5 · CSS · Godot Engine'},
+      {t:'MUSIC    ·  FL Studio · Ableton Live'},
+      {t:'ANALYTICS ·  Google Analytics'},
+      {t:'SOFT     ·  Problem Solving · English Proficiency'},
+    ]}
+  },
+  experience:{
+    id:'experience', label:'EXPERIENCE HALL — THE CHRONICLES',
+    bg:[4,16,6],
+    torches:[{x:100,y:140},{x:800,y:140},{x:450,y:240}],
+    platforms:[
+      {x:0,y:480,w:900,h:80},
+      {x:60,y:385,w:230,h:16},{x:335,y:350,w:230,h:16},
+      {x:610,y:385,w:230,h:16},
+      {x:200,y:270,w:200,h:16},{x:500,y:270,w:200,h:16},
+    ],
+    doors:[{x:415,y:390,w:70,h:90,label:'← HUB',to:'hub',color:'#555'}],
+    info:{title:'📜 EXPERIENCE',color:'#4ade80',items:[
+      {t:'Graphic Design Intern — BEIYO  (Apr–Jul 2025)'},
+      {t:'Hostel UX research, Figma wireframes, moodboards',sub:true},
+      {t:'Defined brand visual tone for digital presence',sub:true},
+      {t:'Graphic Designer — InAmigos Foundation  (May–Jun 2025)'},
+      {t:'Social media creatives for Project SEVA charity',sub:true},
+      {t:'Promoted welfare for 50,000+ meals distributed',sub:true},
+      {t:'UI/UX & Social Media — Maker Lab Dehradun  (Jun–Jul 2023)'},
+      {t:'Reels, videos & YouTube for Robotics education',sub:true},
+      {t:'Graphic Designer — Vishy\'s Dehradun  (May–Jun 2023)'},
+      {t:'Logo design, social visuals, women-led brand identity',sub:true},
+    ]}
+  },
+  projects:{
+    id:'projects', label:'PROJECTS FORGE — THE WORKSHOP',
+    bg:[18,16,4],
+    torches:[{x:90,y:130},{x:810,y:130},{x:250,y:265},{x:650,y:265},{x:450,y:160}],
+    platforms:[
+      {x:0,y:480,w:900,h:80},
+      {x:60,y:390,w:170,h:16},{x:280,y:360,w:200,h:16},
+      {x:530,y:360,w:200,h:16},{x:730,y:390,w:110,h:16},
+      {x:160,y:275,w:180,h:16},{x:560,y:275,w:180,h:16},
+      {x:360,y:185,w:180,h:16},
+    ],
+    doors:[{x:415,y:390,w:70,h:90,label:'← HUB',to:'hub',color:'#555'}],
+    info:{title:'🏆 KEY PROJECTS',color:'#ffd700',items:[
+      {t:'Gamified To-Do List App — UI/UX in Figma'},
+      {t:'Task scheduling with gamification mechanics & rewards',sub:true},
+      {t:'Side-Scrolling RPG — Built in Godot Engine'},
+      {t:'Custom UI/UX, sound design & visual storytelling',sub:true},
+      {t:'Immersive emotionally resonant player experience',sub:true},
+      {t:'Music Video — 2nd AD Director role'},
+      {t:'Music Video — Video Editor'},
+      {t:'Interview Production — Director, Audio & Editor'},
+      {t:'Project SEVA Campaign — 50,000+ social reach'},
+    ]}
+  },
+  contact:{
+    id:'contact', label:'CONTACT PORTAL — THE GATEWAY',
+    bg:[4,8,22],
+    torches:[{x:130,y:160},{x:770,y:160},{x:450,y:190}],
+    platforms:[
+      {x:0,y:480,w:900,h:80},
+      {x:170,y:380,w:560,h:16},
+      {x:280,y:290,w:340,h:16},
+    ],
+    doors:[{x:415,y:390,w:70,h:90,label:'← HUB',to:'hub',color:'#555'}],
+    info:{title:'💧 GET IN TOUCH',color:'#44aaff',items:[
+      {t:'Email    ·  swapnil.karki@gmail.com'},
+      {t:'Phone    ·  +91 79825 23582'},
+      {t:'Location ·  India (Open to Remote & Hybrid)'},
+      {t:'Open to  ·  Freelance · Internships · Full-time'},
+      {t:'Domains  ·  UI/UX · Graphic Design · Game Dev · Music'},
+    ]}
+  },
+  certs:{
+    id:'certs', label:'CERTIFICATIONS SHRINE — THE ARCHIVE',
+    bg:[20,4,8],
+    torches:[{x:80,y:155},{x:820,y:155},{x:450,y:105}],
+    platforms:[
+      {x:0,y:480,w:900,h:80},
+      {x:120,y:385,w:260,h:16},{x:520,y:385,w:260,h:16},
+      {x:290,y:295,w:320,h:16},
+    ],
+    doors:[{x:415,y:390,w:70,h:90,label:'← HUB',to:'hub',color:'#555'}],
+    info:{title:'🏅 CERTIFICATIONS',color:'#fb7185',items:[
+      {t:'Google Digital Marketing & E-commerce Certificate'},
+      {t:'Digital Marketing Course — Google'},
+      {t:'Ongoing: B.Des in Design — Amity University'},
+      {t:'Self-taught: Godot Engine · FL Studio · Ableton Live'},
+      {t:'Practical: DaVinci Resolve · Premiere Pro · Figma'},
+    ]}
+  },
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentRoom = 'hub';
+let gameStarted = false;
+let panelOpen = false;
+let frame = 0;
+let transitioning = false;
+let particles = [];
+let doorCooldown = 0;
+
+const G = 0.6, JUMP_FORCE = -13.5, MOVE_SPD = 3.8;
+const keys = {};
+
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code==='Escape' && panelOpen) closePanel();
+});
+window.addEventListener('keyup', e => { keys[e.code]=false; });
+
+// ─── PLAYER FACTORY ───────────────────────────────────────────────────────────
+function mkPlayer(x,y,isFire) {
+  return {
+    x,y,w:22,h:36, vx:0,vy:0,
+    onGround:false, isFire, facing:1,
+    animFrame:0, animTick:0, trail:[],
+    color:     isFire?'#ff6a00':'#44aaff',
+    bodyColor: isFire?'#cc4400':'#1a77cc',
+    headColor: isFire?'#ffaa55':'#88ccff',
+    glowColor: isFire?'rgba(255,106,0,':'rgba(68,170,255,',
+  };
+}
+let fire  = mkPlayer(180, 420, true);
+let water = mkPlayer(690, 420, false);
+
+function room() { return ROOMS[currentRoom]; }
+
+// ─── PHYSICS ──────────────────────────────────────────────────────────────────
+function stepPlayer(p, ctrl) {
+  if (panelOpen) { p.vx*=0.8; return; }
+
+  if (ctrl.left)       { p.vx=-MOVE_SPD; p.facing=-1; }
+  else if (ctrl.right) { p.vx= MOVE_SPD; p.facing= 1; }
+  else p.vx*=0.72;
+
+  if (ctrl.jump && p.onGround) { p.vy=JUMP_FORCE; p.onGround=false; }
+  p.vy = Math.min(p.vy+G, 20);
+  p.x += p.vx;
+  p.y += p.vy;
+  p.onGround = false;
+
+  for (const pl of room().platforms) {
+    if (p.x+p.w > pl.x && p.x < pl.x+pl.w) {
+      const bot  = p.y+p.h;
+      const prev = bot - p.vy;
+      if (prev <= pl.y+2 && bot >= pl.y && p.vy>=0) {
+        p.y = pl.y - p.h; p.vy=0; p.onGround=true;
+      }
+    }
+  }
+  p.x = Math.max(0, Math.min(GAME_W-p.w, p.x));
+  if (p.y > GAME_H+40) { p.y=50; p.vy=0; }
+
+  if (Math.abs(p.vx)>0.5 || !p.onGround)
+    p.trail.push({x:p.x+p.w/2, y:p.y+p.h*.6});
+  p.trail = p.trail.slice(-10);
+
+  if (Math.abs(p.vx)>0.5 && p.onGround) {
+    if(++p.animTick>6) { p.animFrame=(p.animFrame+1)%4; p.animTick=0; }
+  } else { p.animFrame=0; }
+}
+
+// build controls from keyboard + touch joystick
+function fireCtrl() {
+  const jl = joy.left;
+  const DEAD = 8;
+  return {
+    left:  keys['KeyA'] || (jl.active && jl.dx < -DEAD),
+    right: keys['KeyD'] || (jl.active && jl.dx >  DEAD),
+    jump:  keys['KeyW'] || keys['Space'] || touchJump.fire,
+  };
+}
+function waterCtrl() {
+  const jr = joy.right;
+  const DEAD = 8;
+  return {
+    left:  keys['ArrowLeft']  || (jr.active && jr.dx < -DEAD),
+    right: keys['ArrowRight'] || (jr.active && jr.dx >  DEAD),
+    jump:  keys['ArrowUp'] || touchJump.water,
+  };
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function checkDoors() {
+  if (panelOpen || doorCooldown>0) { doorCooldown=Math.max(0,doorCooldown-1); return; }
+  for (const d of room().doors) {
+    for (const p of [fire,water]) {
+      if (p.x+p.w>d.x && p.x<d.x+d.w && p.y+p.h>d.y && p.y<d.y+d.h) {
+        goRoom(d.to); return;
+      }
+    }
+  }
+}
+function goRoom(id) {
+  if (id===currentRoom || transitioning) return;
+  transitioning=true;
+  setTimeout(()=>{
+    currentRoom=id;
+    fire  = mkPlayer(180,420,true);
+    water = mkPlayer(690,420,false);
+    particles=[];
+    document.getElementById('roomLabel').textContent = ROOMS[id].label;
+    doorCooldown=60; transitioning=false;
+    if (id!=='hub' && ROOMS[id].info) setTimeout(()=>openInfo(ROOMS[id].info),500);
+    else closePanel();
+  },200);
+}
+function openInfo(info) {
+  document.getElementById('panelTitle').textContent = info.title;
+  document.getElementById('panelTitle').style.color = info.color;
+  document.getElementById('panelContent').innerHTML =
+    info.items.map(it=>`<li class="${it.sub?'sub':''}">${it.t}</li>`).join('');
+  document.getElementById('infoPanel').classList.add('open');
+  panelOpen=true;
+}
+function closePanel() {
+  document.getElementById('infoPanel').classList.remove('open');
+  panelOpen=false; doorCooldown=40;
+}
+document.getElementById('startBtn').onclick = () => {
+  document.getElementById('titleScreen').style.display='none';
+  gameStarted=true; loop();
+};
+document.getElementById('closePanel').onclick = closePanel;
+
+// ─── PARTICLES ────────────────────────────────────────────────────────────────
+function tickParticles() {
+  // torch flames
+  for (const t of room().torches) {
+    if (Math.random()<0.5)
+      particles.push({
+        x:t.x+(Math.random()-.5)*8, y:t.y,
+        vx:(Math.random()-.5)*.7, vy:-(Math.random()*2.2+0.4),
+        life:1, decay:.022+Math.random()*.018,
+        size:Math.random()*5+2, hue:20+Math.random()*30, type:'flame'
+      });
+  }
+  // player dust
+  for (const p of [fire,water]) {
+    if (p.onGround && Math.abs(p.vx)>1 && Math.random()<0.3)
+      particles.push({
+        x:p.x+p.w/2+(Math.random()-.5)*10, y:p.y+p.h-2,
+        vx:-p.vx*.25+(Math.random()-.5)*.4, vy:-Math.random()*.7,
+        life:.7, decay:.055, size:Math.random()*3+1,
+        type:p.isFire?'dustFire':'dustWater'
+      });
+  }
+  // door sparkles
+  for (const d of room().doors) {
+    if (frame%4===0 && Math.random()>.65)
+      particles.push({
+        x:d.x+Math.random()*d.w, y:d.y+d.h*Math.random(),
+        vx:(Math.random()-.5)*.4, vy:-Math.random()*.8-.2,
+        life:.8, decay:.04, size:Math.random()*3+1,
+        type:'door', color:d.color
+      });
+  }
+  particles=particles.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;return p.life>0;});
+}
+
+// ─── DRAWING ──────────────────────────────────────────────────────────────────
+function draw() {
+  const rm = room();
+  const [r,g,b] = rm.bg;
+  ctx.fillStyle=`rgb(${r},${g},${b})`;
+  ctx.fillRect(0,0,GAME_W,GAME_H);
+
+  drawBricks();
+  drawPlatforms(rm);
+  drawTorches(rm);
+  drawDoors(rm);
+  drawParticles();
+  drawTrail(fire); drawTrail(water);
+  drawDarkness(rm);
+  drawPlayer(fire); drawPlayer(water);
+}
+
+function drawBricks() {
+  ctx.strokeStyle='rgba(255,255,255,0.022)'; ctx.lineWidth=1;
+  for(let x=0;x<GAME_W;x+=45){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,GAME_H);ctx.stroke();}
+  for(let y=0;y<GAME_H;y+=35){
+    const off=Math.floor(y/35)%2===0?0:22;
+    for(let x=-22+off;x<GAME_W;x+=45){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+45,y);ctx.stroke();}
+  }
+}
+
+function drawPlatforms(rm) {
+  const [r,g,b]=rm.bg;
+  for (const pl of rm.platforms) {
+    ctx.fillStyle=`rgb(${Math.min(r+20,70)},${Math.min(g+18,60)},${Math.min(b+28,80)})`;
+    ctx.fillRect(pl.x,pl.y,pl.w,pl.h);
+    ctx.fillStyle='rgba(255,255,255,0.07)';
+    ctx.fillRect(pl.x,pl.y,pl.w,2);
+    ctx.strokeStyle='rgba(0,0,0,0.3)'; ctx.lineWidth=1;
+    for(let bx=pl.x+32;bx<pl.x+pl.w;bx+=32){
+      ctx.beginPath();ctx.moveTo(bx,pl.y);ctx.lineTo(bx,pl.y+pl.h);ctx.stroke();
+    }
+    ctx.fillStyle='rgba(0,0,0,0.28)';
+    ctx.fillRect(pl.x,pl.y+pl.h-3,pl.w,3);
+  }
+}
+
+function drawTorches(rm) {
+  for (const t of rm.torches) {
+    ctx.fillStyle='#3a3a3a'; ctx.fillRect(t.x-4,t.y+4,8,20);
+    ctx.fillStyle='#6B3A2A'; ctx.fillRect(t.x-3,t.y-10,6,16);
+    ctx.fillStyle='#8B4513'; ctx.fillRect(t.x-2,t.y-8,4,10);
+  }
+}
+
+function drawDoors(rm) {
+  const p1 = Math.sin(frame*.07)*.3+.7;
+  const p2 = Math.sin(frame*.05)*.15+.85;
+  for (const d of rm.doors) {
+    const rgb=hexRgb(d.color);
+    // ambient glow
+    const gg=ctx.createRadialGradient(d.x+d.w/2,d.y+d.h/2,0,d.x+d.w/2,d.y+d.h/2,70);
+    gg.addColorStop(0,`rgba(${rgb},0.13)`);gg.addColorStop(1,'transparent');
+    ctx.fillStyle=gg; ctx.fillRect(d.x-45,d.y-45,d.w+90,d.h+90);
+    // fill
+    ctx.fillStyle=`rgba(${rgb},0.11)`;ctx.fillRect(d.x,d.y,d.w,d.h);
+    // border + arch
+    ctx.strokeStyle=d.color; ctx.lineWidth=2; ctx.globalAlpha=p2;
+    ctx.strokeRect(d.x,d.y,d.w,d.h);
+    ctx.beginPath();ctx.arc(d.x+d.w/2,d.y,d.w/2,Math.PI,0);ctx.stroke();
+    ctx.globalAlpha=1;
+    // label
+    ctx.font='6px "Press Start 2P"'; ctx.fillStyle=d.color;
+    ctx.globalAlpha=p1; ctx.textAlign='center';
+    ctx.fillText(d.label,d.x+d.w/2,d.y+d.h+14);
+    ctx.textAlign='left'; ctx.globalAlpha=1;
+  }
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.globalAlpha=p.life;
+    if (p.type==='flame') {
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*p.life);
+      g.addColorStop(0,`hsl(${p.hue+20},100%,${Math.min(90,50+p.life*40)}%)`);
+      g.addColorStop(.5,`hsl(${p.hue},100%,55%)`);
+      g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life*1.4,0,Math.PI*2);ctx.fill();
+    } else if (p.type==='door') {
+      ctx.fillStyle=p.color;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();
+    } else {
+      ctx.fillStyle=p.type==='dustFire'?'rgba(255,100,20,0.4)':'rgba(80,180,255,0.4)';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawTrail(p) {
+  for(let i=0;i<p.trail.length;i++){
+    ctx.globalAlpha=(i/p.trail.length)*0.22;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.trail[i].x,p.trail[i].y,5*(i/p.trail.length),0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawPlayer(p) {
+  const bobY = p.onGround?Math.sin(frame*.13+(p.isFire?0:Math.PI))*1.5:0;
+  const px=Math.round(p.x), py=Math.round(p.y+bobY);
+  const cx=px+p.w/2;
+
+  ctx.save();
+  if(p.facing<0){ctx.translate(cx*2,0);ctx.scale(-1,1);}
+
+  // glow
+  const bg=ctx.createRadialGradient(cx,py+p.h/2,0,cx,py+p.h/2,30);
+  bg.addColorStop(0,p.glowColor+'0.5)'); bg.addColorStop(1,p.glowColor+'0)');
+  ctx.fillStyle=bg; ctx.fillRect(px-20,py-10,p.w+40,p.h+20);
+
+  const ls=p.onGround&&Math.abs(p.vx)>0.5?Math.sin(p.animFrame*Math.PI/2)*7:0;
+  // legs
+  ctx.fillStyle=p.bodyColor;
+  ctx.fillRect(px+2,py+p.h-12,8,12+ls);
+  ctx.fillRect(px+p.w-10,py+p.h-12,8,12-ls);
+  ctx.fillStyle='#111';
+  ctx.fillRect(px+1,py+p.h-1+ls,10,4);
+  ctx.fillRect(px+p.w-11,py+p.h-1-ls,10,4);
+  // body
+  ctx.fillStyle=p.bodyColor; ctx.fillRect(px+2,py+14,p.w-4,p.h-24);
+  ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.fillRect(px+3,py+14,5,p.h-26);
+  // head
+  ctx.fillStyle=p.headColor; ctx.beginPath();ctx.arc(cx,py+9,11,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.22)'; ctx.beginPath();ctx.arc(cx-3,py+5,4,0,Math.PI*2);ctx.fill();
+  // eyes
+  ctx.fillStyle='#fff'; ctx.fillRect(cx+1,py+6,6,6);
+  ctx.fillStyle=p.isFire?'#aa2200':'#003388'; ctx.fillRect(cx+3,py+7,3,4);
+  ctx.fillStyle='#fff'; ctx.fillRect(cx+4,py+7,1,1);
+  // emoji
+  ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,255,255,0.7)';
+  ctx.fillText(p.isFire?'🔥':'💧',cx,py+p.h-15);
+
+  ctx.restore();
+}
+
+// ─── DARKNESS / LIGHTING ──────────────────────────────────────────────────────
+const darkCanvas = document.createElement('canvas');
+darkCanvas.width=GAME_W; darkCanvas.height=GAME_H;
+const dc = darkCanvas.getContext('2d');
+
+function drawDarkness(rm) {
+  dc.clearRect(0,0,GAME_W,GAME_H);
+  dc.fillStyle='rgba(0,0,0,0.97)';
+  dc.fillRect(0,0,GAME_W,GAME_H);
+  dc.globalCompositeOperation='destination-out';
+
+  const flicker=Math.sin(frame*.14)*12+Math.sin(frame*.23)*6;
+
+  const light=(lx,ly,r,str=1)=>{
+    const g=dc.createRadialGradient(lx,ly,0,lx,ly,r);
+    g.addColorStop(0,`rgba(0,0,0,${str})`);
+    g.addColorStop(.5,`rgba(0,0,0,${str*.65})`);
+    g.addColorStop(.8,`rgba(0,0,0,${str*.22})`);
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    dc.fillStyle=g;
+    dc.beginPath();dc.arc(lx,ly,r,0,Math.PI*2);dc.fill();
+  };
+
+  for (const t of rm.torches) light(t.x,t.y-8,115+flicker,.95);
+  light(fire.x+fire.w/2,  fire.y+fire.h/2,  90,1);
+  light(water.x+water.w/2,water.y+water.h/2,90,1);
+  for (const d of rm.doors) light(d.x+d.w/2,d.y+d.h/2,42,.32);
+
+  dc.globalCompositeOperation='source-over';
+  ctx.drawImage(darkCanvas,0,0);
+
+  // slight vignette
+  ctx.fillStyle='rgba(0,0,0,0.32)';
+  ctx.globalCompositeOperation='multiply';
+  ctx.fillRect(0,0,GAME_W,GAME_H);
+  ctx.globalCompositeOperation='source-over';
+
+  // white circle edge around each player (signature look)
+  for (const p of [fire,water]) {
+    const pcx=p.x+p.w/2, pcy=p.y+p.h/2;
+    ctx.beginPath();ctx.arc(pcx,pcy,92,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath();ctx.arc(pcx,pcy,89,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=7; ctx.stroke();
+  }
+}
+
+// ─── HELPER ───────────────────────────────────────────────────────────────────
+function hexRgb(hex) {
+  const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return r?`${parseInt(r[1],16)},${parseInt(r[2],16)},${parseInt(r[3],16)}`:'200,200,200';
+}
+
+// ─── MAIN LOOP ────────────────────────────────────────────────────────────────
+function loop() {
+  if (!gameStarted) return;
+  frame++;
+  stepPlayer(fire,  fireCtrl());
+  stepPlayer(water, waterCtrl());
+  tickParticles();
+  checkDoors();
+  draw();
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

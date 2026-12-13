@@ -105,6 +105,26 @@ export const SURFACES: Record<string, SurfaceMap> = {
     items: ["Gadholi", "Mat", "Materna", "Crank's Ridge"],
     note: "Field research on a village corridor and a possible Commons model.",
   },
+  "elena-tutor": {
+    title: "Elena's Tutor Dashboard",
+    items: ["Schedule", "Student progress", "Session prep", "Invoices", "Parent inbox"],
+    note: "Five documented tasks, priority-ordered — persona-based concept coursework.",
+  },
+  "healthcare-omnichannel": {
+    title: "Healthcare, Across Three Channels",
+    items: ["Mobile app", "Desktop portal", "Hospital kiosk"],
+    note: "One brand held constant; navigation, auth and flow length adapted per context.",
+  },
+  "ntcc-erickshaw": {
+    title: "NTCC — E-Rickshaw Assembly UX",
+    items: ["Material receiving", "Inventory", "Assembly", "Inspection", "Administration", "Dispatch"],
+    note: "Stage-by-stage workflow mapping from observational research at Ahuja Industries.",
+  },
+  "kasar-digital-twin": {
+    title: "Kasar Devi Digital Twin",
+    items: ["Atlas", "Stories", "Graph", "Directory", "Water Intel", "Community"],
+    note: "Zones A–G of the Kasar Devi ridge in one self-contained HTML file.",
+  },
 };
 
 const FEATURED = new Set([
@@ -115,6 +135,9 @@ const FEATURED = new Set([
   "kasareconomy",
   "stars-pines",
   "supriyo",
+  "elena-tutor",
+  "ntcc-erickshaw",
+  "kasar-digital-twin",
 ]);
 
 const ART: Record<string, ArtKey> = {
@@ -142,6 +165,17 @@ const ART: Record<string, ArtKey> = {
   waterintel: "atlas",
   edc: "graph",
   bdes: "index",
+  cognition: "index",
+  "portfolio-quest": "graph",
+  "abbys-place": "index",
+  "thoda-slow": "index",
+  "bhaichara-cafe": "flow",
+  "kasar-digital-twin": "atlas",
+  "elena-tutor": "telemetry",
+  "healthcare-omnichannel": "flow",
+  "soundcloud-analysis": "spectrum",
+  "ntcc-erickshaw": "flow",
+  "menstrual-hygiene-station": "index",
 };
 
 const CONTEXT_LABEL: Record<string, string> = {
@@ -169,6 +203,17 @@ const CONTEXT_LABEL: Record<string, string> = {
   waterintel: "Field data",
   edc: "Systems already built",
   bdes: "Where it began",
+  cognition: "What the piece is",
+  "portfolio-quest": "How it plays",
+  "abbys-place": "The idea behind the cottage",
+  "thoda-slow": "Sampled, not invented",
+  "bhaichara-cafe": "From menu to WhatsApp",
+  "kasar-digital-twin": "The ridge, structured",
+  "elena-tutor": "Five tools, no single source of truth",
+  "healthcare-omnichannel": "One patient, three contexts",
+  "soundcloud-analysis": "Why SoundCloud qualifies as mature",
+  "ntcc-erickshaw": "The assembly floor",
+  "menstrual-hygiene-station": "The question it asks",
 };
 
 const FACT_LABEL: Record<string, string> = {
@@ -459,6 +504,24 @@ export const TIMELINE: TimelineEntry[] = [
     kind: "Proposal",
     certainty: "proposal",
     href: "/work/stone-age",
+  },
+  {
+    year: "2026",
+    date: "May–Jul 2026",
+    title: "NTCC — UX Research at Ahuja Industries",
+    detail: "Industrial Design Project: workflow optimisation for e-rickshaw assembly operations, Meerut.",
+    kind: "Project",
+    certainty: "confirmed",
+    href: "/work/ntcc-erickshaw",
+  },
+  {
+    year: "2026",
+    date: "13–19 Jul 2026",
+    title: "OABC Fieldwork — Kind Beings",
+    detail: "Week 1: topic finalisation and initial familiarisation for community outreach around Kasar Devi.",
+    kind: "Fieldwork",
+    certainty: "confirmed",
+    href: "/work/kasareconomy",
   },
 ];
 

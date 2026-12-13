@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elena's Tutor Dashboard — UX Case Study</title>
+<style>
+  :root{
+    --ink:#17252e; --muted:#5b6b76; --line:#d9e2e8;
+    --teal:#0e7c7b; --teal-soft:#e3f2f1; --amber:#e8a33d;
+    --bg:#f4f7f8; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.55}
+  .wrap{max-width:1000px;margin:0 auto;padding:40px 24px 64px}
+  .eyebrow{color:var(--teal);font-weight:700;letter-spacing:.14em;font-size:.78rem;text-transform:uppercase}
+  h1{font-size:2.3rem;line-height:1.15;margin:.35em 0 .3em}
+  .lede{font-size:1.12rem;color:var(--muted);max-width:44em;margin:0 0 18px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+  .meta span{background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:5px 13px;font-size:.85rem;color:var(--muted)}
+  .meta b{color:var(--ink)}
+  h2{font-size:1.35rem;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--teal-soft)}
+  p{margin:.5em 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card h3{margin:.1em 0 .4em;font-size:1.02rem}
+  .card p{color:var(--muted);font-size:.94rem}
+  blockquote{margin:14px 0;padding:12px 18px;border-left:4px solid var(--amber);
+    background:#fff8ec;font-style:italic;color:#5c4a26;border-radius:0 10px 10px 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:11px 14px;text-align:left;font-size:.93rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--teal-soft);color:var(--teal)}
+  tr:last-child td{border-bottom:none}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.92rem;font-weight:600}
+  .step small{display:block;font-weight:400;color:var(--muted)}
+  .arrow{color:var(--teal);font-weight:800}
+  /* dashboard mock */
+  .mock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+  .mock .bar{display:flex;justify-content:space-between;align-items:center;background:var(--ink);
+    color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;font-size:.95rem}
+  .mock .bar span{font-weight:400;color:#b9c9d4;font-size:.82rem}
+  .mock h4{margin:16px 0 8px;font-size:.85rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem;background:#fbfdfe}
+  .chip b{display:block}
+  .chip .join{color:var(--teal);font-size:.8rem;font-weight:700}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.9rem;color:var(--muted);min-height:86px}
+  .mini b{color:var(--ink)}
+  .prog{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.9rem}
+  .prog .track{height:8px;background:#e8eff3;border-radius:99px;margin-top:7px}
+  .prog .fill{height:8px;border-radius:99px;background:var(--teal)}
+  .badge{background:#d9534f;color:#fff;border-radius:99px;padding:0 8px;font-size:.78rem;font-weight:700}
+  .note{font-size:.85rem;color:var(--muted)}
+  ul{margin:.4em 0 .4em 1.2em;padding:0}
+  li{margin:.35em 0}
+  .foot{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.88rem}
+  @media(max-width:700px){.grid2,.cols{grid-template-columns:1fr}h1{font-size:1.8rem}}
+  @media print{body{background:#fff}.wrap{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">UX Case Study · Dashboard Design</div>
+  <h1>Elena's Tutor Dashboard</h1>
+  <p class="lede">One home for an independent tutor's schedule, student progress, invoices and
+  parent messages — replacing five scattered tools with a single, priority-ordered view.</p>
+  <div class="meta">
+    <span><b>Designer:</b> Swapnil S Karki</span>
+    <span><b>Course:</b> B.Des — User Experience, 5th Semester</span>
+    <span><b>Type:</b> Persona-based concept (research → data plan → layout)</span>
+    <span><b>Deliverables:</b> User profile &amp; task documentation · Data &amp; visualization plan</span>
+  </div>
+
+  <h2>The user</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Elena Petrova, 42 — independent online tutor</h3>
+      <p>Teaches high-school Mathematics and Physics to 15–20 students, 30–40 hours a week
+      from her home office. Sessions run over Zoom and Google Meet; notes live in Miro and
+      spreadsheets; payments arrive via PayPal/Stripe. She works alone, so every admin task
+      is hers alone too.</p>
+    </div>
+    <div class="card">
+      <h3>Why this matters</h3>
+      <p>Teaching is only half the job. The other half — scheduling, tracking, invoicing,
+      parent communication — is where her time and income leak away. A dashboard earns its
+      place only if it removes that fragmented admin work.</p>
+    </div>
+  </div>
+
+  <h2>Problem: five tools, no single source of truth</h2>
+  <blockquote>"My schedule is a mess! I have sessions across Zoom and Google Meet, notes in
+  different apps, and my availability changes constantly. I spend too much time just figuring
+  out what's next, who owes me what, and who needs a progress update."</blockquote>
+  <div class="grid2">
+    <div class="card"><h3>1 · Disjointed scheduling</h3>
+      <p>Calendar, meeting links, notes and payments sit in separate apps. Constant
+      context-switching creates mental load and double-booking risk.</p></div>
+    <div class="card"><h3>2 · Invisible student progress</h3>
+      <p>Progress notes are scribbled per session and never consolidated — so feedback to
+      parents is slow, generic and hard to evidence.</p></div>
+    <div class="card"><h3>3 · Cumbersome invoicing</h3>
+      <p>Invoices are generated, sent and chased manually. Chasing payments is awkward,
+      unpaid work is easy to miss, and it eats tutoring time.</p></div>
+    <div class="card"><h3>4 · Scattered communication</h3>
+      <p>Parent messages arrive across email and chat with no centre — reschedules and
+      progress updates get lost or answered twice.</p></div>
+  </div>
+
+  <h2>Her five key tasks</h2>
+  <table>
+    <tr><th style="width:26%">Task</th><th style="width:34%">Why it matters</th><th>Dashboard response</th></tr>
+    <tr><td><b>Check the schedule</b></td><td>Prevents double-bookings and lateness — professionalism and revenue.</td>
+        <td>Chronological sessions with student, subject, time and meeting link; day/week filters.</td></tr>
+    <tr><td><b>Review student progress</b></td><td>Tailors lessons and gives parents data-backed feedback.</td>
+        <td>Per-student view: topics covered, scores, completion, areas to improve.</td></tr>
+    <tr><td><b>Prepare for sessions</b></td><td>Personalised prep improves quality and cuts pre-session stress.</td>
+        <td>Next-24–48h prep list linking each student to their progress report and resources.</td></tr>
+    <tr><td><b>Send invoices &amp; track payments</b></td><td>Timely income without awkward manual chasing.</td>
+        <td>Outstanding/overdue summary, one-click reminders, invoice generation per completed session.</td></tr>
+    <tr><td><b>Communicate with parents</b></td><td>Trust and retention depend on staying informed.</td>
+        <td>One inbox for all messages, with templates for routine updates ("Session complete", "Reminder").</td></tr>
+  </table>
+
+  <h2>Her day, mapped</h2>
+  <div class="flow">
+    <span class="step">Morning<small>check schedule</small></span><span class="arrow">→</span>
+    <span class="step">Prepare<small>student + materials</small></span><span class="arrow">→</span>
+    <span class="step">Teach<small>sessions all day</small></span><span class="arrow">→</span>
+    <span class="step">Review<small>progress per student</small></span><span class="arrow">→</span>
+    <span class="step">Admin<small>invoices · parents</small></span><span class="arrow">→</span>
+    <span class="step">Repeat<small>next day</small></span>
+  </div>
+  <p class="note">Task flow documented from the user profile, then used as the backbone for
+  the dashboard's information architecture — each block exists because a real task needs it.</p>
+
+  <h2>The design: priority-ordered, not feature-stuffed</h2>
+  <p>Every data element was classified by type (categorical / quantitative / temporal),
+  source (CRM, calendar API, payment platform) and update frequency, then prioritised
+  <b>critical</b> vs <b>secondary</b>. Live data (sessions, messages) refreshes in real time;
+  static data (student details) doesn't compete for attention. The layout follows one rule:
+  <b>immediate needs first, deep analysis second, admin last.</b></p>
+
+  <div class="mock" aria-label="Concept wireframe of the dashboard layout">
+    <div class="bar">Elena's Tutor Dashboard <span>Calendar · Students · Invoices · Inbox</span></div>
+    <h4>Today's sessions</h4>
+    <div class="chips">
+      <span class="chip"><b>3:00 PM — Math · Sarah</b><span class="join">Join session</span></span>
+      <span class="chip"><b>5:00 PM — Physics · Alex</b><span class="join">Join session</span></span>
+    </div>
+    <h4>Upcoming &amp; to prepare</h4>
+    <div class="cols">
+      <div class="mini"><b>Calendar</b><br>Week view — sessions colour-coded by subject, reschedule inline.</div>
+      <div class="mini"><b>Prep tasks</b><br>Next 48 hours — one click to each student's progress report and resources.</div>
+    </div>
+    <h4>Student progress overview</h4>
+    <div class="prog"><b>Sarah</b> — Algebra unit<div class="track"><div class="fill" style="width:72%"></div></div></div>
+    <div class="prog" style="margin-top:10px"><b>Alex</b> — Mechanics unit<div class="track"><div class="fill" style="width:45%"></div></div></div>
+    <h4>Money &amp; messages</h4>
+    <div class="cols">
+      <div class="mini"><b>Invoices</b><br>Outstanding and overdue at a glance — "Send reminder" per unpaid invoice.</div>
+      <div class="mini"><b>Inbox <span class="badge">3 new</span></b><br>All parent messages in one thread list, quick-reply templates for routine updates.</div>
+    </div>
+  </div>
+  <p class="note">Concept layout rendered from the documented wireframe specification
+  (Assignments 2–3). Placeholder for final visual design.</p>
+
+  <h2>Design decisions worth noting</h2>
+  <ul>
+    <li><b>Today first, always.</b> The most urgent information — today's sessions — sits at the top, because a tutor's first question every morning is "what's next?"</li>
+    <li><b>Progress as cards, not tables.</b> 15–20 students can't be scanned in a spreadsheet; per-student cards with mini progress indicators make weekly review fast.</li>
+    <li><b>Money with a nudge built in.</b> Overdue invoices surface with a one-click reminder — the dashboard does the awkward chasing, politely.</li>
+    <li><b>Admin at the bottom, on purpose.</b> Invoicing and messaging are vital but not time-critical during teaching hours, so they never outrank the next session.</li>
+  </ul>
+
+  <h2>Status &amp; next steps</h2>
+  <p>This is a <b>concept-stage case study</b>: persona, task analysis, data inventory and
+  layout rationale are complete; a clickable prototype and testing with real tutors are the
+  next steps before any claims about usability. Related work: a companion dashboard concept
+  for small e-commerce owners (problem discovery + dashboard foundation).</p>
+
+  <div class="foot">
+    Swapnil S Karki · B.Des User Experience (5th Semester) ·
+    Sources: <i>Assignment-2-User-Profile-Task-Swapnil-Final.pdf</i>,
+    <i>Assignment-3-Data-Visualization-Swapnil-Final.pdf</i>
+  </div>
+
+</div>
+</body>
+</html>

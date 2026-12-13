@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Narrative System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #050505;
+      --text-main: #e8e8e8;
+      --text-dim: #7a7a7a;
+      --accent: rgba(255, 255, 255, 0.06);
+      --line-glow: rgba(255, 255, 255, 0.4);
+      --tooltip-bg: rgba(18, 18, 18, 0.98);
+      --border-light: rgba(255, 255, 255, 0.08);
+      --font-serif: 'Playfair Display', serif;
+      --font-sans: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+      padding-bottom: 120px;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    header {
+      text-align: center;
+      padding: 7rem 1rem 4rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      font-family: var(--font-serif);
+      font-size: 3.5rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.2rem;
+      color: #fff;
+    }
+
+    header p {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 3.5rem;
+      margin-bottom: 5rem;
+      top: 0;
+      position: sticky;
+      background: linear-gradient(to bottom, rgba(5, 5, 5, 1) 60%, rgba(5, 5, 5, 0));
+      padding: 1.5rem;
+      z-index: 100;
+      backdrop-filter: blur(5px);
+    }
+
+    .tab {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid transparent;
+      outline: none;
+    }
+
+    .tab:hover {
+      color: #ccc;
+    }
+
+    .tab.active {
+      color: #fff;
+      border-bottom: 1px solid #fff;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .poem-card {
+      margin-bottom: 7rem;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      display: none;
+    }
+
+    .poem-card.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .poem-title {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      color: var(--text-dim);
+      margin-bottom: 2.5rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+
+    .poem-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      position: relative;
+    }
+
+    .poem-line {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      line-height: 1.7;
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      margin-left: -0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      align-self: flex-start;
+      color: #cdcdcd;
+    }
+
+    .poem-line:hover,
+    .poem-line.active {
+      background: var(--accent);
+      color: #fff;
+      text-shadow: 0 0 12px var(--line-glow);
+    }
+
+    .tooltip {
+      position: absolute;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--border-light);
+      padding: 1.2rem 1.4rem;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #bfbfbf;
+      width: 280px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 2.5rem;
+      }
+
+      .poem-line {
+        font-size: 1.15rem;
+      }
+
+      .tooltip {
+        width: calc(100vw - 40px);
+      }
+
+      nav {
+        gap: 2.5rem;
+      }
+    }
+
+    /* NEW CSS */
+    .wheel-controls {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+      z-index: 100;
+      position: relative;
+    }
+
+
+
+    .wheel-container {
+      position: relative;
+      width: 400px;
+      height: 400px;
+      margin: 0 auto 5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 25px solid #e8e8e8;
+      z-index: 10;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+    }
+
+    #wheel-canvas {
+      border-radius: 50%;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
+      transition: box-shadow 0.5s ease;
+    }
+
+    .mode-fortune #wheel-canvas {
+      box-shadow: 0 0 80px rgba(255, 255, 255, 0.03), 0 0 20px rgba(255, 255, 255, 0.02) inset;
+      animation: breathingGlow 4s infinite alternate;
+    }
+
+    .spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: var(--bg-color);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      z-index: 5;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+    }
+
+    .spin-btn:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    .spin-btn:active {
+      transform: translate(-50%, -50%) scale(0.95);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+
+    @keyframes breathingGlow {
+      0% {
+        box-shadow: 0 0 50px rgba(255, 255, 255, 0.02);
+      }
+
+      100% {
+        box-shadow: 0 0 100px rgba(255, 255, 255, 0.05);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wheel-container {
+        width: 300px;
+        height: 300px;
+      }
+
+      #wheel-canvas {
+        width: 300px;
+        height: 300px;
+      }
+
+      .wheel-pointer {
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 20px solid #e8e8e8;
+      }
+    }
+
+    /* PLATFORM UPGRADES */
+    .global-controls {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      gap: 0.8rem;
+      z-index: 1000;
+      background: rgba(10, 10, 10, 0.6);
+      backdrop-filter: blur(10px);
+      padding: 0.5rem;
+      border-radius: 30px;
+      border: 1px solid var(--border-light);
+    }
+
+    .control-btn {
+      background: transparent;
+      color: var(--text-main);
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .control-btn:hover {
+      background: var(--accent);
+    }
+
+    .control-btn.active {
+      background: #fff;
+      color: #000;
+    }
+
+    .welcome-hero {
+      display: flex;
+      justify-content: space-between;
+      max-width: 900px;
+      margin: 4rem auto 3rem;
+      padding: 0 1.5rem;
+      gap: 2rem;
+    }
+
+    .hero-left {
+      flex: 1;
+    }
+
+    .hero-left h2 {
+      font-family: var(--font-serif);
+      font-size: 2.8rem;
+      font-weight: 400;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .hero-left p {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      max-width: 300px;
+      line-height: 1.6;
+    }
+
+    .fake-input {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-light);
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      margin-bottom: 0.8rem;
+      width: 100%;
+      max-width: 250px;
+      font-family: var(--font-sans);
+    }
+
+    .hero-right {
+      width: 300px;
+      border-left: 1px solid var(--border-light);
+      padding-left: 2rem;
+    }
+
+    .hero-right h3 {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      margin-bottom: 1rem;
+    }
+
+    .category-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .cat-tag {
+      font-size: 0.75rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+    }
+
+    .platform-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 3.5rem;
+      margin-bottom: 2rem;
+      top: 0;
+      position: sticky;
+      background: linear-gradient(to bottom, var(--bg-color) 60%, transparent);
+      padding: 1.5rem;
+      z-index: 100;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+    }
+
+    .poem-post {
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .poem-post:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 1.5rem;
+    }
+
+    .post-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #444, #111);
+    }
+
+    .username {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .timestamp {
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 3rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 1.5rem;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.2s;
+      font-family: var(--font-sans);
+    }
+
+    .action-btn:hover {
+      color: var(--text-main);
+    }
+
+    .return-wheel-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-light);
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-family: var(--font-sans);
+    }
+
+    .return-wheel-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    @media(max-width:768px) {
+      .welcome-hero {
+        flex-direction: column;
+      }
+
+      .hero-right {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border-light);
+        padding-top: 2rem;
+        width: 100%;
+      }
+
+      .global-controls {
+        top: auto;
+        bottom: 1.5rem;
+        right: 50%;
+        transform: translateX(50%);
+        width: max-content;
+      }
+    }
+
+    .cat-tag {
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .cat-tag:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .cat-tag.active {
+      background: #fff;
+      color: #000;
+    }
+
+    .poem-post.expanded {
+      transform: scale(1.02) !important;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
+      border-color: rgba(255, 255, 255, 0.2);
+      z-index: 10;
+    }
+
+    .post-tags {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      width: 100%;
+      margin-top: -1rem;
+      margin-bottom: 2rem;
+    }
+
+    .post-tag {
+      font-size: 0.65rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+  
+
+
+/* --- SYSTEM UPGRADES --- */
+
+/* Intelligent Dimming & Highlight */
+.poem-post {
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease, border-color 0.3s ease;
+}
+
+.poem-post.dimmed {
+  opacity: 0.2;
+  filter: grayscale(1) blur(1px);
+  pointer-events: none;
+  transform: scale(0.98);
+}
+
+/* Analysis Mode Styles */
+.line-interpretation {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  margin-left: 0.5rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  padding-left: 0;
+}
+
+.poem-post.show-interpretation .line-interpretation {
+  max-height: 100px;
+  opacity: 1;
+  margin-top: 0.2rem;
+  margin-bottom: 0.8rem;
+  padding-left: 1rem;
+}
+
+.poem-post.show-interpretation .poem-line {
+  color: #fff;
+  border-left-color: rgba(255, 255, 255, 0.2);
+  padding-left: 0.8rem;
+  cursor: default;
+}
+
+/* Interaction Elements */
+.interp-toggle-btn {
+  background: none;
+  border: 1px solid var(--border-light);
+  color: var(--text-dim);
+  font-size: 0.65rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: all 0.3s ease;
+  font-family: var(--font-sans);
+}
+
+.interp-toggle-btn:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.interp-toggle-btn.active {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+.poem-line {
+  border-left: 2px solid transparent;
+  width: 100%;
+}
+
+.poem-line:hover {
+  border-left: 2px solid var(--line-glow);
+  padding-left: 1rem !important;
+}
+
+.logo { position: fixed; top: 1.5rem; left: 1.5rem; z-index: 1000; }
+.logo img { width: 40px; opacity: 0.8; transition: opacity 0.3s ease; }
+.logo img:hover { opacity: 1; }
+
+.sidebar {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 320px;
+  height: 100%;
+  background: rgba(10,10,10,0.95);
+  backdrop-filter: blur(12px);
+  border-left: 1px solid rgba(255,255,255,0.05);
+  transform: translateX(100%);
+  transition: transform 0.4s ease;
+  z-index: 999;
+  padding: 1.5rem;
+}
+.sidebar.open {
+  transform: translateX(0);
+}
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  color: #fff;
+}
+#close-sidebar {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+#close-sidebar:hover {
+  color: #fff;
+}
+#sidebar-content {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+#sidebar-content h3 {
+  font-family: var(--font-serif);
+  color: #fff;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+</style>
+</head>
+
+<body>
+  <div class="logo">
+    <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 100 100" fill="none" style="display:block;">
+      <!-- Face -->
+      <ellipse cx="50" cy="46" rx="34" ry="38" fill="#1a1a1a" stroke="rgba(255,255,255,0.25)" stroke-width="2.5"/>
+      <!-- Brow left — furrowed inward -->
+      <path d="M24 30 Q32 25 38 29" stroke="rgba(255,255,255,0.7)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <!-- Brow right — furrowed inward -->
+      <path d="M62 29 Q68 25 76 30" stroke="rgba(255,255,255,0.7)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <!-- Eye left — downturned oval -->
+      <ellipse cx="34" cy="40" rx="6" ry="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <!-- Eye right -->
+      <ellipse cx="66" cy="40" rx="6" ry="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <!-- Tear left -->
+      <path d="M31 45 Q30 51 32 54" stroke="rgba(180,210,255,0.6)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <!-- Tear right -->
+      <path d="M69 45 Q70 51 68 54" stroke="rgba(180,210,255,0.6)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <!-- Mouth — downturned frown -->
+      <path d="M34 68 Q50 58 66 68" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <!-- Cheek ornament lines (commedia style) -->
+      <path d="M18 50 Q14 46 17 42" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M82 50 Q86 46 83 42" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    </svg>
+  </div>
+  <div class="global-controls">
+    <button class="control-btn" id="btn-random">Random</button>
+    <button class="control-btn" id="btn-reset-view">Reset View</button>
+    <button class="control-btn" id="btn-back-top">Back</button>
+  </div>
+
+  <div class="welcome-hero" id="welcome-hero">
+    <div class="hero-left">
+      <h2>Publish your<br>inner system.</h2>
+      <p>A cognitive registry of psychological states. Enter your thoughts and let the mechanics guide your reflections.
+      </p>
+      <div class="fake-input">username / identifier</div>
+      <div class="fake-input">current frequency (hz)</div>
+    </div>
+    <div class="hero-right">
+      <h3>System Themes</h3>
+      <div class="category-tags">
+        <span class="cat-tag">Collapse</span>
+        <span class="cat-tag">Reconstruction</span>
+        <span class="cat-tag">Integration</span>
+        <span class="cat-tag">Identity</span>
+      </div>
+      <h3>Trending Nodes</h3>
+      <div style="color:var(--text-dim); font-size:0.8rem; line-height:1.8;">
+        > The Pond of Sorrows<br>
+        > Maut ka Mela<br>
+        > Perseus
+      </div>
+      <div id="reading-path" style="font-size:0.8rem; color:var(--text-dim); margin-top:2rem;">
+        Path: <span id="path-content" style="color:#fff;">None</span>
+      </div>
+      <div id="state-indicator" style="font-size:0.75rem; color:var(--text-dim); margin-top:0.5rem;">
+        State: <span id="state-text" style="color:#fff;">None</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="platform-tabs" id="main-nav">
+    <button class="tab active" data-view="picks">Picks</button>
+    <button class="tab" data-view="newest">Newest</button>
+    <button class="tab" data-view="hindi">Hindi</button>
+    <button class="tab" data-view="english">English</button>
+  </nav>
+
+  <div class="container" id="feed-container">
+    <div id="wheel-section" class="poem-post visible">
+      <div class="post-header" style="border-bottom:none; margin-bottom:1rem; padding-bottom:0;">
+        <div class="post-user">
+          <div class="avatar" style="background: linear-gradient(135deg, #661111, #111);"></div>
+          <div>
+            <div class="username">Pinned</div>
+            <div class="timestamp">Featured Node</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wheel-controls" style="text-align:center; margin-bottom:2rem;">
+        <h3 style="font-family: var(--font-serif); color: var(--text-dim); letter-spacing: 0.1em; font-weight: 400;">
+          Discovery Engine</h3>
+      </div>
+
+      <div class="wheel-container" id="wheel-container" style="margin-bottom:2rem;">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="400" height="400"></canvas>
+        <button id="spin-btn" class="spin-btn">SPIN</button>
+      </div>
+    </div>
+
+    <div id="poems-container"></div>
+  </div>
+
+
+
+  <div id="analysis-sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <span>Analysis</span>
+      <button id="close-sidebar">×</button>
+    </div>
+    <div id="sidebar-content"></div>
+  </div>
+
+  <div id="global-tooltip" class="tooltip"></div>
+
+
+  <script>
+    const poemsData = [{ "title": "Afsanay", "analysis": "This piece works because it captures isolation without dramatizing it. It feels quiet, but heavy. What stands out most is the self-address. The use of “tu” creates distance from oneself, as if the speaker is observing their own decline rather than living it. That separation gives the poem its emotional weight. The idea that storytelling becomes the only remaining tool is strong. Writing isn’t expression here—it’s survival. Where it slightly weakens is repetition without escalation. The emotion stays consistent, but doesn’t deepen structurally. Overall, it reads like someone stuck in place, using words as their only movement.", "language": "Hindi", "lines": [{ "text": "baitha hai tu iss jahan mei", "interp": "A macroscopic view reflecting deep existential alienation and structural dissonance." }, { "text": "na koi tere paas hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere paas mei baitha ek khaas hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ussi se karta baat hai", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "duniya ne poocha tha", "interp": "A macroscopic view reflecting deep existential alienation and structural dissonance." }, { "text": "socha tha", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ki kaisa hota", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "lekin tu toh bas girta hi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "chala gaya", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "aksar iss raste pe jaata hai tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "aksar iss raat ko kosta hai tu", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "tere paas hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "bas ajnabio ka hi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "sahara", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "afsanay hi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "likhta hai tu", "interp": "Sublimation: channeling psychological tension and identity conflict into creative output." }, { "text": "tere haath mei bas kalam ka hi", "interp": "Sublimation: channeling psychological tension and identity conflict into creative output." }, { "text": "inaam hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere Raaz hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere khaas hi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "teri umeed mei", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "koi baat nahi", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "baitha hai tu iss raat mei, khatam hogayi teri aas hai", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "jaana kaha hai na pata, na laksha hai", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "aur na hi iraada.", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }] }, { "title": "Rukega", "analysis": "This piece is aggressive and confrontational. It doesn’t reflect—it attacks. What stands out most is the internal voice. The repetition and harsh phrasing create a sense of being trapped inside self-criticism that doesn’t stop. The rhythm works well. It mirrors spiraling thoughts—fast, repetitive, and destructive. Where it slightly weakens is overextension. The intensity remains the same throughout, so later lines don’t hit harder than earlier ones. Overall, it reads like paralysis disguised as anger—wanting to act, but constantly shutting yourself down.", "language": "Hindi", "lines": [{ "text": "kasht mei kho diya laksh hai", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "teri kashti mei ched hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "teri kharabro mei ek rog bhi hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere kamre mei koi shauk nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "teri fauj mei koi fauji nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "teri kom mei na koi baat nahi", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "teri baat mei koi jaan nai", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "tere paas koi khaas nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere kaam mei wo baat nahi", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "tere kaan mei koi gaan nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere baaton mei lihaaj nahi", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "aaya hai kaha se tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jaaega hai kaha pe tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "poochega nahi koi tujhe", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "karega nai tu kuch", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "banega nakaam tu", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "karle baat tu, tan mei thaanle", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "awaaz bharle kaan mei", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "na karne dega na karega", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "tu toh poora chodu hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "na awaaz hai", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "na awaam hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tera kaan mei na jaan hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "karega nahi karega karega nahi", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "tu toh ladega nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "poochega", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "karega nahi tu kuch", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "kutega kutega kutega", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "raat mei tu", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "kutega kutega kutega", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "roega fir raat mei tu", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "khada hai tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "saamne", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere pe kuch kaam nahi", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "tere pe ilzaam kai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere pe kuch kaaj nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tera kuch naam nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "rukega rukega rukega tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "rukega rukega rukega tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "karega karega karega nahi", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "karega karega karega kuch bhi nahi", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }] }, { "title": "Timbuktoo", "analysis": "This one feels chaotic in a deliberate way. It reflects confusion more than clarity. What stands out most is the “aag in the stomach” idea. It represents hunger—both physical and internal—but without direction. The repetition of questioning creates a loop, reinforcing the lack of progress. Where it slightly weakens is in abstraction. Some sections feel more like noise than meaning, which reduces impact. Overall, it reads like effort without structure—energy that never converts into movement.", "language": "Hindi", "lines": [{ "text": "timbuktoo", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kaha se aaya tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kya le jaaega tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "khaane mei khaaega roti", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "nahi milegi teri jyoti", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kya rokegi teri goli", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jab jalri aag paet mei", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "paet mei bhi nahi utni aag", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "tune dekhein hain daag", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "fir bhi karta rehta dhang dhang dhang dhang dhang", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "na hai tere pe kaam", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "na rakhe tere pe inaam", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tune bas baand li hai gaanth", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "na karega kabhi tu kaam", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "na karega kabhi tu kaam", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "ab baitha bhin bhinaake", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "gid gidaake maanga hai kaam", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "na ilaaj", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "na hilaaf sasuri", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "timbuktoo", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kaha se aaya tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kya le jaaega tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "nahi tere haath mei jhaag", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "na jeb mei Paisa, na gale mei haar", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "na kare kamaal", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "kharaab kare bas kaam", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "batasha hi regaya tere paas", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "phir bhi upvaas", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "khaaega kaise", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jab lagi hai aag", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "tere paet mei", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ye le goli, isko khaale", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "par ye aag, rokega nahi", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "tera kaam, rukega kaise", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "milega kaisa inaam", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jab araam mei baithega rahega", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "TU", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "timbuktoo", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kaha se aaya tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kya le jaaega tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }] }, { "title": "Warrior in a Garden", "analysis": "This piece is conceptually strong and emotionally layered. What stands out most is the central conflict—losing identity when struggle disappears. The idea that peace feels unnatural is both unsettling and believable. The shift from sword to pen is important. It suggests transformation, but not comfort. Where it slightly weakens is in density. Some ideas are stated rather than allowed to emerge naturally. Overall, it reads like someone trying to redefine themselves after outgrowing the only role they knew.", "language": "English", "lines": [{ "text": "i don't know how to", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "live without fires to put out", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "without storms to wither through", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "every day I am faced with the", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "possibility of a world where", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "a warrior", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "stands", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "with no enemy", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "left to disembowel", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "or desecrate", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "i have been a warrior in a garden", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "a messenger of declaration", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "a victim", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "a witness", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "a patron", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "a criminal", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "an actor waiting for the curtain to fall", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "never thought what i wanted", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "would be the last thing I needed,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "couldn't fathom that", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "every need satisfied makes", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "every want to be glorified", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I've been waiting for peace so long", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "that it doesn't even feel right.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "every one writes about", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the bravado", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the sacrifice", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the destruction", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the carnage", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the sewage of the enemy", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "but what they fail to articulate", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "is the metastasis of the actions", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "that stays in the times that come after", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "it ends", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "it lays in wait", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "in the days that come", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "and those nights that don't leave", "interp": "Subconscious fears manifesting during sensory deprivation, causing reality anxiety." }, { "text": "I stood up to every challenge without so much as a bow", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "but the nights make me fall", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "they make me crawl and", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "scrawl out these words like", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "a cry for a brawl", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "or a need for a crown", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "atop a mountain of", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "bones", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the man who lent his strength", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "now stays in preparation for the", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "next war", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "i ask myself", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "is the need for relevance in a war", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "the only thing I can give?", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "is picking up a sword", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "the only way I can contribute", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "to the world in its wake", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "for it's not the time to pick up a sword but the time to pickup a pen and write whats inside", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "and to not be sustained", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "by the pain nor the cries", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "of those who are not even alive.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "[Untitled \u2014 on the mountain of sins]", "language": "English", "lines": [{ "text": "i lie on a web of lies,", "interp": "Cognitive dissonance revealing the conflict between true self and constructed identity." }, { "text": "dissolved in drugs,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "i reach for my pen", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "to give a voice", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "to the innumerable thoughts", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "a ray of despair", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "shines on my notes,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "everytime I open it", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I feel the grip of reality", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "i sit atop my mountain of sins", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "searching for a companion", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "of sorts", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "one who has suffered", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "one who still smiles", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "one who realises", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "that life is suffering", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "but optimism in face of", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "sisyphusian tragedies", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "is the way.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "one who realises", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "despair is an emotion", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "as real as laughter", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and holds the same power.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "despair and loneliness", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "are brothers at war.", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "they see no one and protect each other.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the happiest of times", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "can arise from the saddest of horrors", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the man who smiles at his own destruction", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "and still is kind to a stray dog", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "still remembers the horrors of the night before,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "still rejoices in the reunion of his vices", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "cracks his neck in preparation for a long night", "interp": "Subconscious fears manifesting during sensory deprivation, causing reality anxiety." }, { "text": "he destroys a chair in frustration", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "but would sooner destroy his home", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "before harming another without reason", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "self destruction is a problem until it's yours", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the sweet release of your slow poison feels like the closest you've felt to joy", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "the hedonistic drive is one that none other can compare to.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the destruction of your perception of self destruction is a thing of beauty", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "of course i can live", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "but why choose to live when destruction is so sweet", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "i lie on a web of lies", "interp": "Cognitive dissonance revealing the conflict between true self and constructed identity." }, { "text": "i feast on my last victim\u2014hope", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "and get ready for the dessert of my self esteem", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "i talk about death as an allegory", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "for destruction", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "what is life if you take away all ability", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "what is life when you take away your agency", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "what is life when destruction runs awry", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "i sit with my vices like one greets old friends", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "for that is the only friend left that is yet to betray", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "for their betrayal is one that came with their arrival", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "it is not a shock but somewhat welcoming", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "for if i can't be with them, what good is left.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "Chidiya Ghar", "analysis": "This piece works through metaphor rather than direct explanation. What stands out most is the shift in perception. What looks normal from outside becomes chaotic, then understandable. The “laash” turning into a “tadapti jaan” is the key moment. It reframes everything before it. Where it slightly weakens is clarity in transitions. The metaphor is strong, but occasionally feels rushed. Overall, it reads like a critique of misjudgment—how quickly we label what we don’t understand.", "language": "English", "lines": [{ "text": "bahar se jhaankenge toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ye ghar aam lagta hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "pinjare se nikalti gurraat sunenge toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ye ghar zoo lagta hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "gurraat ko parkenge toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "woh maddat ki maang sochenge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "maddat karenge toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "gaali bhi khaaenge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "agar isse pyaar denge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "toh haath mei maafi paayenge.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "bahar se jhaankenge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "toh ye ghar aam lagega", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "iss ghar ke andar ek laash sadd rahi thi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uthaane ki koshish Kari toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "sareaam zaleel kardenge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "agar laash ko zinda maana toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uski kartootein tumhe chauka dengi", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "uske harkatein tumhaara sir pher dengi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumhaari soch badal dengi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "bahar se jhaankoge toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ye makaan aam lagega.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "phir achanak ek din", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ghar se na gureaahat", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na hi laash ka naamu nishaan mila", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uss din uss ghar ka vikaas hua", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "dikkat maansik nahi shaaririk thi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "woh laash nahi, tadapti jaan thi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "bahar se jhaankoge toh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ghar mei chai pilaaenge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tadapti aatma ab kartooto se nahi uske kaam se parichit hogi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kisi dard se nahi, apni shakti se nahaegi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ye kaam kharab nahi khatam karegi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jo chota samajhte the unko bhi gale lagaegi", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "jo saath rahe unko bhagwan banaegi", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "ye aatma ab kisi se nahi daregi.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "Neev", "analysis": "This is a short but effective piece. What stands out most is restraint. It doesn’t try to explain everything—it just shows that something is beginning to stabilize. The final line carries the weight. “Neev jagi hai” feels earned because of what comes before. Where it slightly weakens is depth. It hints at more than it fully explores. Overall, it reads like quiet progress—change that happens without announcement.", "language": "Hindi", "lines": [{ "text": "aavishkar kayi hue", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "iska vishraam nahi ruka", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "puraskaar kayi diye gaye", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "inka vishradh ka pardafaasht na hua", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "pareshaaniya bohot hui", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "iski peeth nahi seedhi hui", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "darr ke dabdabe ne isko nahi khap khapaya", "interp": "Triggers of emotional instability resulting from suppressed psychological trauma." }, { "text": "iski galti nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "iski sthithi thi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ab iski neev jagi hai.", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }] }, { "title": "Khidki", "language": "English", "lines": [{ "text": "aksar mai apne kamre mei rehta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "bahar ke andhkar aur jhooth se pak ke", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "apni jalte bulb ki roshni ko sooraj maan leta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na sone ka samay", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na uthne ka utsaah", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "sirf iss khidki ko dekh apna vakt zaaya karta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aksar mai iss khidki se bahar jhaankta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tinky ab school nahi college jaati hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "usko chodhne ke liye uski maa nahi aati", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kahi door chali gayi hai uski maa ghar ki muskan lekar", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "pehle roz uski hassi bus ko shuru", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aur din ko khatam karti thi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "mohalle ke jhadge ho ya jashn", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uthghatan ho ya visarjan", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uski hassi aur sharaaton ke saath chalte the", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ek chiddan bhi hoti thi sabko", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "lekin uske karnaamein dekh apne kisse zaroor sunaate the log", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "aksar mai iss khidki se bahar jhaankta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "suresh ka bada ladka krish ab engineer bangaya hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "mehnat aur lagan se kange ki kisai kar karke", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ab america mei kapde dho raha hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "baap bete ab garv se kapde dhote hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ek zaroorat se toh doosra peshe se", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "ek apne bete ki kamyabi dekhke", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aur ek apne pita ki muskurahat", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ke lie", "interp": "Cognitive dissonance revealing the conflict between true self and constructed identity." }, { "text": "aksar mai iss khidki se bahar jhaankta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ambulance ka aana saptahik", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aur padosi ka darr? saamuhik", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aksar bharri raat mei", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "samaan girne,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tez kadamo ke,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "darwaaze khulne ki,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "awaaz goonjti hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "woh goonj sirf ambulance ke siren se shaant hoti hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aksar mai khidki se bahar dekhta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "zindagi banti, savarti, sambhalti aur kharab hoti", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "dekhta hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "pareshaan hogaya hu", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "dard pareshani aur udaas dekh dekhke", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "bahar jaane par mujhe ek haseen baat samjhi", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "tinky ki nautankiya ab akbaar mei chappti hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "woh udaasi se nahi garv se zindagi jeeti hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "lecture dene usko saat samundar paar bulaate hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jaha krish utsukta se apni premika ke shabdo pe sabse pehle uthke taali bajaata hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "dard bina sukh ke aur zindagi bina kathinaiyo ke nahi hoti", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "apne jeevan mei badhao se jhukke nahi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "unke saath zinda rehna asli kala hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aur uss kala ke sabse achhe kalaakar woh hai jo kalam uthaale.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "Jab bhi kisi apni taqdeer pe afsos hue", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aur apne kiye karaye pe ho pareshani", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "toh andar se sun", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "woh awaaz kya kehti hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ek kagaz ki aehimiyat", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "woh karigar teh karta hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jo kalam uthaale", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tu kyun bistar pe laete", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "haar maan raha hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tera kagaz abhi kora hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "apne kaagaz ki aehimiyat", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tu teh karta hai.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kyu tu apni taqdeer ko rassi se tol raha hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uss rassi ka parednam tune samjha nahi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "doosro ke bharre kagaz ko dekh", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kyu hoti hai jalan?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uske peeche ka sangharsh tune dekha nahi", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "uske peeche ki baemani tune kari nahi", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "jab tere kore kagaz ko bharne ki shakti tere paas hai,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "toh kyu hoti hai jalan?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uss bhare kagaz se tu jal raha hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jo uss insaan ka khud bhi nahi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uske apno ka hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uska kaam uska apna nahi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uska haq uska khud ka nahi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uska rabb bhi uska apna nahi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tere haath mei teri taqdeer hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tere haath mei tera kalam hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kyu tu abhi bhi baith apni ungliya tatol raha hai?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "apni dawat khoon se bharrke", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "doosre ki siyahi se kyu sharmata hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tune sangharsh se dawat bhari hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "uski bhrasht siyahi se aankh churaata hai?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "apne kagaz ki aehimiyat", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tu tab tak teh karta hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jab tak ghadi majboor nahi hoti.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "Faisla", "analysis": "This piece focuses on consequences rather than decisions themselves. What stands out most is the imbalance—one wrong decision outweighing many right ones. That idea is simple but effective. The butterfly effect reference grounds it in something understandable. Where it slightly weakens is predictability. The idea is clear early, so later lines reinforce rather than expand. Overall, it reads like a warning about responsibility and the weight of choice.", "language": "Hindi", "lines": [{ "text": "dum ghot ke rakhta hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jisko lena chahiye woh mayoos hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jiska lena hai wo chintit hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jiska hissa nahi woh sabse mukhar hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tumhaara baal bhi baka nahi hoga", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "lekin taqdeer badal jaaegi", "interp": "Locus of control shifting from internal autonomy to fatalistic acceptance." }, { "text": "aisi hawaein nikalti hai iss titli se", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ki duniya ke doosre kone mei bhavandar le aaye", "interp": "A macroscopic view reflecting deep existential alienation and structural dissonance." }, { "text": "lekin jitni kathor cheez hai ye", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "utni hi shaanti aur shwabhimaan bhi hai", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "isko kabu se lo", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "toh tumhaara loota hua imaan waapis mil sakta hai", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "dooba hua paisa kama sakte ho", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "bichhadhe hue parivaar ko paa sakte ho", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "lekin khabardar dost!", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "1000 sahi phaiso se ek 1 galat phaisle ka tarazu hota hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ek kharab faisle ko sahi karte arso nikal jaaenge mitra", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tum agla faisla sahi lo", "interp": "Locus of control shifting from internal autonomy to fatalistic acceptance." }, { "text": "jo gaya usko beeta hua samjho", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "nahi toh kahi tumhaara phaisla na hojaae.", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }] }, { "title": "[Untitled \u2014 loneliness at night]", "language": "English", "lines": [{ "text": "I feel awashed with loneliness sometimes,", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "the second guessing leaving interactions,", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "the regret over denying an invitation,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "night questions", "interp": "Subconscious fears manifesting during sensory deprivation, causing reality anxiety." }, { "text": "it asks questions and", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "reframes your preference,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "repairing your severances", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "is best done when", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "all souls lie", "interp": "Cognitive dissonance revealing the conflict between true self and constructed identity." }, { "text": "unconscious", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I feel disgusted", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and discomforted", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "by the horrible way", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "I've begun to live my life", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "the despicable acts", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "which start my day", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and the sins with which", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "dusk collapses into night", "interp": "Subconscious fears manifesting during sensory deprivation, causing reality anxiety." }, { "text": "i lie on my back", "interp": "Cognitive dissonance revealing the conflict between true self and constructed identity." }, { "text": "tired from", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "meeting people", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "with college in the bg", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "was hoping for a staredown", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "with destiny", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "but ended up in a marathon", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "exhausted.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "exhausted, i rise from sleep", "interp": "Subconscious fears manifesting during sensory deprivation, causing reality anxiety." }, { "text": "redacted, stays my speech", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "sedated, remains my beat", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "all the days that pass me by", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "came up to match that fly", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "didn't know you'd make me cry", "interp": "Emotional overflow bypassing established behavioral control mechanisms." }, { "text": "sitting this one out, wish I'd lied", "interp": "Cognitive dissonance revealing the conflict between true self and constructed identity." }] }, { "title": "[Untitled \u2014 I cannot cry]", "language": "English", "lines": [{ "text": "I cannot cry", "interp": "Emotional overflow bypassing established behavioral control mechanisms." }, { "text": "a previous character i crafted", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "looked down upon it", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "calling it a tool for manipulation", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "proclaiming it's use in winning", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "accompanied with astounding proof", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "so it buried it", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "not out of destruction but preservation", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "in its ethical duty", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "it's a welcome change", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "but a switch that cannot be overturned", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "at this point I ask,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "why can't I cry alone?", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "why can't i sit in my despair", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "with no one around", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "to be manipulated", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "or played with.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "why can't I sit in my car", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "without remembering the prison it used to be", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "why can't I sleep in my bed", "interp": "Subconscious fears manifesting during sensory deprivation, causing reality anxiety." }, { "text": "without remembering the years of neglect", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "why can I see my contemporaries", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and not be filled with rage at my treatment", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "why can't I just stop", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "why can't I stop and live", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "my life is waiting", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "the world has not stopped moving", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "there is beauty to be seen", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "there is beauty to be heard", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "there is beauty to be felt", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "for I can't see an end", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and I can't remember my beginning", "interp": "Engages in cognitive loop-backs, recalling past schemas to validate current psychological state." }, { "text": "so how am I sure i even here?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "is this poem the only way to prove my existence?", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "does the coffee I just drank not exist because it is finished?", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "does love not exist because the relationship is over?", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "these questions plague me while my assignments await me.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "Raat Akeli Nahi Hoti", "analysis": "This piece captures the psychological intensity of night. What stands out most is how night is personified—not as empty, but as active and influential. The idea that thoughts gain power in isolation feels accurate and grounded. Where it slightly weakens is repetition of similar effects without escalation. Overall, it reads like a recognition that night doesn’t create thoughts—it amplifies them.", "language": "Hindi", "lines": [{ "text": "raat akeli nahi hoti", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "uska saaya jakkad leta hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tumhaare utsah ko thama deta hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "lekin", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "apne saath ek ghamand zaroor laata hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "sachai ki sichai hosakti hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jhooth ka sach bhi ban sakta hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "lekin duniya rukti nahi hai", "interp": "A macroscopic view reflecting deep existential alienation and structural dissonance." }, { "text": "agle din fir raat chali jaati hai", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "yaha qaabil hona", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "yaha kaabu mei hona", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ek apne aap mei toofan laata hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "mahino ka kaam ho", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "ya saalo ko vishraam", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "dono baraabar hain raat ke saamne", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "chhat dekhte dekhte, raat soch badal deti hai", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "chalta pankha thama deti hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "rooh kapa sakti hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "saazishein palti hai iske saath", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "qurbaan kardiye hai isne kitno ke imaan", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "hila diye hain isne kitno ke bistar", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "gira diya hai kitno ko", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ujala bhasm kara hai kitno ka", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "raat akeli nahi hoti", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "uska saaya tumhe jakkad leta hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tumhaari soch usko kavach bana sakti hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "hakeekat mei badal sakti hai.", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }] }, { "title": "\ud83d\udc41\ufe0f (A Child)", "language": "English", "lines": [{ "text": "with wonder in his eyes,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "a child sees the world,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "doesn't see the dirt", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "that they talk about", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "doesn't see the gunfire", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "hailing on the soldier", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "in a far away land", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "doesn't see the wife", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "who cries in solitude", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "doesn't see the girl", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "who dreads the ptm,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "with anger in his eyes,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the teen sees the world,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "he sees the richness", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "in the poor's heart", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "and the misery", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "in the hearts of the rich", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "he sees the man who died", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "for his country", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and the widow who cried", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "for her husband", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "he sees the child who enlisted", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "for her father", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "he sees the struggle", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "but also the spirit", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "with dread in his eyes,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the young adult sees the world,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "he sees the man who sold his country", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the daughter who renounced her name,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the wife who stood up to the world,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "but clutched her noose,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "alone", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "in the empty house.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "with hope in his eyes,", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "the man sees the world,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "his wife never cries", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "alone", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "his daughter's never afraid of their", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "home", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "but forever haunts him", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the ghosts of those left", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "alone.", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }] }, { "title": "Maut ka Mela", "analysis": "This piece uses a strong central metaphor. What stands out most is how death is normalized through the idea of a “mela.” It removes distance and makes it immediate. The equality within death is clear—status, wealth, identity all collapse. Where it slightly weakens is repetition of the same idea without variation. Overall, it reads like a reminder that everything ends the same way, regardless of how it begins.", "language": "Hindi", "lines": [{ "text": "aajao aajao maut ka mela laga hai", "interp": "Social anxiety and the paradox of feeling isolated within collective environments." }, { "text": "na budhaape ka ilaaj", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "na umar ka lihaaj", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "mela mei sab hai ek", "interp": "Social anxiety and the paradox of feeling isolated within collective environments." }, { "text": "lekin rehna bachke dosto", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "mele mei gaye logo", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ke", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "baare mei zyaada sochoge", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "toh khud bhi mil jaaoge.", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "aajao bachho maut ka mela laga hai", "interp": "Social anxiety and the paradox of feeling isolated within collective environments." }, { "text": "yaha baithi ek maa, bete ki raah mein", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "ek vidwa, var ke", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ek paapi, maafi ke", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "ek baap, parivar ke", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "apno ko bulaana chahke nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "bularahe", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "afsos, jhashna, udaasi,", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "prerna, utsaah", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "sab dekhne ko milega", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "parantu laut ke nahi jaa paaoge", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "aajao bachho maut ka mela laga hai", "interp": "Social anxiety and the paradox of feeling isolated within collective environments." }, { "text": "na nashe ki tootan hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "na khaane ki bhookh", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "gareeb ka paet", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "khaali nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ameer ki jeb", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "bhari nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "lekin tab bhi khauf tanaav ka mahol hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "aayojan shuru ho raha", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "aapas mei aatma baat karti hain", "interp": "Traces the difficulty of articulation and the dissonance between internal thought and external communication." }, { "text": "rangmanch pe utsaah", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "se pradarshan", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "karti hain", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "lekin khatam toh khauf se hi hota hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "koi aankhein shaanti se band karte", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "koi cheekte hue.", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "iss mela mei ghus toh jaaoge dost", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "lekin nikalne ki bheekh maangte reh jaaoge.", "interp": "Examines the shifting dependencies and the burden of relational expectations on identity." }, { "text": "aajao bachho maut ka mela laga hai.", "interp": "Social anxiety and the paradox of feeling isolated within collective environments." }] }, { "title": "Guneet", "analysis": "This piece is reflective and grounded in memory. What stands out most is the idea of shared struggle. Differences in status don’t change emotional experience. The school setting works well—it makes the insight feel lived, not abstract. Where it slightly weakens is pacing. Some lines explain what earlier lines already show. Overall, it reads like recognizing equality through experience rather than theory.", "language": "English", "lines": [{ "text": "I met a friend", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "we knew each other eons ago.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "where I was a rascal", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and she a rebel", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "a time when school was the battleground", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "and we the soldiers", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "were grouped up and put in a war", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "which we neither understood", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "nor were ever equipped to grapple with", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "where none of us stood a chance", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "without the utter and absolute,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "competent and competitive", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "support of a village.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "we were each other's families", "interp": "Cognitive dissonance revealing the conflict between true self and constructed identity." }, { "text": "we tried to understand each other", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "when no one bothered to", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "we understood that not everyone lived", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "like princes nor did they live like paupers", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "most lived in between", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "we discovered they didn't love in between", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "they didn't cry in between", "interp": "Emotional overflow bypassing established behavioral control mechanisms." }, { "text": "the princes, the paupers and all in between felt", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "and cried the same", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "then why I ask", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "must we be so differentiated", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "that all are treated differently", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the paupers scolded for the most valid problems", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the princes rewarded for the most mundane", "interp": "Analyzes the internal combat between destructive impulses and self-preservation." }, { "text": "achievements", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the life in between is full of struggle and thankless", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "when I met my friend after years", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "we saw each other and felt the same", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "we were still inbetweeners", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "i felt that I had lived lifetimes and generations", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "she felt the same", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "but each of us still", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "understood each other like", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "it was 10th again.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "Epilogue", "analysis": "This piece feels like a warning. What stands out most is the image of being trapped in a room with no exit. It creates a sense of urgency without over-explaining. The tone is direct and slightly threatening, which works for the message. Where it slightly weakens is subtlety. It leans more toward statement than implication. Overall, it reads like a final push—either act, or remain stuck.", "language": "Hindi", "lines": [{ "text": "iss raat se karli dosti hai tune", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "saare raaz tune isko bata diye", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "kaha jaaega ab tu bhaagke", "interp": "Manifestation of repressed anger serving as a destructive coping mechanism." }, { "text": "jab iss raat ka saaya tere se uth jaaega.", "interp": "Subconscious fears manifesting in solitude, confronting the absence of external validation." }, { "text": "tere band kamre mei koi darwaaza nahi", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "bas taale hai", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "tere laksh mei koi iraade nahi", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }, { "text": "bas jaale hain.", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "ab tod unn zanjeero ko", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "jinse bandha hai tune khud ko", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "nahi toh chadh jaaega", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }, { "text": "issi kamre ke pankhe pei tu", "interp": "Indicates a transitional state where cognitive control mechanisms are actively struggling." }] }, { "title": "Janam", "analysis": "This piece focuses on lack of control early in life. What stands out most is how identity is shaped by others before it becomes your own. The shift toward responsibility later in the poem balances that lack of control. Where it slightly weakens is structure—ideas move quickly without always connecting smoothly. Overall, it reads like a transition from being shaped to shaping yourself.", "language": "English", "lines": [{ "text": "tum paida toh doosro ki marzi se hote ho", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kya karna hai woh bhi unki hi marzi hoti hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "subah uthne ki shakti toh hoti hai nahi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na kahi jaane ke paise", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "toh chao se laeto", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "pakwaan ke naam pe chips thooso", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "hasso khelo aur sojao", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kaha tum pareshaaniya uthaaoge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "woh toh andar dabb jaaengi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "fir waapsi hogi mansikta se", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kuch saalo baad", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aaj jo tumne pehla shabd bola hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ab nahi rukega ye bhaashad", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumne 2 bole hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "saamne waale 1000 bulaane ki koshish karenge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumse poocha jaaega", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "inn shabdo ka matlab", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "inki gehrai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jawaab mei kuch nahi hoga", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kyuki shabd the churai", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "kal tum apne pehle kadam chaloge", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tez chale toh footballer", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "gir gaye toh padhai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ye sab hai poorv nirdhaarit", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tum niyati badhh ho", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumhaare", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "chalne bolne girne rone", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "se jitne faisle liye jaate hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumhe nahi pata", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "tumhaari nautankiya kitni ladai rokti hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumhaare chutkule kitne gam bhulaate hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumhaari naadaniya kitne rog sahi karte", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumhe koi andaaza nahi tumhaari jagah kya hai", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "banayi tumhari jagah bohot hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "lekin kaunsi sachh hogi woh tumhaare upar aashrit hai.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "football ho ya padhai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "tumhaari zindagi hai.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "Jalti Kalam", "analysis": "This piece balances fear and resilience. What stands out most is the central metaphor—the pen as something powerful but dangerous. The acknowledgment of failure alongside persistence is strong. Where it slightly weakens is repetition of struggle without escalation. Overall, it reads like someone continuing despite expecting to fail.", "language": "English", "lines": [{ "text": "jalti kalam mere kagaz ko hi na jala de", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "iske vipreet duniya jalane ko taiyaar hai.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "saalo se jo bujh rakhi thi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "iski siyaahi tak phek di thi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "arso se iske dost bas alas aur motapa the", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ghabrahat ne isko aisa dabocha tha", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "apne chungul mei chupa diya tha", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na hi dhoop pade", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na hi raat inko bachaye", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na kal ka khauf", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na aaj romaanch", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "bas pichdo ki paechida baatein", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jalti kalam mere kagaz ko hi na jala de", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "iske vipreet duniya jalane ko taiyaar hai.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "darr ko apna ke apna dost banaliya tha", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "maine haar na maanna apna laksh bana diya tha", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kahi door gir na jaau", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "isliye apni palang ka sahara mol liya tha", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "parantu iska aadha parivantan mere parivaar ki dein hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "mere andar saasein nahi jitni unki umeedein thi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "unka sapna hi mere poore hona tha", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na unne haar maani, na mujhe maan ne di", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "unke sapne poore karna mere bas mei nahi tha", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "lekin ujli hai ek kiran", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aaya hai naya savera", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "chunotiya nahi sirf avasar dikhte hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "afsar na ban saka lekin adarshvaadi zaroor bangaya.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jalti kalam mere kagaz ko hi na jala de", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "iske vipreet duniya jalane ko taiyaar hai.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ek darr khushiyo pe saaya laaya hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "umeed aur asha ke saath", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ek dardnaak sach bhi laaya hai", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "chunotiya ek nahi hai anaek", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na rukne waali hain aage se", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "na hi aasan hone waali hain", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "isne kara nahi hai kabhi", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kya ye fir laet jaaega", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kya ye fir haar jaaega", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "HAAN", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "goonjti hai ek awaaz", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "haarega ye,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "girega ye,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kuchal bhi jaaega,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "aansu bhi tapkaaega,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "lekin ghabraake", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "baakiyo ko tak sambhaalega", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "ye nahi rukega.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "jalti kalam mere kagaz ko hi na jala de", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "iske vipreet duniya jalane ko taiyaar hai.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "Perseus", "analysis": "This piece is deeply introspective but framed through another person. What stands out most is the contrast between self-perception and how someone else sees you. The mythological references elevate the emotional stakes without feeling forced. Where it slightly weakens is density—some ideas could be simplified for clarity. Overall, it reads like someone trying to become worthy of the way they are seen.", "language": "English", "lines": [{ "text": "I'm a terrible person,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I say to her", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I have let people destroy their lives,", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "I say to her", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I have stood by while violence erupts,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I say to her", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I have stood by while I myself crumble", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I have sat down when all someone wanted was someone to stand by them,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I say to her", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I have repeatedly let down the people who love me,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "I say to her", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "Even the people whose love was conditional", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "i asked for conditions", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "i asked for directions from the directionless", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "i asked for ultimatums from the undecided", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "i asked for more from everyone than they could ever hope to give,", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "because I truly don't deserve the love they try to bestow upon me.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "because I am undeserving of the pedestal they put me upon.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "She thinks I'm rationalising", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "situations that were out of my hand", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "she thinks I'm analyzing", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "situations that were out of my perception.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "Little does she know,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "even at my current state", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I'm yet to show my worst face.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "The name she knows me by", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "is an insult on the life I've lived.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "The place I hold in her heart", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "is a mirage of the life I long to live.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "I am here", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I have sipped tea with Hades,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "fooled the fates and", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "ran away from the norns themselves.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "Yet she sees me as", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "Perseus, reincarnate.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "for she is,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "Andromeda, Reimagined.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "She might as well be Andromeda,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "but she will not be sacrificed.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "She will not be a victim of my past", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "She will only be a receiver of my present and future best.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "She will roam the labyrinth without fear", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "she will not lose what is dear", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "she will not fret for her rear", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "For She is why Atlas holds up the sky", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "SHE is why Nyx reigns in tartarus", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "Her heart booms at 432 hz", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "Her song soothes at 528 hz.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "She is nature.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "beautiful in essence", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "destructive when provoked.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "She doesn't need to be protected", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "but be presented with the promise", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "of a world where I stand behind her", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "While she slays her dragons, I slay mine", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "And we feast together.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "The Pond of Sorrows", "analysis": "This piece uses imagery effectively. What stands out most is the shrinking pond—it suggests progress, but not escape. The contrast between how others see it and what it actually is adds depth. Where it slightly weakens is repetition of the central image without variation. Overall, it reads like managing pain, not eliminating it.", "language": "English", "lines": [{ "text": "my pond of sorrows awaits my arrival", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "the frogs of my destruction croak,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the birds of my despair chirp", "interp": "Highlights the isolation inherent in identity fragmentation and emotional detachment." }, { "text": "the rabbits of my vices scuttle around.", "interp": "Examines self-sabotage as an active defense mechanism against external unpredictability." }, { "text": "this used to be an ocean,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "for an observer they marvel at the sheer size of it,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "they don't know the buckets of hope it has taken to shrink it.", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "i sit down and think,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "i sit down and think,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "i sit down in the pond of sorrows", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "dissolving myself of worldly issues,", "interp": "Demonstrates existential apprehension and the struggle to establish a stable internal system." }, { "text": "I can't sit still", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "I can't lie on my bed", "interp": "Subconscious fears manifesting during sensory deprivation, causing reality anxiety." }, { "text": "I can't see beyond the past", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the pond of sorrows has taken another victim,", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "the dogs of hope turn into mongrels of pity", "interp": "A fragile integration of hope, momentarily suppressing cognitive chaos." }, { "text": "and boy do they bark.", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }] }, { "title": "[Untitled \u2014 bekhayali]", "language": "Hindi", "lines": [{ "text": "bekhayali mei apna ghar banaliya hai kyuki khayal toh saare uske naam hogaye", "interp": "Spatial metaphor for the mind's boundaries and the containment of emotional states." }] }, { "title": "[Untitled \u2014 mechanical kaam]", "language": "Hindi", "lines": [{ "text": "mechanical kaamo ki izzat cheen li machino ne", "interp": "Highlights the conflict between societal expectations and intrinsic emotional exhaustion." }] }, { "title": "[Untitled \u2014 scurrying for memories]", "language": "English", "lines": [{ "text": "While scurrying to get dressed, I search for...", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "While scurrying for my things, I watch myself and see myself also scurrying for memories", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "and scurrying for past experiences to bring up too.", "interp": "Engages in cognitive loop-backs, recalling past schemas to validate current psychological state." }, { "text": "While scurrying for things to wear, I find myself scurrying for experiences,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "for memories, for past experiences.", "interp": "Engages in cognitive loop-backs, recalling past schemas to validate current psychological state." }, { "text": "To show I've been through the thorns of life as anyone else who's ever done or ever lived.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "But I ask myself in that race,", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "have I ever even defeated a dragon?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "awaaz chup nahi hui", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "kal ke liye jo toh apna raasta bana raha hai uske upar log aaj gaadi chala rahe hai.", "interp": "Projects internal narratives onto external relationships to process complex emotions." }, { "text": "Have I ever even dared to show my face?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "Have I even dared to show my name?", "interp": "Reflects an attempt to cognitively structure abstract, unresolvable internal feelings." }, { "text": "Have I even dared to show the progress I've made to put my name on the plate?", "interp": "Projects internal narratives onto external relationships to process complex emotions." }] }];
+
+    const container = document.getElementById('poems-container');
+    const tooltip = document.getElementById('global-tooltip');
+    const tabs = document.querySelectorAll('.tab');
+
+    let observer = null;
+
+    function autoAssignTags(poem) {
+      const text = poem.lines.map(l => l.text).join(' ').toLowerCase();
+      const tags = [];
+      if (text.match(/dark|night|destroy|alone|lonely|death|saaya|khatam|raat|dard/)) tags.push('Collapse');
+      if (text.match(/self|mirror|face|identity|reflect|mind|soch|samajh|khud/)) tags.push('Identity');
+      if (text.match(/build|climb|awake|grow|rise|aaj|savera|umeed/)) tags.push('Reconstruction');
+      if (text.match(/together|love|accept|world|peace|khushi|saath/)) tags.push('Integration');
+      if (tags.length === 0) tags.push('Identity');
+      return tags;
+    }
+    const usernames = ["swap", "swappnil", "swappy"];
+    function renderPoems(filterView) {
+      container.innerHTML = '';
+      let count = 0;
+      
+      // Get currently active theme filters
+      const activeThemes = Array.from(document.querySelectorAll('.cat-tag.active'))
+                                .map(t => t.textContent.trim().toLowerCase());
+
+      poemsData.forEach((poem, index) => {
+        // 1. Core Tab Filtering (Hindi/English)
+        if (filterView !== 'picks' && filterView !== 'newest') {
+          if (poem.language.toLowerCase() !== filterView) return;
+        }
+        count++;
+
+        const card = document.createElement('div');
+        card.className = 'poem-post poem-card visible'; 
+        card.dataset.title = poem.title; // Explicitly setting dataset.title for calculation
+        card.dataset.id = poem.id || poem.title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+        const pTags = autoAssignTags(poem);
+        card.dataset.tags = pTags.join(' ');
+        
+        // 2. Intelligent Multi-Tag Dimming Logic
+        if (activeThemes.length > 0) {
+          const hasMatch = pTags.some(t => activeThemes.includes(t.toLowerCase()));
+          if (!hasMatch) card.classList.add('dimmed');
+        }
+
+        // Header with Analysis Mode Toggle
+        const uname = usernames[index % usernames.length];
+        const header = document.createElement('div');
+        header.className = 'post-header';
+        header.innerHTML = `
+          <div class="post-user">
+            <div class="avatar"></div>
+            <div>
+              <div class="username">${uname}</div>
+              <div class="timestamp">NODE // 0x${(index + 100).toString(16)}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.6rem; align-items:center;">
+            <button class="interp-toggle-btn">Analysis Mode</button>
+            <button class="return-wheel-btn" onclick="scrollToWheel()">↑</button>
+          </div>
+        `;
+
+        const toggleBtn = header.querySelector('.interp-toggle-btn');
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          card.classList.toggle('show-interpretation');
+          toggleBtn.classList.toggle('active');
+          toggleBtn.textContent = card.classList.contains('show-interpretation') ? "Hide Analysis" : "Analysis Mode";
+        });
+
+        card.appendChild(header);
+
+        // Tag Display
+        const tagDisplay = document.createElement('div');
+        tagDisplay.className = 'post-tags';
+        pTags.forEach(t => {
+          const ts = document.createElement('span');
+          ts.className = 'post-tag';
+          ts.textContent = t;
+          tagDisplay.appendChild(ts);
+        });
+        card.appendChild(tagDisplay);
+
+        const title = document.createElement('h2');
+        title.className = 'poem-title';
+        title.textContent = poem.title;
+        card.appendChild(title);
+
+        const body = document.createElement('div');
+        body.className = 'poem-body';
+
+        poem.lines.forEach((lineObj) => {
+          const lineContainer = document.createElement('div');
+          
+          const lineEl = document.createElement('div');
+          lineEl.className = 'poem-line';
+          lineEl.textContent = lineObj.text;
+
+          const interpEl = document.createElement('div');
+          interpEl.className = 'line-interpretation';
+          interpEl.textContent = lineObj.interp;
+
+          // Tooltip logic (disabled when Analysis Mode is on)
+          lineEl.addEventListener('mouseenter', (e) => {
+            if (!card.classList.contains('show-interpretation')) {
+              tooltip.textContent = lineObj.interp;
+              const rect = lineEl.getBoundingClientRect();
+              tooltip.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+              tooltip.style.left = Math.max(20, Math.min(window.innerWidth - 300, rect.left + window.scrollX)) + 'px';
+              tooltip.classList.add('show');
+              lineEl.classList.add('active');
+            }
+          });
+          lineEl.addEventListener('mouseleave', () => {
+            tooltip.classList.remove('show');
+            lineEl.classList.remove('active');
+          });
+
+          lineContainer.appendChild(lineEl);
+          lineContainer.appendChild(interpEl);
+          body.appendChild(lineContainer);
+        });
+        
+        card.appendChild(body);
+
+        const footer = document.createElement('div');
+        footer.className = 'post-actions';
+        footer.innerHTML = `
+          <button class="action-btn analyze-btn">✧ Analyze</button>
+          <button class="action-btn">♡ Save State</button>
+          <button class="action-btn">✧ Sync</button>
+        `;
+        
+        const analyzeBtn = footer.querySelector('.analyze-btn');
+        analyzeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const sidebarContent = document.getElementById('sidebar-content');
+          const sidebar = document.getElementById('analysis-sidebar');
+          const analysisText = poem.analysis || "No analysis available for this node.";
+          sidebarContent.innerHTML = `
+            <h3>${poem.title}</h3>
+            <p>${analysisText}</p>
+          `;
+          sidebar.classList.add('open');
+        });
+        
+        card.appendChild(footer);
+        
+        // Advanced Node Logic Traversal
+        const nextNodeMenu = document.createElement('div');
+        nextNodeMenu.className = 'next-node';
+        nextNodeMenu.style.cssText = "font-family: var(--font-sans); font-size: 0.75rem; color: var(--text-dim); margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 0.5rem;";
+        
+        if (!poemsData[0].id) buildGraph();
+        const candidates = getNextCandidates(poem);
+        
+        let headerContinue = document.createElement('div');
+        headerContinue.textContent = "Continue Path:";
+        nextNodeMenu.appendChild(headerContinue);
+        
+        candidates.forEach(cand => {
+           let linkRow = document.createElement('div');
+           linkRow.innerHTML = `<span style="width: 70px; display:inline-block; color:var(--text-dim);">${cand.label}</span> → <span class="next-link" style="color: #fff; cursor: pointer; text-decoration: underline;">${cand.node.title}</span>`;
+           
+           const nextLink = linkRow.querySelector('.next-link');
+           nextLink.onclick = (e) => {
+             e.stopPropagation();
+             const posts = Array.from(document.querySelectorAll('.poem-post:not(#wheel-section)'));
+             const target = posts.find(p => p.querySelector('.poem-title')?.textContent === cand.node.title);
+             if (target) {
+               trackReading(cand.node);
+               updateState(cand.node);
+               updatePathUI();
+               updateStateUI();
+               initWheelSystem();
+               
+               target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+               target.classList.add('expanded');
+               setTimeout(() => { target.classList.remove('expanded'); }, 2000);
+             }
+           };
+           nextNodeMenu.appendChild(linkRow);
+        });
+        card.appendChild(nextNodeMenu);
+
+        container.appendChild(card);
+      });
+    }
+
+    document.body.addEventListener('click', () => {
+      tooltip.classList.remove('show');
+      document.querySelectorAll('.poem-line.active').forEach(el => el.classList.remove('active'));
+    });
+
+    const mainNavTabs = document.querySelectorAll('#main-nav .tab');
+    mainNavTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        if (tab.classList.contains('active')) return;
+        mainNavTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const wheelSec = document.getElementById('wheel-section');
+        if (tab.dataset.view === 'picks') {
+          wheelSec.style.display = 'block';
+        } else {
+          wheelSec.style.display = 'none';
+        }
+
+        const cards = document.querySelectorAll('.poem-post:not(#wheel-section)');
+        cards.forEach(c => c.classList.remove('visible'));
+
+        setTimeout(() => {
+          renderPoems(tab.dataset.view);
+        }, 400);
+      });
+    });
+
+    function scrollToWheel() {
+      document.getElementById('feed-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Fixed controls
+    document.getElementById('btn-back-top').addEventListener('click', () => {
+      document.getElementById('welcome-hero').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+
+
+    setTimeout(() => {
+      document.querySelector('#main-nav .tab').click();
+    }, 200);
+
+
+    /* NEW JS: STATE ENGINE & PROBABILITY GRAPH */
+    function buildGraph() {
+      poemsData.forEach((poem) => {
+        poem.id = poem.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (!poem.tags) poem.tags = autoAssignTags(poem).map(t => t.toLowerCase());
+        poem.intensity = Math.random(); 
+        poem.edges = [];
+      });
+
+      for (let i = 0; i < poemsData.length; i++) {
+        for (let j = 0; j < poemsData.length; j++) {
+          if (i === j) continue;
+          let nodeA = poemsData[i];
+          let nodeB = poemsData[j];
+          
+          let shared = nodeA.tags.filter(t => nodeB.tags.includes(t)).length;
+          let unique = new Set([...nodeA.tags, ...nodeB.tags]).size;
+          let tagScore = unique > 0 ? (shared / unique) : 0;
+          let intensityScore = 1 - Math.abs((nodeA.intensity || 0) - (nodeB.intensity || 0));
+          let langScore = nodeA.language === nodeB.language ? 0.1 : 0;
+          
+          let similarity = tagScore + intensityScore + langScore;
+          nodeA.edges.push({ target: nodeB.id, weight: similarity });
+        }
+      }
+
+      poemsData.forEach(poem => {
+        poem.edges.sort((a, b) => b.weight - a.weight);
+        poem.edges = poem.edges.slice(0, 4);
+      });
+    }
+
+    let readingPath = [];
+    let readingTags = [];
+    function trackReading(poem) {
+      if (!readingPath.includes(poem.title)) {
+        readingPath.push(poem.title);
+        if (poem.tags && poem.tags.length > 0) {
+           readingTags.push(poem.tags[0]);
+        }
+      }
+    }
+    function updatePathUI() {
+      const pc = document.getElementById('path-content');
+      if (pc) pc.textContent = readingTags.length > 0 ? readingTags.slice(-3).map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(' → ') : 'None';
+    }
+
+    let stateScore = { collapse: 0, identity: 0, integration: 0, reconstruction: 0 };
+    function updateState(poem) {
+      if(!poem.tags) return;
+      poem.tags.forEach(t => {
+        if (stateScore[t] !== undefined) stateScore[t]++;
+      });
+    }
+    function getCurrentState() {
+      const keys = Object.keys(stateScore);
+      let max = keys[0];
+      for(let k of keys) { if(stateScore[k] > stateScore[max]) max = k; }
+      return stateScore[max] === 0 ? 'None' : max.charAt(0).toUpperCase() + max.slice(1);
+    }
+    function updateStateUI() {
+      const st = document.getElementById('state-text');
+      if (st) st.textContent = getCurrentState();
+    }
+
+    function computeScore(candidate, currentNode) {
+      let edge = currentNode.edges.find(e => e.target === candidate.id);
+      let edgeWeight = edge ? edge.weight : 0;
+      
+      let stateAlignment = 0;
+      candidate.tags.forEach(t => {
+        if(stateScore[t]) stateAlignment += stateScore[t];
+      });
+      let totalState = Object.values(stateScore).reduce((a,b)=>a+b,0);
+      if (totalState > 0) stateAlignment = stateAlignment / totalState;
+
+      let novelty = readingPath.includes(candidate.title) ? 0 : 1;
+      return (edgeWeight * 0.5) + (stateAlignment * 0.4) + (novelty * 0.1);
+    }
+
+    function getNextCandidates(currentNode) {
+      let candidates = poemsData.filter(p => p.id !== currentNode.id);
+      candidates.forEach(c => {
+         c._tempScore = computeScore(c, currentNode);
+      });
+      candidates.sort((a, b) => b._tempScore - a._tempScore);
+      
+      let aligned = candidates[0];
+      let divergentCandidates = [...candidates].sort((a,b) => {
+         let saA = a.tags.reduce((sum, t) => sum + (stateScore[t]||0), 0);
+         let saB = b.tags.reduce((sum, t) => sum + (stateScore[t]||0), 0);
+         return saA - saB;
+      });
+      let divergent = divergentCandidates.find(c => c.id !== aligned.id) || candidates[1];
+      let remaining = candidates.filter(c => c.id !== aligned.id && c.id !== divergent.id);
+      let disruptive = remaining.length > 0 ? remaining[Math.floor(Math.random()*remaining.length)] : candidates[2];
+      
+      return [
+        { node: aligned, label: "Aligned" },
+        { node: divergent, label: "Divergent" },
+        { node: disruptive, label: "Disruptive" }
+      ];
+    }
+
+    document.getElementById('btn-random').onclick = () => {
+      const posts = document.querySelectorAll('.poem-post:not(#wheel-section)');
+      if(posts.length === 0) return;
+      const target = posts[Math.floor(Math.random() * posts.length)];
+      if (target) {
+        let nodeTitle = target.querySelector('.poem-title')?.textContent;
+        let poemObj = poemsData.find(p => p.title === nodeTitle);
+        if(poemObj) {
+           trackReading(poemObj);
+           updateState(poemObj);
+        }
+        updatePathUI();
+        updateStateUI();
+        initWheelSystem();
+        
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('expanded');
+        setTimeout(() => { target.classList.remove('expanded'); }, 2000);
+      }
+    };
+
+    const wheelCanvas = document.getElementById('wheel-canvas');
+    const ctx = wheelCanvas.getContext('2d');
+    const spinBtn = document.getElementById('spin-btn');
+
+    const wheelContainer = document.getElementById('wheel-container');
+
+    
+    let currentRotation = 0;
+    let isSpinning = false;
+    let wheelData = [];
+
+    let highlightedSegment = -1;
+    function initWheelSystem() {
+      if (!poemsData[0].id) buildGraph();
+
+      let currentNode = null;
+      if (readingPath.length > 0) {
+        currentNode = poemsData.find(p => p.title === readingPath[readingPath.length-1]);
+      }
+      
+      wheelData = poemsData.map((p, i) => {
+        let baseScore = currentNode ? computeScore(p, currentNode) : 1;
+        return {
+          title: p.title,
+          language: p.language,
+          color: p.language === 'Hindi' ? '#7a1c1c' : '#111111',
+          score: baseScore,
+          obj: p
+        };
+      });
+
+      let totalScore = wheelData.reduce((sum, w) => sum + w.score, 0);
+      if (totalScore === 0) {
+         wheelData.forEach(w => w.score = 1);
+         totalScore = wheelData.length;
+      }
+      wheelData.forEach(w => {
+         w.arcSize = (w.score / totalScore) * (2 * Math.PI);
+      });
+      createWheel();
+    }
+
+    function createWheel() {
+      ctx.clearRect(0, 0, 400, 400);
+      const size = wheelCanvas.width;
+      const centerX = size / 2;
+      const centerY = size / 2;
+      const radius = size * 0.45;
+      const segments = wheelData.length;
+      if (segments === 0) return;
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(currentRotation);
+
+      let currentAngle = 0;
+      for (let i = 0; i < segments; i++) {
+        const arcSize = wheelData[i].arcSize;
+        const angle = currentAngle;
+        currentAngle += arcSize;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, angle, angle + arcSize);
+        ctx.lineTo(0, 0);
+
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+        grad.addColorStop(0, '#0a0a0a');
+        grad.addColorStop(1, i % 2 === 0 ? '#141414' : '#1c1c1c');
+        ctx.fillStyle = i === highlightedSegment ? 'rgba(255,255,255,0.1)' : grad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.6, angle, angle + arcSize);
+        ctx.fillStyle = 'rgba(255,255,255,0.02)';
+        ctx.fill();
+
+        // Outer glow ring
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.05, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        // Inner symbolic ring
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.4, angle, angle + arcSize);
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.015)' : 'transparent';
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(angle + arcSize / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        if (i === highlightedSegment) ctx.fillStyle = '#fff';
+        ctx.font = '10px "Inter", sans-serif';
+
+        let textTitle = wheelData[i].title;
+        if (textTitle.length > 20) textTitle = textTitle.substring(0, 18) + '...';
+        ctx.fillText(textTitle, radius - 15, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 45, 0, 2 * Math.PI);
+      ctx.fillStyle = '#050505';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 35, 0, 2 * Math.PI);
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.setLineDash([2, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    function spinWheel() {
+      if (isSpinning || wheelData.length === 0) return;
+      isSpinning = true;
+
+      const audio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+      audio.volume = 0.1;
+
+      const spins = 5;
+      const duration = 4000;
+      const start = performance.now();
+      const initialRotation = currentRotation;
+      const targetRotation =
+        currentRotation +
+        (Math.PI * 2 * spins) +
+        (Math.random() * Math.PI * 2);
+        
+      let lastTick = 0;
+
+      function animate(time) {
+        const elapsed = time - start;
+        const progress = Math.min(elapsed / duration, 1);
+
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+
+        currentRotation =
+          initialRotation +
+          (targetRotation - initialRotation) * easeOut;
+
+        createWheel();
+        
+        let pointerAngle = (Math.PI * 1.5 - (currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let sumTimer = 0;
+        let activeSeg = 0;
+        for (let i=0; i<wheelData.length; i++) {
+           sumTimer += wheelData[i].arcSize;
+           if (pointerAngle <= sumTimer) { activeSeg = i; break; }
+        }
+        if (activeSeg !== lastTick) {
+          lastTick = activeSeg;
+          audio.playbackRate = 1.0;
+          audio.play().catch(e => { });
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          calculateResult();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function calculateResult() {
+      let normalized = (currentRotation % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      let pointerAngle = (Math.PI * 1.5 - normalized + 2 * Math.PI) % (2 * Math.PI);
+      
+      let sumCalc = 0;
+      let selectedIndex = 0;
+      for (let i=0; i<wheelData.length; i++) {
+         sumCalc += wheelData[i].arcSize;
+         if (pointerAngle <= sumCalc) { selectedIndex = i; break; }
+      }
+      const winner = wheelData[selectedIndex].obj;
+
+      // Ensure picks tab is active and poems are rendered directly
+      document.querySelectorAll('.cat-tag').forEach(t => t.classList.remove('active'));
+      const picksTab = document.querySelector('.tab[data-view="picks"]');
+      document.querySelectorAll('#main-nav .tab').forEach(t => t.classList.remove('active'));
+      if (picksTab) picksTab.classList.add('active');
+      const wheelSec = document.getElementById('wheel-section');
+      if (wheelSec) wheelSec.style.display = 'block';
+      // Call renderPoems directly — avoids the tab.click() no-op when Picks is already active
+      renderPoems('picks');
+
+      console.log("Wheel selected:", winner.id || winner.title);
+
+      // Short wait for DOM to settle after renderPoems
+      setTimeout(() => {
+        const winnerId = winner.id || winner.title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+        let target = document.querySelector(`[data-id="${winnerId}"]`);
+
+        // Fallback: match by title text
+        if (!target) {
+          const posts = Array.from(document.querySelectorAll('.poem-post:not(#wheel-section)'));
+          target = posts.find(p => p.querySelector('.poem-title')?.textContent?.trim() === winner.title);
+        }
+
+        // Final fallback: first visible poem
+        if (!target) {
+          console.error("Wheel: target not found for", winner.title, "— falling back to first poem");
+          target = document.querySelector('.poem-post:not(#wheel-section)');
+        }
+
+        if (target) {
+          trackReading(winner);
+          updatePathUI();
+          updateState(winner);
+          updateStateUI();
+
+          // Remove expanded from all others
+          document.querySelectorAll('.poem-post').forEach(el => {
+            if (el !== target) el.classList.remove('expanded', 'show-interpretation');
+          });
+
+          target.classList.add('expanded');
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.style.transform = "scale(1.02)";
+          target.style.borderColor = "#fff";
+          
+          setTimeout(() => {
+            target.classList.add('show-interpretation');
+            target.querySelector('.interp-toggle-btn')?.classList.add('active');
+            
+            const sidebarContent = document.getElementById('sidebar-content');
+            const sidebar = document.getElementById('analysis-sidebar');
+            const analysisText = winner.analysis || "No analysis available for this node.";
+            sidebarContent.innerHTML = `
+              <h3>${winner.title}</h3>
+              <p>${analysisText}</p>
+            `;
+            sidebar.classList.add('open');
+          }, 800);
+          
+          setTimeout(() => {
+            target.style.transform = "";
+            target.style.borderColor = "";
+          }, 2000);
+        }
+      }, 900);
+    }
+
+    spinBtn.addEventListener('click', spinWheel);
+
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof poemsData !== 'undefined') {
+        renderPoems('All');
+        initWheelSystem();
+      }
+    });
+
+    // If already loaded
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      if (typeof poemsData !== 'undefined') {
+        renderPoems('All');
+        initWheelSystem();
+      }
+    }
+
+    document.getElementById('close-sidebar').onclick = () => {
+      document.getElementById('analysis-sidebar').classList.remove('open');
+    };
+
+    // Intelligent Multi-Tag Filter Event
+    document.querySelectorAll('.cat-tag').forEach(tagBtn => {
+      tagBtn.addEventListener('click', () => {
+        tagBtn.classList.toggle('active');
+        if(tagBtn.classList.contains('active')) {
+           let tagT = tagBtn.textContent.trim().toLowerCase();
+           if(stateScore[tagT] !== undefined) stateScore[tagT]++;
+           updateStateUI();
+           initWheelSystem();
+        }
+        
+        const activeTags = Array.from(document.querySelectorAll('.cat-tag.active'))
+                                .map(t => t.textContent.trim().toLowerCase());
+        
+        const posts = document.querySelectorAll('.poem-post:not(#wheel-section)');
+        
+        posts.forEach(post => {
+          if (activeTags.length === 0) {
+            post.classList.remove('dimmed');
+            return;
+          }
+          const postTags = post.dataset.tags ? post.dataset.tags.toLowerCase().split(' ') : [];
+          const hasMatch = activeTags.some(tag => postTags.includes(tag));
+          
+          if (hasMatch) {
+            post.classList.remove('dimmed');
+            post.style.borderColor = "rgba(255,255,255,0.15)";
+          } else {
+            post.classList.add('dimmed');
+            post.style.borderColor = "";
+          }
+        });
+      });
+    });
+
+    // Fixed Reset View to clear tags
+    document.getElementById('btn-reset-view').addEventListener('click', () => {
+      document.querySelectorAll('.cat-tag').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.poem-post').forEach(post => {
+         post.classList.remove('dimmed');
+      });
+      scrollToWheel();
+    });
+
+  </script>
+</body>
+
+</html>

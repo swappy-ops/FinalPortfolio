@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSK — COGNITIVE ARCHITECTURE v4 — ACTIVE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;700&display=swap');
+
+:root {
+  --void: #040407;
+  --deep: #06060b;
+  --ember: #c8410a;
+  --flame: #e85d1a;
+  --ash: #8a8a9a;
+  --smoke: #2e2e3e;
+  --smoke-lt: #4a4a5e;
+  --ghost: #d4cfc8;
+  --light: #f0ebe3;
+  --reactor: #0d1f16;
+  --reactor-glow: #2d6b45;
+  --gold: #c4a85a;
+  --cold: #1a2a3a;
+  --ice: #6eb3d4;
+
+  /* Cognitive state colors */
+  --observer: rgba(110,179,212,0.7);
+  --fractured: rgba(180,40,60,0.8);
+  --reactor-state: rgba(0,210,100,0.5);
+  --oracle: rgba(200,160,255,0.6);
+  --archivist: rgba(196,168,90,0.7);
+  --dissolution: rgba(80,80,100,0.5);
+  --ascension: rgba(255,220,160,0.8);
+
+  --state-color: var(--ember);
+  --noise-opacity: 0.5;
+  --grid-opacity: 0.04;
+  --glitch-intensity: 0;
+  --env-pressure: 0;
+}
+
+/* ═══════════════════════════════════════════
+   COGNITIVE STATE CLASSES (applied to <html>)
+═══════════════════════════════════════════ */
+html.state-observer { --state-color: var(--ice); --noise-opacity: 0.25; --grid-opacity: 0.07; }
+html.state-fractured { --state-color: var(--fractured); --noise-opacity: 0.85; --grid-opacity: 0.02; --glitch-intensity: 1; }
+html.state-reactor   { --state-color: var(--reactor-glow); --noise-opacity: 0.4; --grid-opacity: 0.06; }
+html.state-oracle    { --state-color: var(--oracle); --noise-opacity: 0.35; --grid-opacity: 0.09; }
+html.state-archivist { --state-color: var(--archivist); --noise-opacity: 0.3; --grid-opacity: 0.05; }
+html.state-dissolution { --state-color: var(--dissolution); --noise-opacity: 0.7; }
+html.state-ascension { --state-color: var(--ascension); --noise-opacity: 0.15; --grid-opacity: 0.12; }
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--state-color) var(--void);
+  transition: scrollbar-color 3s ease;
+}
+
+body {
+  background: var(--void);
+  color: var(--ghost);
+  font-family: 'Libre Baskerville', serif;
+  overflow-x: hidden;
+  cursor: none;
+  min-height: 100vh;
+  transition: filter 2s ease;
+}
+
+html.state-fractured body { filter: saturate(1.4) contrast(1.08); }
+html.state-dissolution body { filter: saturate(0.4) brightness(0.85); }
+html.state-ascension body { filter: saturate(1.1) brightness(1.05); }
+
+/* ─── CUSTOM CURSOR ──────────────────────────── */
+#cursor-outer {
+  position: fixed; top:0; left:0; z-index:99999; pointer-events:none;
+  width:32px; height:32px;
+  border:1px solid rgba(200,65,10,0.6);
+  border-radius:50%;
+  transform: translate(-50%,-50%);
+  transition: width 0.2s, height 0.2s, border-color 1s, opacity 0.2s, box-shadow 1s;
+}
+#cursor-inner {
+  position: fixed; top:0; left:0; z-index:99999; pointer-events:none;
+  width:4px; height:4px;
+  background: var(--ember);
+  border-radius:50%;
+  transform: translate(-50%,-50%);
+  transition: background 1s;
+}
+#cursor-trail {
+  position: fixed; top:0; left:0; z-index:99997; pointer-events:none;
+}
+
+/* Crosshair lines — react to state */
+#cursor-line-h, #cursor-line-v {
+  position: fixed; pointer-events:none; z-index:99998;
+  transition: opacity 2s ease;
+}
+#cursor-line-h {
+  top:50%; left:0; width:100%; height:1px;
+  background: linear-gradient(to right, transparent 0%, rgba(200,65,10,0.04) 40%, rgba(200,65,10,0.12) 50%, rgba(200,65,10,0.04) 60%, transparent 100%);
+  transform: translateY(-50%);
+}
+#cursor-line-v {
+  left:50%; top:0; height:100%; width:1px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(200,65,10,0.04) 40%, rgba(200,65,10,0.12) 50%, rgba(200,65,10,0.04) 60%, transparent 100%);
+  transform: translateX(-50%);
+}
+html.state-observer #cursor-line-h,
+html.state-observer #cursor-line-v { opacity: 1.0; }
+html.state-fractured #cursor-line-h,
+html.state-fractured #cursor-line-v { opacity: 0.08; }
+html.state-dissolution #cursor-line-h,
+html.state-dissolution #cursor-line-v { opacity: 0.05; }
+
+/* ─── NOISE LAYER ─────────────────────────────── */
+#noise-layer {
+  position:fixed; inset:0; z-index:9991; pointer-events:none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: var(--noise-opacity);
+  mix-blend-mode: overlay;
+  transition: opacity 4s ease;
+  animation: noise-shift 0.08s steps(1) infinite;
+}
+@keyframes noise-shift {
+  0%{background-position:0 0}
+  25%{background-position:-50px 20px}
+  50%{background-position:30px -40px}
+  75%{background-position:-20px 60px}
+}
+
+/* ─── SCANLINES ──────────────────────────────── */
+#scanlines {
+  position:fixed; inset:0; z-index:9990; pointer-events:none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.022) 3px, rgba(0,0,0,0.022) 4px);
+}
+
+/* ─── VIGNETTE ───────────────────────────────── */
+#vignette {
+  position:fixed; inset:0; z-index:9989; pointer-events:none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%);
+  transition: opacity 3s;
+}
+html.state-dissolution #vignette { opacity: 1.8; }
+html.state-ascension #vignette { opacity: 0.3; }
+
+/* ─── COGNITIVE STATE INDICATOR ──────────────── */
+#state-indicator {
+  position: fixed; bottom: 28px; left: 28px; z-index: 9000;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 7px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--state-color);
+  opacity: 0.6;
+  transition: color 3s ease, opacity 2s ease;
+  display: flex; align-items: center; gap: 10px;
+  pointer-events: none;
+}
+#state-indicator::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--state-color);
+  box-shadow: 0 0 12px var(--state-color);
+  animation: state-pulse 2s ease-in-out infinite;
+  transition: background 3s ease, box-shadow 3s ease;
+}
+@keyframes state-pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ─── BEHAVIOR READOUT ────────────────────────── */
+#behavior-log {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9000;
+  font-family: 'IBM Plex Mono', monospace; font-size: 7px;
+  letter-spacing: 2px; color: var(--ash); opacity: 0;
+  text-align: right; pointer-events: none;
+  transition: opacity 2s;
+  max-width: 240px;
+  line-height: 1.8;
+}
+#behavior-log.visible { opacity: 0.4; }
+#behavior-log .log-line { display: block; }
+
+/* ─── READING BAR ─────────────────────────────── */
+#readingBar {
+  position:fixed; top:32px; left:0; height:1px; width:0%;
+  background: linear-gradient(90deg, var(--ember), var(--state-color), var(--ember));
+  z-index:901;
+  box-shadow: 0 0 8px var(--state-color);
+  transition: background 3s ease, box-shadow 3s ease;
+}
+
+/* ─── TICKER ──────────────────────────────────── */
+.ticker-wrap {
+  position:fixed; top:0; left:0; width:100%; z-index:900;
+  background: rgba(4,4,7,0.97);
+  border-bottom:1px solid rgba(46,46,62,0.8);
+  overflow:hidden; height:32px; display:flex; align-items:center;
+  backdrop-filter: blur(16px);
+  transition: border-color 3s ease;
+}
+.ticker-wrap::before {
+  content: attr(data-state-label);
+  font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:4px;
+  color: var(--state-color); padding:0 16px; white-space:nowrap; flex-shrink:0;
+  border-right:1px solid var(--smoke); opacity:0.9;
+  animation: status-blink 3s ease-in-out infinite;
+  transition: color 3s;
+}
+@keyframes status-blink { 0%,100%{opacity:0.9} 50%{opacity:0.4} }
+.ticker { display:flex; white-space:nowrap; animation: ticker 50s linear infinite; }
+.ticker span {
+  font-family:'IBM Plex Mono',monospace; font-size:8px; color:var(--ash);
+  letter-spacing:2.5px; padding:0 28px; text-transform:uppercase;
+}
+.ticker span.hot { color:var(--ember); }
+.ticker span.cold { color:var(--ice); opacity:0.7; }
+.ticker span.dim { color:var(--smoke); padding:0 10px; }
+.ticker span.state { color: var(--state-color); transition: color 3s; }
+@keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ─── SYSTEM HUD ──────────────────────────────── */
+.sys-hud {
+  position:fixed; top:44px; right:28px; z-index:850;
+  font-family:'IBM Plex Mono',monospace;
+  text-align:right; pointer-events:none;
+  display:flex; flex-direction:column; align-items:flex-end; gap:4px;
+}
+.sys-hud-time {
+  font-size:20px; letter-spacing:3px;
+  color: var(--state-color);
+  text-shadow: 0 0 20px var(--state-color);
+  line-height:1;
+  transition: color 3s, text-shadow 3s;
+}
+.sys-hud-date { font-size:7px; letter-spacing:3px; color:var(--smoke-lt); text-transform:uppercase; }
+.sys-hud-status { font-size:7px; letter-spacing:2px; color:var(--ice); opacity:0.4; }
+.sys-hud-bars { display:flex; gap:2px; align-items:flex-end; height:10px; margin-top:3px; }
+.sys-hud-bar {
+  width:3px; background:var(--state-color); border-radius:1px;
+  animation: hud-bar-anim var(--d,0.4s) ease-in-out infinite alternate;
+  opacity:0.5; transition: background 3s;
+}
+@keyframes hud-bar-anim { from{height:var(--h0,2px)} to{height:var(--h1,10px)} }
+
+/* ─── TELEMETRY READOUT ────────────────────────── */
+#telemetry-panel {
+  position:fixed; top:44px; left:28px; z-index:850;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:7px; letter-spacing:2px; color:var(--ash);
+  display:flex; flex-direction:column; gap:5px;
+  opacity:0; transition: opacity 4s ease;
+  pointer-events:none;
+}
+#telemetry-panel.visible { opacity:0.4; }
+.telem-r { display:flex; align-items:center; gap:8px; }
+.telem-k { width:80px; text-align:right; text-transform:uppercase; color:var(--smoke-lt); font-size:6px; letter-spacing:3px; }
+.telem-track { width:60px; height:1px; background:var(--smoke); position:relative; overflow:hidden; }
+.telem-fill {
+  position:absolute; left:0; top:0; height:100%;
+  background: linear-gradient(90deg, var(--ember), var(--state-color));
+  transition: background 3s, width 0.8s ease;
+}
+.telem-v { width:28px; color:var(--ember); font-size:7px; transition:color 3s; }
+
+/* ─── ENVIRONMENTAL CANVAS ────────────────────── */
+#env-canvas {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  opacity:0.6; transition: opacity 4s;
+}
+
+/* ─── GHOST MESSAGES ──────────────────────────── */
+.ghost-msg {
+  position:fixed; z-index:8000; pointer-events:none;
+  font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:3px;
+  color: var(--state-color); text-transform:uppercase;
+  opacity:0; transition: opacity 2s ease;
+  text-shadow: 0 0 20px var(--state-color);
+  white-space:nowrap;
+}
+.ghost-msg.visible { opacity:0.5; }
+
+/* ─── OBSERVER EYE ───────────────────────────── */
+#observer-eye {
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:min(40vw,400px); height:min(40vw,400px);
+  pointer-events:none; z-index:7000;
+  opacity:0; transition: opacity 6s ease;
+}
+html.state-observer #observer-eye { opacity:0.04; }
+html.state-ascension #observer-eye { opacity:0.1; }
+
+/* ─── GLOBAL SECTION ──────────────────────────── */
+section {
+  padding:100px 8vw; position:relative;
+  transition: background 4s ease;
+}
+
+.section-label {
+  font-family:'IBM Plex Mono',monospace; font-size:8px; color:var(--state-color);
+  letter-spacing:5px; text-transform:uppercase; margin-bottom:60px;
+  display:flex; align-items:center; gap:16px;
+  transition: color 3s;
+}
+.section-label::before {
+  content:''; width:6px; height:6px;
+  border:1px solid var(--state-color); border-radius:50%; flex-shrink:0;
+  transition: border-color 3s, box-shadow 3s;
+}
+html.state-observer .section-label::before { box-shadow:0 0 12px var(--observer); }
+.section-label::after { content:''; flex:1; height:1px; background: linear-gradient(to right, rgba(46,46,62,0.8), transparent); }
+
+h2.section-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(40px,7vw,100px);
+  line-height:0.9; color:var(--light); margin-bottom:40px; letter-spacing:1px;
+}
+
+/* ─── DIVIDER ─────────────────────────────────── */
+.divider {
+  position:relative; width:100%; height:1px;
+  background: linear-gradient(to right, transparent, var(--smoke), transparent);
+  overflow:visible;
+}
+.divider::before {
+  content:''; position:absolute; left:50%; top:-4px; transform:translateX(-50%);
+  width:8px; height:8px; background:var(--void);
+  border:1px solid var(--state-color); border-radius:50%;
+  box-shadow: 0 0 10px var(--state-color);
+  transition: border-color 3s, box-shadow 3s;
+}
+.divider::after {
+  content:''; position:absolute; left:0; top:0; height:1px; width:0%;
+  background: linear-gradient(90deg, transparent, var(--state-color), transparent);
+  animation: divider-scan 6s ease-in-out infinite;
+  transition: background 3s;
+}
+@keyframes divider-scan { 0%{left:0;width:0%} 50%{left:0;width:100%} 100%{left:100%;width:0%} }
+
+/* ─── HERO ────────────────────────────────────── */
+#hero {
+  min-height:100vh; display:flex; flex-direction:column;
+  justify-content:center; align-items:flex-start;
+  padding:80px 8vw 60px; position:relative; overflow:hidden;
+}
+
+.hero-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(200,65,10,var(--grid-opacity)) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,65,10,var(--grid-opacity)) 1px, transparent 1px);
+  background-size:80px 80px;
+  animation: grid-drift 20s linear infinite;
+  transition: background-image 4s;
+}
+.hero-grid::after {
+  content:''; position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(110,179,212,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110,179,212,0.015) 1px, transparent 1px);
+  background-size:16px 16px;
+  animation: grid-drift 6s linear infinite reverse;
+}
+@keyframes grid-drift { 0%{background-position:0 0} 100%{background-position:80px 80px} }
+
+.hero-corona {
+  position:absolute; top:50%; left:38%; transform:translate(-50%,-50%);
+  width:140vmax; height:140vmax; pointer-events:none;
+  background: radial-gradient(ellipse at center, rgba(200,65,10,0.03) 0%, rgba(200,65,10,0.015) 30%, transparent 65%);
+  animation: corona-breathe 7s ease-in-out infinite;
+}
+@keyframes corona-breathe { 0%,100%{opacity:0.7;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)} }
+
+#hero::before {
+  content:''; position:absolute; top:76px; left:6vw;
+  width:56px; height:56px;
+  border-top:1px solid rgba(200,65,10,0.4);
+  border-left:1px solid rgba(200,65,10,0.4);
+}
+#hero::after {
+  content:''; position:absolute; bottom:56px; right:6vw;
+  width:40px; height:40px;
+  border-bottom:1px solid rgba(110,179,212,0.3);
+  border-right:1px solid rgba(110,179,212,0.3);
+}
+
+/* Hero waveform */
+.hero-waveform-strip {
+  position:absolute; bottom:0; left:0; right:0; height:120px;
+  pointer-events:none; opacity:0.25;
+}
+
+/* Hero telemetry */
+.hero-telem {
+  position:absolute; right:8vw; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:14px;
+  opacity:0; animation: telem-appear 2s 0.5s ease forwards;
+}
+@keyframes telem-appear { to{opacity:0.4} }
+.telem-row {
+  display:flex; align-items:center; gap:10px;
+  font-family:'IBM Plex Mono',monospace; font-size:7px;
+  color:var(--ash); letter-spacing:2px;
+}
+.telem-label { width:88px; text-align:right; text-transform:uppercase; font-size:6px; }
+.telem-track { width:72px; height:2px; background:var(--smoke); position:relative; overflow:hidden; }
+.telem-fill {
+  position:absolute; left:0; top:0; height:100%;
+  background: linear-gradient(90deg, var(--ember), var(--state-color));
+  transition: background 3s;
+}
+.telem-val { width:32px; color:var(--ember); font-size:8px; }
+
+.hero-number {
+  font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--state-color);
+  letter-spacing:4px; text-transform:uppercase; margin-bottom:32px;
+  position:relative; display:flex; align-items:center; gap:16px;
+  transition: color 3s;
+}
+.hero-number::before { content:'—'; }
+.hero-number-dot {
+  display:inline-block; width:6px; height:6px; background:var(--ember);
+  border-radius:50%; box-shadow:0 0 10px rgba(200,65,10,0.8);
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes dot-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.6)} }
+
+h1.hero-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(64px,13vw,200px);
+  line-height:0.88; letter-spacing:-2px; color:var(--light);
+  position:relative; margin-bottom:0;
+}
+h1.hero-title .fire {
+  color:var(--ember); display:inline-block;
+  animation: ember-pulse 3s ease-in-out infinite;
+  position:relative;
+}
+h1.hero-title .fire::before {
+  content:attr(data-g); position:absolute; left:0; top:0;
+  color:var(--ice); opacity:0;
+  clip-path: inset(0 0 100% 0);
+  animation: glitch-hi 9s ease-in-out infinite;
+}
+h1.hero-title .fire::after {
+  content:attr(data-g); position:absolute; left:3px; top:0;
+  color:var(--ember); opacity:0;
+  clip-path: inset(0 0 100% 0);
+  animation: glitch-lo 9s 0.04s ease-in-out infinite;
+}
+@keyframes glitch-hi {
+  0%,88%,100%{opacity:0;clip-path:inset(0 0 100% 0)}
+  89%{opacity:0.7;clip-path:inset(15% 0 60% 0);transform:translateX(-4px)}
+  90%{opacity:0;clip-path:inset(0 0 100% 0)}
+  91%{opacity:0.5;clip-path:inset(70% 0 10% 0);transform:translateX(2px)}
+  92%{opacity:0;clip-path:inset(0 0 100% 0)}
+}
+@keyframes glitch-lo {
+  0%,88%,100%{opacity:0;clip-path:inset(0 0 100% 0)}
+  89%{opacity:0.5;clip-path:inset(55% 0 25% 0);transform:translateX(5px)}
+  90%{opacity:0;clip-path:inset(0 0 100% 0)}
+  91%{opacity:0.3;clip-path:inset(5% 0 80% 0);transform:translateX(-3px)}
+  92%{opacity:0;clip-path:inset(0 0 100% 0)}
+}
+@keyframes ember-pulse {
+  0%,100%{text-shadow:0 0 20px rgba(200,65,10,0.4)}
+  50%{text-shadow:0 0 60px rgba(232,93,26,0.7), 0 0 120px rgba(200,65,10,0.3)}
+}
+
+/* Fractured state title corruption */
+html.state-fractured h1.hero-title {
+  animation: title-fracture 0.15s ease-in-out infinite;
+}
+@keyframes title-fracture {
+  0%{transform:translate(0,0)}
+  20%{transform:translate(-3px,1px) skewX(-1deg)}
+  40%{transform:translate(2px,-1px)}
+  60%{transform:translate(-1px,2px) skewX(0.5deg)}
+  80%{transform:translate(3px,0)}
+  100%{transform:translate(0,0)}
+}
+
+.hero-sub {
+  font-family:'Libre Baskerville',serif; font-style:italic;
+  font-size: clamp(13px,1.8vw,19px); color:var(--ash);
+  max-width:560px; margin-top:32px; line-height:1.9;
+  position:relative; padding-left:20px;
+  border-left:1px solid rgba(200,65,10,0.25);
+}
+
+.hero-coords {
+  font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--smoke-lt);
+  letter-spacing:3px; margin-top:44px;
+  display:flex; flex-wrap:wrap; gap:6px 24px;
+}
+.hero-coords span { color:var(--ice); font-size:8px; opacity:0.5; }
+
+.scroll-indicator {
+  position:absolute; bottom:40px; left:8vw;
+  display:flex; align-items:center; gap:12px;
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  color:var(--smoke-lt); letter-spacing:3px; text-transform:uppercase;
+}
+.scroll-line {
+  width:48px; height:1px;
+  background: linear-gradient(90deg, var(--ember), var(--ice));
+  animation: scroll-pulse 2s ease-in-out infinite;
+}
+@keyframes scroll-pulse { 0%,100%{width:48px;opacity:0.4} 50%{width:88px;opacity:1} }
+
+/* ─── MARQUEE ─────────────────────────────────── */
+.marquee-wrap {
+  overflow:hidden; background:var(--ember); padding:14px 0; position:relative;
+  transition: background 3s;
+}
+html.state-observer .marquee-wrap { background: var(--cold); }
+html.state-reactor .marquee-wrap { background: #0d2e1a; }
+html.state-oracle .marquee-wrap { background: #1a0d2e; }
+html.state-dissolution .marquee-wrap { background: #111; }
+.marquee-wrap::before {
+  content:''; position:absolute; inset:0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(0,0,0,0.08) 79px, rgba(0,0,0,0.08) 80px);
+}
+.marquee-inner { display:flex; white-space:nowrap; animation: marquee 28s linear infinite; }
+.marquee-inner span {
+  font-family:'Bebas Neue',sans-serif; font-size:20px;
+  color:var(--void); letter-spacing:4px; padding:0 32px; text-transform:uppercase; opacity:0.88;
+}
+html.state-observer .marquee-inner span { color:var(--ghost); }
+html.state-oracle .marquee-inner span { color:rgba(200,160,255,0.9); }
+html.state-dissolution .marquee-inner span { color:rgba(255,255,255,0.3); }
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ─── CORE CELLS ──────────────────────────────── */
+#core { background:var(--deep); }
+.core-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; margin-top:60px; }
+.core-cell {
+  background:var(--void); padding:48px 40px;
+  position:relative; overflow:hidden; transition:background 0.5s;
+}
+.core-cell::before {
+  content:attr(data-n); position:absolute; top:16px; right:20px;
+  font-family:'Bebas Neue',sans-serif; font-size:80px;
+  color:rgba(200,65,10,0.05); line-height:1;
+  transition: color 0.4s, transform 0.6s;
+}
+.core-cell::after {
+  content:''; position:absolute; bottom:0; left:0; height:1px; width:0%;
+  background: linear-gradient(90deg, transparent, var(--state-color), rgba(110,179,212,0.4), transparent);
+  transition: width 0.6s ease, background 3s;
+}
+.core-cell:hover { background:rgba(200,65,10,0.03); }
+.core-cell:hover::after { width:100%; }
+.core-cell:hover::before { color:rgba(200,65,10,0.09); transform:translateY(-4px); }
+
+.cell-heatmap {
+  position:absolute; top:0; right:0; width:64px; height:64px;
+  display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr);
+  gap:1px; opacity:0.15; transition:opacity 0.4s; pointer-events:none;
+}
+.core-cell:hover .cell-heatmap { opacity:0.4; }
+.hm { border-radius:1px; }
+.cell-signal-bar {
+  position:absolute; bottom:0; right:0; width:3px;
+  background: linear-gradient(to top, var(--ember), transparent);
+  animation: cell-signal 2s ease-in-out infinite alternate;
+}
+@keyframes cell-signal { 0%{height:20px;opacity:0.3} 100%{height:40px;opacity:0.7} }
+.core-cell-label { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--ember); letter-spacing:4px; text-transform:uppercase; margin-bottom:20px; opacity:0.8; }
+.core-cell h3 { font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--light); line-height:1; margin-bottom:20px; letter-spacing:1px; }
+.core-cell p { font-size:13.5px; line-height:1.95; color:var(--ash); }
+.core-cell p em { color:var(--ghost); }
+
+/* ─── TIMELINE ────────────────────────────────── */
+#timeline { background:var(--void); }
+.timeline-track { position:relative; margin-top:60px; padding-left:32px; }
+.timeline-track::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:1px;
+  background: linear-gradient(to bottom, var(--ember) 0%, var(--ice) 50%, var(--smoke) 80%, transparent 100%);
+}
+.timeline-event {
+  position:relative; margin-bottom:64px; padding-left:32px;
+  opacity:0; transform:translateX(-12px);
+  transition:opacity 0.55s ease, transform 0.55s ease;
+}
+.timeline-event.visible { opacity:1; transform:translateX(0); }
+.timeline-event::before {
+  content:''; position:absolute; left:-40px; top:4px;
+  width:9px; height:9px;
+  background:var(--void); border:1px solid var(--ember); border-radius:50%;
+  box-shadow: 0 0 12px rgba(200,65,10,0.5);
+  transition: border-color 3s, box-shadow 3s;
+}
+.timeline-event:hover::before { border-color:var(--state-color); box-shadow:0 0 20px var(--state-color); }
+.timeline-flow-particle {
+  position:absolute; left:-0.5px; top:0;
+  width:2px; height:40px;
+  background: linear-gradient(to bottom, transparent, var(--state-color), transparent);
+  animation: flow-particle 6s ease-in-out infinite;
+  transition: background 3s;
+}
+@keyframes flow-particle { 0%{top:-40px;opacity:0} 20%{opacity:1} 80%{opacity:1} 100%{top:calc(100%+40px);opacity:0} }
+.timeline-date { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--smoke-lt); letter-spacing:3px; text-transform:uppercase; margin-bottom:8px; }
+.timeline-event h3 { font-family:'Bebas Neue',sans-serif; font-size:42px; color:var(--light); letter-spacing:1px; margin-bottom:8px; line-height:0.95; }
+.timeline-discovery { font-style:italic; font-size:14px; color:var(--gold); margin-bottom:16px; line-height:1.5; padding-left:12px; border-left:1px solid rgba(196,168,90,0.3); }
+.timeline-event p { font-size:13.5px; line-height:1.95; color:var(--ash); max-width:680px; }
+.timeline-event p em { color:var(--ghost); }
+
+/* Hidden archive fragments — appear in ARCHIVIST state */
+.archive-frag {
+  margin-top:12px; padding:10px 16px;
+  background:rgba(196,168,90,0.04); border-left:1px solid rgba(196,168,90,0.2);
+  font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:2px;
+  color:var(--gold); opacity:0; transform:translateY(4px);
+  transition:opacity 3s ease, transform 3s ease;
+  pointer-events:none;
+}
+html.state-archivist .archive-frag { opacity:0.7; transform:translateY(0); pointer-events:auto; }
+
+/* ─── POEMS ───────────────────────────────────── */
+#poems { background:var(--deep); }
+.poems-container {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:2px; margin-top:60px;
+}
+.poem-card {
+  background:var(--void); padding:40px 32px;
+  position:relative; overflow:hidden; transition:background 0.4s;
+}
+.poem-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(200,65,10,0.3), transparent);
+  animation: poem-scan 8s ease-in-out infinite;
+  animation-delay: var(--pd, 0s);
+}
+@keyframes poem-scan { 0%{opacity:0.2} 50%{opacity:1} 100%{opacity:0.2} }
+.poem-card:hover { background:rgba(200,65,10,0.02); }
+/* Corner number */
+.poem-card-n { font-family:'Bebas Neue',sans-serif; font-size:48px; color:rgba(200,65,10,0.06); line-height:1; margin-bottom:8px; }
+.poem-lang { font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:3px; color:var(--smoke-lt); text-transform:uppercase; margin-bottom:12px; }
+.poem-card h4 { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--light); letter-spacing:2px; margin-bottom:20px; }
+.poem-excerpt {
+  font-family:'Libre Baskerville',serif; font-style:italic;
+  font-size:12.5px; line-height:2; color:var(--ash); white-space:pre-line;
+  border-left:1px solid rgba(200,65,10,0.18); padding-left:16px;
+}
+.poem-date { font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:2px; color:var(--smoke-lt); margin-top:20px; text-transform:uppercase; }
+
+/* Oracle: predictive ghost text */
+.oracle-ghost {
+  position:absolute; bottom:20px; right:20px;
+  font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:2px;
+  color:rgba(200,160,255,0.4); text-transform:uppercase;
+  opacity:0; transition:opacity 3s;
+  pointer-events:none;
+}
+html.state-oracle .oracle-ghost { opacity:0.8; animation: oracle-flicker 4s ease-in-out infinite; }
+@keyframes oracle-flicker { 0%,100%{opacity:0.4} 50%{opacity:0.9} }
+
+/* ─── SIGNALS ─────────────────────────────────── */
+#signals { background:var(--void); }
+.signals-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; margin-top:60px; }
+.signal-block {
+  background:var(--deep); padding:44px 36px;
+  position:relative; overflow:hidden; transition:background 0.4s;
+}
+.signal-block::after {
+  content:''; position:absolute; top:0; right:0;
+  width:2px; height:0%; background: linear-gradient(to bottom, var(--state-color), transparent);
+  transition:height 0.6s ease, background 3s;
+}
+.signal-block:hover::after { height:100%; }
+.signal-label { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--smoke-lt); letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.signal-block h3 { font-family:'Bebas Neue',sans-serif; font-size:24px; color:var(--light); letter-spacing:2px; margin-bottom:16px; }
+.signal-block p { font-size:13px; line-height:1.95; color:var(--ash); margin-bottom:24px; }
+.chat-fragment {
+  background:rgba(200,65,10,0.04); border-left:1px solid rgba(200,65,10,0.2);
+  padding:16px 20px;
+  font-family:'IBM Plex Mono',monospace; font-size:10px; line-height:1.9; color:var(--ash);
+  position:relative; overflow:hidden;
+}
+.chat-fragment::before {
+  content:''; position:absolute; top:0; left:0; width:100%; height:100%;
+  background: linear-gradient(45deg, transparent 60%, rgba(200,65,10,0.03) 100%);
+}
+.who { font-family:'IBM Plex Mono',monospace; font-size:6px; letter-spacing:3px; color:var(--state-color); text-transform:uppercase; margin-bottom:6px; transition:color 3s; }
+
+/* ─── PROFILE ─────────────────────────────────── */
+#profile { background:var(--deep); }
+.profile-columns { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:60px; }
+.profile-col { background:var(--void); padding:44px 32px; position:relative; overflow:hidden; }
+.profile-col::before { content:''; position:absolute; top:0; left:0; bottom:0; width:1px; background:rgba(200,65,10,0.12); }
+.profile-col::after { content:''; position:absolute; top:0; right:0; width:1px; height:0; background:linear-gradient(to bottom,var(--state-color),transparent); transition:height 0.6s ease,background 3s; opacity:0.4; }
+.profile-col:hover::after { height:100%; }
+.profile-col-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--state-color); letter-spacing:2px; margin-bottom:28px; padding-bottom:16px; border-bottom:1px solid var(--smoke); transition:color 3s; }
+.profile-item { display:flex; align-items:flex-start; gap:12px; margin-bottom:16px; }
+.profile-item::before { content:'▸'; color:var(--state-color); font-size:10px; margin-top:3px; flex-shrink:0; transition:color 3s; }
+.profile-item span { font-size:13px; line-height:1.75; color:var(--ash); }
+
+/* ─── SUBSTANCES ──────────────────────────────── */
+#substances { background:var(--void); }
+.substance-text { max-width:780px; }
+.substance-text p { font-size:15px; line-height:2.05; color:var(--ash); margin-bottom:24px; }
+.substance-text p em { color:var(--ghost); }
+.substance-text blockquote {
+  border-left:2px solid var(--state-color); padding:20px 28px; margin:40px 0;
+  font-style:italic; font-size:18px; color:var(--light); line-height:1.75;
+  background:rgba(200,65,10,0.02); position:relative; overflow:hidden;
+  transition: border-color 3s;
+}
+.substance-text blockquote::before {
+  content:'"'; position:absolute; top:-20px; left:8px;
+  font-family:'Bebas Neue',sans-serif; font-size:100px;
+  color:rgba(200,65,10,0.04); line-height:1; pointer-events:none;
+}
+
+/* ─── REACTOR ─────────────────────────────────── */
+#reactor {
+  background:var(--reactor); min-height:60vh;
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+#reactor::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse at center, rgba(45,107,69,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse at 20% 80%, rgba(200,65,10,0.06) 0%, transparent 50%);
+  animation: reactor-breathe 4s ease-in-out infinite;
+}
+@keyframes reactor-breathe { 0%,100%{opacity:0.8} 50%{opacity:1} }
+.reactor-ring {
+  position:absolute; border-radius:50%; border:1px solid;
+  animation: ring-rotate 8s linear infinite;
+  pointer-events:none;
+}
+.reactor-ring:nth-child(1) { width:200px;height:200px;border-color:rgba(45,107,69,0.3); }
+.reactor-ring:nth-child(2) { width:340px;height:340px;border-color:rgba(45,107,69,0.15);animation-duration:14s;animation-direction:reverse; }
+.reactor-ring:nth-child(3) { width:500px;height:500px;border-color:rgba(45,107,69,0.08);animation-duration:22s; }
+@keyframes ring-rotate { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+.reactor-core {
+  width:80px;height:80px; border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(45,107,69,0.9),rgba(13,31,22,0.8));
+  box-shadow:0 0 40px rgba(45,107,69,0.6),0 0 80px rgba(45,107,69,0.2);
+  position:absolute; animation:core-pulse 2s ease-in-out infinite;
+}
+@keyframes core-pulse { 0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(45,107,69,0.6),0 0 80px rgba(45,107,69,0.2)} 50%{transform:scale(1.08);box-shadow:0 0 60px rgba(45,107,69,0.8),0 0 120px rgba(45,107,69,0.3)} }
+html.state-reactor .reactor-core { box-shadow:0 0 80px rgba(45,107,69,1),0 0 160px rgba(45,107,69,0.5); animation-duration:1s; }
+.reactor-text { position:relative; z-index:2; text-align:center; padding:60px 8vw; }
+.reactor-quote {
+  font-family:'Libre Baskerville',serif; font-style:italic;
+  font-size:clamp(16px,2.5vw,28px); color:var(--ghost); line-height:1.85;
+  margin-bottom:40px; max-width:700px; margin-inline:auto;
+}
+.reactor-quote em { color:var(--reactor-glow); font-style:normal; text-shadow:0 0 20px rgba(45,107,69,0.5); }
+.reactor-meta { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:4px; color:rgba(45,107,69,0.6); text-transform:uppercase; }
+
+/* ─── COGNITION MAP ───────────────────────────── */
+#cognition { background:var(--void); }
+#cognition::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 15% 85%, rgba(200,65,10,0.025) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(110,179,212,0.015) 0%, transparent 45%);
+}
+.cognition-map { position:relative; margin-top:60px; display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+.cog-node {
+  background:var(--deep); padding:40px 32px;
+  border:1px solid transparent; transition:all 0.4s;
+  position:relative; overflow:hidden;
+}
+.cog-node::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, var(--state-color), transparent);
+  opacity:0; transition:opacity 0.4s, background 3s;
+}
+.cog-node:hover { border-color:rgba(46,46,62,0.6); background:rgba(200,65,10,0.02); }
+.cog-node:hover::before { opacity:1; }
+.cog-node::after {
+  content:''; position:absolute; bottom:0; right:0;
+  width:0;height:0;border-style:solid;border-width:0 0 24px 24px;
+  border-color:transparent transparent var(--smoke) transparent;
+  opacity:0; transition:opacity 0.3s;
+}
+.cog-node:hover::after { opacity:1; }
+.cog-name { font-family:'Bebas Neue',sans-serif; font-size:34px; color:var(--light); letter-spacing:2px; margin-bottom:8px; }
+.cog-discovery-label { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--state-color); letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; opacity:0.75; transition:color 3s; }
+.cog-discovery { font-style:italic; font-size:13.5px; color:var(--gold); margin-bottom:16px; line-height:1.5; }
+.cog-node p { font-size:12px; line-height:1.85; color:var(--ash); }
+
+/* ─── JOURNAL ─────────────────────────────────── */
+#journal { background:var(--deep); overflow:hidden; }
+.journal-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:60px; }
+.journal-fragment {
+  background:var(--void); padding:32px 28px;
+  position:relative; overflow:hidden;
+  opacity:0; transform:translateY(12px);
+  transition:opacity 0.55s ease, transform 0.55s ease;
+}
+.journal-fragment.visible { opacity:1; transform:translateY(0); }
+.journal-fragment:hover { background:rgba(196,168,90,0.02); }
+.journal-fragment::before {
+  content:''; position:absolute; top:0; right:0;
+  width:20px; height:20px;
+  border-top:1px solid rgba(200,65,10,0.2);
+  border-right:1px solid rgba(200,65,10,0.2);
+}
+.journal-fragment::after {
+  content:''; position:absolute; left:0; right:0;
+  height:60%; top:-60%;
+  background: linear-gradient(to bottom, transparent, rgba(200,65,10,0.025), transparent);
+  animation: frag-scan 6s ease-in-out infinite;
+  animation-delay: var(--scan-delay, 0s);
+}
+@keyframes frag-scan { 0%{top:-60%} 100%{top:160%} }
+.journal-fdate { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--state-color); letter-spacing:3px; margin-bottom:16px; opacity:0.6; text-transform:uppercase; transition:color 3s; }
+.journal-fragment p { font-style:italic; font-size:12px; line-height:1.95; color:var(--ash); white-space:pre-line; display:-webkit-box; -webkit-line-clamp:8; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* Dissolution: fragments fade out */
+html.state-dissolution .journal-fragment.visible { opacity:0.35; transform:translateY(6px); }
+
+/* ─── FINAL ───────────────────────────────────── */
+#final { background:var(--void); padding:160px 8vw; text-align:center; position:relative; overflow:hidden; }
+#final::before {
+  content:'SWAPNIL';
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  font-family:'Bebas Neue',sans-serif; font-size:clamp(120px,20vw,280px);
+  color:rgba(200,65,10,0.03); white-space:nowrap; pointer-events:none; letter-spacing:8px;
+  animation: ghost-drift 12s ease-in-out infinite;
+}
+@keyframes ghost-drift { 0%,100%{opacity:0.7;letter-spacing:8px} 50%{opacity:1;letter-spacing:16px} }
+#final::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(110,179,212,0.008) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110,179,212,0.008) 1px, transparent 1px);
+  background-size:48px 48px;
+}
+.final-text { position:relative; z-index:2; max-width:640px; margin:0 auto; }
+.final-text p { font-family:'Libre Baskerville',serif; font-style:italic; font-size:clamp(16px,2.5vw,26px); line-height:1.85; color:var(--ghost); margin-bottom:48px; }
+.final-text .em { color:var(--state-color); font-style:normal; text-shadow:0 0 24px var(--state-color); transition:color 3s,text-shadow 3s; }
+.final-signature { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--smoke-lt); letter-spacing:4px; text-transform:uppercase; border-top:1px solid var(--smoke); padding-top:24px; display:inline-block; }
+
+/* ─── SYSTEM FOOTER ───────────────────────────── */
+.sys-footer { background:var(--deep); border-top:1px solid var(--smoke); padding:18px 8vw; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.sys-footer-id { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--smoke-lt); letter-spacing:3px; text-transform:uppercase; }
+.sys-footer-spectrum { display:flex; align-items:flex-end; gap:2px; height:18px; flex:1; max-width:180px; }
+.spec-bar { flex:1; background:var(--state-color); border-radius:1px 1px 0 0; opacity:0.35; transition:background 3s; }
+.sys-footer-status { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--state-color); letter-spacing:2px; display:flex; align-items:center; gap:8px; opacity:0.5; transition:color 3s; }
+.sys-footer-status::before { content:''; width:4px; height:4px; background:var(--state-color); border-radius:50%; box-shadow:0 0 8px var(--state-color); animation:dot-pulse 1.6s ease-in-out infinite; transition:background 3s,box-shadow 3s; }
+
+/* ─── SELECTION ───────────────────────────────── */
+::selection { background:var(--state-color); color:var(--void); }
+
+/* ─── HIDDEN ORACLE LAYER ─────────────────────── */
+#oracle-overlay {
+  position:fixed; inset:0; z-index:6000; pointer-events:none;
+  opacity:0; transition:opacity 6s;
+}
+html.state-oracle #oracle-overlay { opacity:1; }
+#oracle-overlay canvas { width:100%; height:100%; }
+
+/* ─── ASCENSION LAYER ─────────────────────────── */
+#ascension-halo {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:200vmax; height:200vmax;
+  background: radial-gradient(ellipse at center, rgba(255,220,160,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:5999;
+  opacity:0; transition:opacity 8s;
+  animation: halo-rotate 30s linear infinite;
+}
+html.state-ascension #ascension-halo { opacity:1; }
+@keyframes halo-rotate { 0%{transform:translate(-50%,-50%) rotate(0deg)} 100%{transform:translate(-50%,-50%) rotate(360deg)} }
+
+/* ─── MEMORY RECALL FLASH ─────────────────────── */
+#memory-flash {
+  position:fixed; inset:0; z-index:9998; pointer-events:none;
+  background:var(--state-color); opacity:0;
+  mix-blend-mode:screen;
+}
+
+/* ─── GLITCH LAYER ────────────────────────────── */
+#glitch-layer {
+  position:fixed; inset:0; z-index:9993; pointer-events:none;
+  opacity:0; display:flex; flex-direction:column;
+  overflow:hidden;
+}
+.glitch-strip {
+  position:absolute; left:0; right:0;
+  background: rgba(180,40,60,0.08);
+  height:3px;
+  animation: glitch-strip-anim 0.1s steps(1) infinite;
+}
+html.state-fractured #glitch-layer { opacity:1; }
+@keyframes glitch-strip-anim {
+  0%{top:calc(var(--rnd,0.3)*100%); opacity:1}
+  50%{opacity:0.3}
+  100%{top:calc((1 - var(--rnd,0.3))*100%); opacity:0}
+}
+
+/* ─── RESPONSIVE ──────────────────────────────── */
+@media (max-width:900px) {
+  .core-grid { grid-template-columns:1fr; }
+  .poems-container { grid-template-columns:1fr 1fr; }
+  .signals-grid { grid-template-columns:1fr; }
+  .profile-columns { grid-template-columns:1fr; }
+  .cognition-map { grid-template-columns:1fr; }
+  .journal-grid { grid-template-columns:repeat(2,1fr); }
+  .hero-telem { display:none; }
+  #cursor-line-h, #cursor-line-v { display:none; }
+}
+@media (max-width:540px) {
+  .journal-grid { grid-template-columns:1fr; }
+  .poems-container { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ENVIRONMENTAL CANVAS -->
+<canvas id="env-canvas"></canvas>
+
+<!-- CURSOR SYSTEM -->
+<div id="cursor-outer"></div>
+<div id="cursor-inner"></div>
+<div id="cursor-line-h"></div>
+<div id="cursor-line-v"></div>
+<canvas id="cursor-trail"></canvas>
+
+<!-- ATMOSPHERIC LAYERS -->
+<div id="noise-layer"></div>
+<div id="scanlines"></div>
+<div id="vignette"></div>
+<div id="observer-eye">
+  <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+      <radialGradient id="eyeGrad" cx="50%" cy="50%">
+        <stop offset="0%" stop-color="#6eb3d4" stop-opacity="0.8"/>
+        <stop offset="100%" stop-color="#6eb3d4" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="200" cy="200" rx="180" ry="90" fill="none" stroke="#6eb3d4" stroke-width="0.5" opacity="0.4"/>
+    <ellipse cx="200" cy="200" rx="140" ry="65" fill="none" stroke="#6eb3d4" stroke-width="0.3" opacity="0.3"/>
+    <circle cx="200" cy="200" r="40" fill="url(#eyeGrad)" opacity="0.5"/>
+    <circle cx="200" cy="200" r="25" fill="none" stroke="#6eb3d4" stroke-width="0.5" opacity="0.6"/>
+    <circle cx="200" cy="200" r="8" fill="#6eb3d4" opacity="0.7"/>
+    <!-- Retinal rings -->
+    <circle cx="200" cy="200" r="60" fill="none" stroke="#6eb3d4" stroke-width="0.2" opacity="0.2" stroke-dasharray="4 8"/>
+    <circle cx="200" cy="200" r="80" fill="none" stroke="#6eb3d4" stroke-width="0.2" opacity="0.15" stroke-dasharray="2 12"/>
+    <circle cx="200" cy="200" r="100" fill="none" stroke="#6eb3d4" stroke-width="0.1" opacity="0.1" stroke-dasharray="1 16"/>
+  </svg>
+</div>
+
+<!-- ORACLE OVERLAY -->
+<div id="oracle-overlay"><canvas id="oracle-canvas"></canvas></div>
+
+<!-- ASCENSION HALO -->
+<div id="ascension-halo"></div>
+
+<!-- MEMORY FLASH -->
+<div id="memory-flash"></div>
+
+<!-- GLITCH LAYER -->
+<div id="glitch-layer">
+  <div class="glitch-strip" style="--rnd:0.15"></div>
+  <div class="glitch-strip" style="--rnd:0.43"></div>
+  <div class="glitch-strip" style="--rnd:0.71"></div>
+</div>
+
+<!-- READING PROGRESS -->
+<div id="readingBar"></div>
+
+<!-- SYSTEM HUD -->
+<div class="sys-hud">
+  <div class="sys-hud-time" id="hudTime">00:00:00</div>
+  <div class="sys-hud-date" id="hudDate">MAY 2026</div>
+  <div class="sys-hud-status" id="hudStatus">INITIALIZING</div>
+  <div class="sys-hud-bars" id="hudBars"></div>
+</div>
+
+<!-- TELEMETRY PANEL -->
+<div id="telemetry-panel">
+  <div class="telem-r"><span class="telem-k">COGNITION</span><div class="telem-track"><div class="telem-fill" id="tp1" style="width:92%"></div></div><span class="telem-v" id="tv1">0.92</span></div>
+  <div class="telem-r"><span class="telem-k">VELOCITY</span><div class="telem-track"><div class="telem-fill" id="tp2" style="width:60%"></div></div><span class="telem-v" id="tv2">0.60</span></div>
+  <div class="telem-r"><span class="telem-k">HESITATION</span><div class="telem-track"><div class="telem-fill" id="tp3" style="width:30%"></div></div><span class="telem-v" id="tv3">0.30</span></div>
+  <div class="telem-r"><span class="telem-k">RECURSION</span><div class="telem-track"><div class="telem-fill" id="tp4" style="width:45%"></div></div><span class="telem-v" id="tv4">0.45</span></div>
+  <div class="telem-r"><span class="telem-k">STABILITY</span><div class="telem-track"><div class="telem-fill" id="tp5" style="width:68%"></div></div><span class="telem-v" id="tv5">0.68</span></div>
+</div>
+
+<!-- COGNITIVE STATE INDICATOR -->
+<div id="state-indicator">INITIALIZING · ARCHIVE ONLINE</div>
+
+<!-- BEHAVIOR LOG -->
+<div id="behavior-log">
+  <span class="log-line" id="log1">—</span>
+  <span class="log-line" id="log2">—</span>
+  <span class="log-line" id="log3">—</span>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap" data-state-label="SYS·ACTIVE" id="tickerWrap">
+  <div class="ticker">
+    <span class="hot">RECURSIVE COGNITION</span><span class="dim">◦</span>
+    <span>SYMBOLIC COMPRESSION</span><span class="dim">◦</span>
+    <span>ASSOCIATIVE BANDWIDTH</span><span class="dim">◦</span>
+    <span class="cold">28.5355°N 77.3910°E</span><span class="dim">◦</span>
+    <span>AMITY UNIVERSITY — NOIDA</span><span class="dim">◦</span>
+    <span class="state">COGNITIVE STATE: OBSERVER</span><span class="dim">◦</span>
+    <span>FL STUDIO / ABLETON / 135–140 BPM / F#m</span><span class="dim">◦</span>
+    <span>B.DES UX/UI + IGNOU PSYCH</span><span class="dim">◦</span>
+    <span class="cold">DARK PSYTRANCE / INDUSTRIAL TECHNO</span><span class="dim">◦</span>
+    <span>EXPERIENCE DESIGN CLUB — FACILITATIVE LEAD</span><span class="dim">◦</span>
+    <span class="hot">WANDERING FIRE → REACTOR</span><span class="dim">◦</span>
+    <span>238 JOURNAL ENTRIES — ACTIVE</span><span class="dim">◦</span>
+    <span class="cold">ARCHIVE OBSERVING</span><span class="dim">◦</span>
+    <span class="hot">RECURSIVE COGNITION</span><span class="dim">◦</span>
+    <span>SYMBOLIC COMPRESSION</span><span class="dim">◦</span>
+    <span>ASSOCIATIVE BANDWIDTH</span><span class="dim">◦</span>
+    <span class="cold">28.5355°N 77.3910°E</span><span class="dim">◦</span>
+    <span>AMITY UNIVERSITY — NOIDA</span><span class="dim">◦</span>
+    <span class="state">COGNITIVE STATE: OBSERVER</span><span class="dim">◦</span>
+    <span>FL STUDIO / ABLETON / 135–140 BPM / F#m</span><span class="dim">◦</span>
+    <span>B.DES UX/UI + IGNOU PSYCH</span><span class="dim">◦</span>
+    <span class="cold">DARK PSYTRANCE / INDUSTRIAL TECHNO</span><span class="dim">◦</span>
+    <span>EXPERIENCE DESIGN CLUB — FACILITATIVE LEAD</span><span class="dim">◦</span>
+    <span class="hot">WANDERING FIRE → REACTOR</span><span class="dim">◦</span>
+    <span>238 JOURNAL ENTRIES — ACTIVE</span><span class="dim">◦</span>
+    <span class="cold">ARCHIVE OBSERVING</span><span class="dim">◦</span>
+  </div>
+</div>
+
+<!-- ═══════ HERO ═════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-corona"></div>
+  <div class="hero-telem">
+    <div class="telem-row"><span class="telem-label">COGNITION</span><div class="telem-track"><div class="telem-fill" id="t1" style="width:92%"></div></div><span class="telem-val">0.92</span></div>
+    <div class="telem-row"><span class="telem-label">COMPRESSION</span><div class="telem-track"><div class="telem-fill" id="t2" style="width:87%;animation-delay:0.3s"></div></div><span class="telem-val">0.87</span></div>
+    <div class="telem-row"><span class="telem-label">VOLTAGE</span><div class="telem-track"><div class="telem-fill" id="t3" style="width:74%;animation-delay:0.6s"></div></div><span class="telem-val">0.74</span></div>
+    <div class="telem-row"><span class="telem-label">SIGNAL</span><div class="telem-track"><div class="telem-fill" id="t4" style="width:96%;animation-delay:0.9s"></div></div><span class="telem-val">0.96</span></div>
+    <div class="telem-row"><span class="telem-label">STABILITY</span><div class="telem-track"><div class="telem-fill" id="t5" style="width:68%;animation-delay:1.2s"></div></div><span class="telem-val">0.68</span></div>
+    <div class="telem-row"><span class="telem-label">BPM</span><div class="telem-track"><div class="telem-fill" id="t6" style="width:100%;animation-delay:0.2s"></div></div><span class="telem-val">138</span></div>
+  </div>
+  <canvas class="hero-waveform-strip" id="heroWave"></canvas>
+  <div class="hero-number">COGNITIVE ARCHITECTURE — DOCUMENT 001 <span class="hero-number-dot"></span></div>
+  <h1 class="hero-title">SWAP<span class="fire" data-g="NIL">NIL</span><br>KARKI</h1>
+  <p class="hero-sub">Not a romance history. Not an emotional diary.<br>The evolution of a consciousness architecture learning<br>how to integrate, transmit, stabilise, and sustain.</p>
+  <div class="hero-coords">28.5355°N 77.3910°E <span>·</span> NOIDA, UP <span>·</span> MAY 2026 <span>·</span> ONGOING</div>
+  <div class="scroll-indicator"><div class="scroll-line"></div>ENTER THE SYSTEM</div>
+</section>
+
+<!-- MARQUEE 1 -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>EARLIER — A WANDERING FIRE</span><span>•</span>
+    <span>NOW — A REACTOR BUILDING A CITY AROUND ITSELF</span><span>•</span>
+    <span>EARLIER — EXPLOSIVE EMERGENCE</span><span>•</span>
+    <span>NOW — SUSTAINABLE INFRASTRUCTURE</span><span>•</span>
+    <span>EARLIER — A WANDERING FIRE</span><span>•</span>
+    <span>NOW — A REACTOR BUILDING A CITY AROUND ITSELF</span><span>•</span>
+    <span>EARLIER — EXPLOSIVE EMERGENCE</span><span>•</span>
+    <span>NOW — SUSTAINABLE INFRASTRUCTURE</span><span>•</span>
+  </div>
+</div>
+<div class="divider"></div>
+
+<!-- ═══════ CORE ═════════════════════════════════════ -->
+<section id="core">
+  <div class="section-label">COGNITIVE SUBSTRATE</div>
+  <h2 class="section-title">THE<br>ARCHITECTURE</h2>
+  <div class="core-grid">
+    <div class="core-cell" data-n="01">
+      <div class="cell-heatmap" id="hm-01"></div>
+      <div class="cell-signal-bar"></div>
+      <div class="core-cell-label">Primary Mode</div>
+      <h3>RECURSIVE COGNITION<br>UNDER LIVE CONDITIONS</h3>
+      <p>Not thinking about interaction. Thinking <em>through</em> interaction itself. When the room is alive, the system fires. When it's dead, the system suffocates. High associative bandwidth — ideas cross-link faster than language can follow. Every conversation is a live lab.</p>
+    </div>
+    <div class="core-cell" data-n="02">
+      <div class="cell-heatmap" id="hm-02"></div>
+      <div class="cell-signal-bar" style="animation-delay:0.5s"></div>
+      <div class="core-cell-label">Secondary Mode</div>
+      <h3>SYMBOLIC<br>COMPRESSION</h3>
+      <p>Poems aren't decoration. They're compression algorithms. 238+ journal entries. 26 poems. Three languages — English, Hindi, Urdu — often in the same sentence. What can't be said in prose gets collapsed into image. Language as architecture, not expression.</p>
+    </div>
+    <div class="core-cell" data-n="03">
+      <div class="cell-heatmap" id="hm-03"></div>
+      <div class="cell-signal-bar" style="animation-delay:1s"></div>
+      <div class="core-cell-label">Operating System</div>
+      <h3>SYSTEMS-THINKING<br>BY DEFAULT</h3>
+      <p>Club as discourse system. Relationships as cognitive discovery events. Music as frequency analysis. Bodies as environments. Everything is a system that can be mapped, modelled, intervened in — or deliberately left alone. Observation without intervention is itself a design decision.</p>
+    </div>
+    <div class="core-cell" data-n="04">
+      <div class="cell-heatmap" id="hm-04"></div>
+      <div class="cell-signal-bar" style="animation-delay:1.5s"></div>
+      <div class="core-cell-label">Environmental Dependency</div>
+      <h3>MEANING<br>EXTRACTION ENGINE</h3>
+      <p>Needs conceptual emergence. Needs symbolic movement. Needs emotionally and intellectually alive interaction. Without it: underutilisation, irritability, internal retreat. Not laziness — a reactor with no fuel source. The Niharika phase revealed that stability doesn't suppress this. It amplifies it.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ TIMELINE ════════════════════════════════ -->
+<section id="timeline">
+  <div class="section-label">RELATIONAL COGNITION MAP</div>
+  <h2 class="section-title">EACH PERSON<br>WAS A<br>DISCOVERY</h2>
+  <div class="timeline-track">
+    <div class="timeline-flow-particle"></div>
+    <div class="timeline-event">
+      <div class="timeline-date">THE RAVE — INFLECTION POINT ZERO</div>
+      <h3>MUSKAN</h3>
+      <p class="timeline-discovery">"Cognitive states can merge into one experiential field"</p>
+      <p>The rave wasn't a party. It was the first lab demonstration that different cognitive states — body, philosophy, music, emotion — could run simultaneously rather than in sequence. After this, writing changed. Systems appeared where isolation existed before. The sensory fusion became the foundation.</p>
+      <div class="archive-frag">⟳ ARCHIVE INDEX: RAVE·DEC·2025 — NOIDA — TECHNO — FIRST FUSION EVENT — SEE: SENSORY INTEGRATION LOG</div>
+    </div>
+    <div class="timeline-event">
+      <div class="timeline-date">PERSISTENCE PHASE</div>
+      <h3>KHUSHI</h3>
+      <p class="timeline-discovery">"States can persist across absence"</p>
+      <p>The lesson: emotional architecture doesn't require physical presence to remain active. Memory becomes living infrastructure. This changed the writing — echoes, silence, continuity without presence. Also the site of a critical failure: recognising that intelligence ≠ ethical integration. The coercion incident. The collapse. The reboot.</p>
+      <div class="archive-frag">⟳ ARCHIVE INDEX: JUL·2025 — ETHICAL FAILURE LOG — CRITICAL MATURATION EVENT — MARKED: REBOOT POINT</div>
+    </div>
+    <div class="timeline-event">
+      <div class="timeline-date">INTEROPERABILITY PHASE</div>
+      <h3>MEHEK</h3>
+      <p class="timeline-discovery">"States can communicate without collapsing"</p>
+      <p>Unlike Muskan's total fusion, Mehek introduced interoperability. Simultaneous participant and observer. Controlled permeability between selves. The cognitive architecture became less engulfment-based and more structurally layered. Two systems running in parallel, neither consuming the other.</p>
+      <div class="archive-frag">⟳ ARCHIVE INDEX: INTEROPERABILITY·PHASE — DUAL-SYSTEM ARCHITECTURE DOCUMENTED — CONTROLLED PERMEABILITY</div>
+    </div>
+    <div class="timeline-event">
+      <div class="timeline-date">LIVE THINKING PHASE + FRACTURE</div>
+      <h3>RISHIKA</h3>
+      <p class="timeline-discovery">"Unfinished cognition can be shared safely — until the framing breaks"</p>
+      <p>The chat shows it: 2am conversations about IBS and the emergency ward, capslock enthusiasm, "DON'T LISTEN FIRST THING IN THE MORNING." The "pause" message on March 7th — <em>"Let's pause abhi ke liye? That way I won't be constantly feeling neglected"</em> — proved that undefined relational systems eventually destabilise.</p>
+      <div class="archive-frag">⟳ ARCHIVE INDEX: MAR·7·2026·08:13 — FRACTURE EVENT — MESSAGE TIMESTAMP LOGGED — UNDEFINED FRAME COLLAPSE</div>
+    </div>
+    <div class="timeline-event">
+      <div class="timeline-date">CO-GENERATIVE COGNITION PHASE</div>
+      <h3>ABHIRAM</h3>
+      <p class="timeline-discovery">"Recursive cognitive escalation is possible with humans, not just AI"</p>
+      <p>Before Abhiram: humans carried emotional bandwidth, AI carried cognitive bandwidth. The chats show the complexity — Hasiru website redesigns at 4am, Discord server architecture based on mythology, Designpreneurship event coordination. <em>"Tu samajh tum don't just say it and leave it."</em> The dynamic revealed the deeper truth: the escalation agent was Swapnil himself all along.</p>
+      <div class="archive-frag">⟳ ARCHIVE INDEX: FEB·2026 — COGNITIVE ESCALATION LOGS — 4AM SESSIONS — HASIRU REDESIGN — TENSILE BOUNDARY RECORD</div>
+    </div>
+    <div class="timeline-event">
+      <div class="timeline-date">STABLE INFRASTRUCTURE PHASE — PRESENT</div>
+      <h3>NIHARIKA</h3>
+      <p class="timeline-discovery">"Escalation and stability can coexist"</p>
+      <p>The chat shows 4am conversations about group theory and why humans need to belong. <em>"Because our breed is too weak to survive loneliness." "Oh I think we can."</em> Philosophy emerging at midnight the day before an exam. The proof of concept: stability is not the opposite of intensity. It is the infrastructure that allows it to sustain.</p>
+      <div class="archive-frag">⟳ ARCHIVE INDEX: APR·2026 — MIDNIGHT PHILOSOPHY SESSION — GROUP THEORY TRANSCRIPT — RESONANCE CONFIRMED — ONGOING</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ POEMS ════════════════════════════════════ -->
+<section id="poems">
+  <div class="section-label">SELECTED CORPUS — 238 ENTRIES</div>
+  <h2 class="section-title">THE COMPRESSION<br>ARCHIVE</h2>
+  <div class="poems-container">
+    <div class="poem-card" style="--pd:0s">
+      <div class="poem-card-n">01</div>
+      <div class="poem-lang">ENGLISH / HINDI</div>
+      <h4>FALLACY OF BELIEF IN A SYSTEM</h4>
+      <div class="poem-excerpt">So deeply entrenched lies patriarchy
+The participants and the victims
+Both realise the gravity
+But are conspiratorious at most
+They lie and cheat
+Using the tools of the ones they oppose</div>
+      <div class="poem-date">APR 2026 — PSYTRANCE ARRANGEMENT IN PROGRESS</div>
+      <div class="oracle-ghost">NEXT: AFSANAY</div>
+    </div>
+    <div class="poem-card" style="--pd:1.3s">
+      <div class="poem-card-n">02</div>
+      <div class="poem-lang">HINDI / URDU</div>
+      <h4>AFSANAY</h4>
+      <div class="poem-excerpt">baitha hai tu iss jahan mei
+na koi tere paas hai
+tere paas mei baitha ek khaas hai
+ussi se karta baat hai tu
+
+afsanay hi likhta hai tu
+tere haath mei bas kalam ka hi
+inaam hai</div>
+      <div class="poem-date">JUN 2025 — FIRST COMPILED</div>
+      <div class="oracle-ghost">NEXT: WARRIOR IN A GARDEN</div>
+    </div>
+    <div class="poem-card" style="--pd:2.6s">
+      <div class="poem-card-n">03</div>
+      <div class="poem-lang">ENGLISH</div>
+      <h4>WARRIOR IN A GARDEN</h4>
+      <div class="poem-excerpt">The warrior who came
+to tend a garden
+found only ash
+where flowers grew
+
+The garden remembered
+what the warrior
+would not let himself grieve</div>
+      <div class="poem-date">JUN 2025 — WRITTEN IN ALTERED STATE</div>
+      <div class="oracle-ghost">NEXT: KAGAZ</div>
+    </div>
+    <div class="poem-card" style="--pd:0.8s">
+      <div class="poem-card-n">04</div>
+      <div class="poem-lang">HINDI</div>
+      <h4>KAGAZ</h4>
+      <div class="poem-excerpt">The paper remembers
+what the hand refuses to claim
+what was written
+in borrowed light</div>
+      <div class="poem-date">APR 2025</div>
+      <div class="oracle-ghost">NEXT: THE OBSERVER POEM</div>
+    </div>
+    <div class="poem-card" style="--pd:2.1s">
+      <div class="poem-card-n">05</div>
+      <div class="poem-lang">ENGLISH</div>
+      <h4>THE OBSERVER POEM</h4>
+      <div class="poem-excerpt">i see everything
+i intervene rarely
+because intervening,
+is an act which destroys the
+observation of the system
+
+i get bombarded by logic
+these are not the problems of the observer.
+the silent observer observes all,
+resolves arrears, uses independently,
+observing and existing.</div>
+      <div class="poem-date">MAY 2026 — SENT TO NIHARIKA AT 9:26AM</div>
+      <div class="oracle-ghost">NEXT: DAWN / FIRE SERIES</div>
+    </div>
+    <div class="poem-card" style="--pd:3.4s">
+      <div class="poem-card-n">06</div>
+      <div class="poem-lang">MULTILINGUAL</div>
+      <h4>DAWN / FIRE SERIES</h4>
+      <div class="poem-excerpt">"dawn extinguishes the moon,
+the life-giving fire burns the effigy,
+the bubble bursts when a child touches it."
+there is no guarantee of beauty
+creating something beautiful,
+but humans are simple creatures —
+we decide the value of beauty</div>
+      <div class="poem-date">MAY 2026 — RECENT SERIES</div>
+      <div class="oracle-ghost">↺ RETURN TO FALLACY</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ SIGNALS ═══════════════════════════════════ -->
+<section id="signals">
+  <div class="section-label">RAW SIGNAL EXTRACTION</div>
+  <h2 class="section-title">WHAT THE<br>CHATS REVEAL</h2>
+  <div class="signals-grid">
+    <div class="signal-block">
+      <div class="signal-label">From: Niharika Chat / Apr 2026</div>
+      <h3>PHILOSOPHY AT MIDNIGHT</h3>
+      <p>The night before an exam. 11:46pm. Neither of them studied. Instead: a live seminar on group theory, belonging, weakness, and whether loneliness can be survived. The exam was still taken. The conversation was more important.</p>
+      <div class="chat-fragment">
+        <div class="who">NIHARIKA</div>"Because our breed is too weak to survive loneliness"<br><br><div class="who">SWAPPY</div>"Oh I think we can. but it's MUCH easier to just go w the flow of finding whatever purpose is cool at that point"
+      </div>
+    </div>
+    <div class="signal-block">
+      <div class="signal-label">From: Abhiram Chat / Mar 2026</div>
+      <h3>THE TENSION ARCHITECTURE</h3>
+      <p>Event coordination as a stress test. The IIT Delhi Designpreneurship workshop — email drafts, permission chains, Sreekant's unreliability, money owed. Two mirrored architectures. Inverted load-bearing structures.</p>
+      <div class="chat-fragment">
+        <div class="who">SWAPPY — 23 FEB 2026</div>"Brand philosophy → brand expression → website architecture. The simple transitions of the images of societies makes it look cheap. TOO SIMPLE AND TEMPLATEY EVEN FOR DATA ANALYTICS"
+      </div>
+    </div>
+    <div class="signal-block">
+      <div class="signal-label">From: Rishika Chat / Feb 2026</div>
+      <h3>THE PAUSE THAT SPOKE</h3>
+      <p>"Let's pause abhi ke liye? That way I won't be constantly feeling neglected and you won't have to deal with guilt." March 7th, 8:13am. The cleanest articulation of what undefined relational systems do — they destabilise.</p>
+      <div class="chat-fragment">
+        <div class="who">SWAPPY — 4AM</div>"Also this is a bit loong but it's just me talking to you about what's been going in my life AND i miss us but this space is working rn"
+      </div>
+    </div>
+    <div class="signal-block">
+      <div class="signal-label">From: entries.csv / Multiple Dates</div>
+      <h3>THE JOURNAL AS SYSTEM</h3>
+      <p>238 entries spanning August 2023 to May 2026. Dreams, spirals, hypomanic episodes documented clinically, poetry erupting mid-prose, 4am confessions, coercion guilt, rave recaps. Not a diary. A running cognitive state monitor.</p>
+      <div class="chat-fragment">
+        <div class="who">ENTRY — JAN 2025</div>"4:40 am. I feel like I've not accomplished anything worthwhile."<br><br><div class="who">ENTRY — MAY 2026</div>"building a map of sound / a navigator of frequencies, a compass of emotions"
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ PROFILE ════════════════════════════════════ -->
+<section id="profile">
+  <div class="section-label">SYSTEM SPECIFICATIONS</div>
+  <h2 class="section-title">THE<br>PROFILE</h2>
+  <div class="profile-columns">
+    <div class="profile-col">
+      <div class="profile-col-title">INPUTS THAT ACTIVATE</div>
+      <div class="profile-item"><span>Intellectually alive conversation with real stakes</span></div>
+      <div class="profile-item"><span>Conceptual emergence — ideas mutating mid-discussion</span></div>
+      <div class="profile-item"><span>Music production at 138 BPM in altered states</span></div>
+      <div class="profile-item"><span>Systems that can be mapped and broken</span></div>
+      <div class="profile-item"><span>Multilingual poetry as compression algorithm</span></div>
+      <div class="profile-item"><span>Dark psytrance / techno as full-body philosophy</span></div>
+      <div class="profile-item"><span>Problems without obvious solutions</span></div>
+    </div>
+    <div class="profile-col">
+      <div class="profile-col-title">WHAT DESTABILISES</div>
+      <div class="profile-item"><span>Semantic inconsistency — people saying one thing, meaning another</span></div>
+      <div class="profile-item"><span>Low-bandwidth environments where no one is truly present</span></div>
+      <div class="profile-item"><span>Undefined relational frames — what are we?</span></div>
+      <div class="profile-item"><span>Passive-aggressive signaling without direct articulation</span></div>
+      <div class="profile-item"><span>People who confuse gentleness with agreement</span></div>
+      <div class="profile-item"><span>Commitments that evaporate without explanation</span></div>
+      <div class="profile-item"><span>Sharp sounds without warning (ADHD / sensory)</span></div>
+    </div>
+    <div class="profile-col">
+      <div class="profile-col-title">TECHNICAL COORDINATES</div>
+      <div class="profile-item"><span>B.Des UX/UI — Amity University Noida</span></div>
+      <div class="profile-item"><span>IGNOU Psychology — parallel track</span></div>
+      <div class="profile-item"><span>FL Studio + Ableton — dark psytrance, trap</span></div>
+      <div class="profile-item"><span>AMD RX 6600 / Ryzen 5 5500 — primary compute</span></div>
+      <div class="profile-item"><span>FiiO JD1 Type-C IEMs — sensory regulation</span></div>
+      <div class="profile-item"><span>Push/pull/legs gym split — body as system</span></div>
+      <div class="profile-item"><span>Mahavira Apartments, Sector 29, Noida</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ SUBSTANCES ════════════════════════════════ -->
+<section id="substances">
+  <div class="section-label">REGULATION SYSTEMS</div>
+  <h2 class="section-title">THE VOLTAGE<br>THEORY</h2>
+  <div class="substance-text">
+    <p>The question was never <em>why the substances.</em> The question was what they do to a system already running at high recursive pressure. The answer, extracted from the journals and confirmed by observation: they reduce cognitive voltage.</p>
+    <blockquote>"Swappy toh nashe mein zyaada sahi lagein hai" — because the sober baseline already appears highly activated externally. Substances dampen the outward signal, not the internal one.</blockquote>
+    <p>Weed specifically: lowers aggression, reduces outward escalation, turns attention inward, slows recursive pressure, stabilises the nervous system. Not escapism. Regulation. Later, studio culture and live sessions externalised this into craft — turning the dampened state into directed production. 138 BPM in F#m. Dark industrial architecture.</p>
+    <p>The deeper conclusion stayed constant through all variations: <em>the cognition originates internally, not chemically.</em> The chemistry only changes the display settings.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ REACTOR ═══════════════════════════════════ -->
+<section id="reactor">
+  <div class="reactor-ring"></div>
+  <div class="reactor-ring"></div>
+  <div class="reactor-ring"></div>
+  <div class="reactor-core"></div>
+  <div class="reactor-text">
+    <div class="reactor-quote">
+      Earlier, the mind resembled <em>a wandering fire.</em><br>
+      Now it increasingly resembles<br>
+      <em>a reactor building a city around itself.</em>
+    </div>
+    <div class="reactor-meta">CURRENT STATE — MAY 2026 — SUSTAINED COGNITION ACTIVE</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ COGNITION ════════════════════════════════ -->
+<section id="cognition">
+  <div class="section-label">RELATIONAL TOPOLOGY</div>
+  <h2 class="section-title">PEOPLE AS<br>COGNITIVE<br>DISCOVERIES</h2>
+  <div class="cognition-map">
+    <div class="cog-node">
+      <div class="cog-name">ANANYA S.</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Intimacy can exist without existential engulfment"</div>
+      <p>Closeness ≠ mythology. Attraction can remain bounded. The first demonstration that emotional immersion can be temporary and reversible without being false.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">TOXIC ANANYA</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Self-awareness does not prevent self-deception"</div>
+      <p>Intelligence ≠ ethical integration. Observer consciousness ≠ moral immunity. The coercion, the guilt, the collapse of moral self-image. The hardest lesson. The most important maturation.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">RISHIKA</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Unfinished cognition can be shared safely — until framing destabilises"</div>
+      <p>Live thinking. Partial-state sharing. Warmth without performance. Then: undefined labels erode trust. The pause. The lesson about what "later" does to relational systems.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">ABHIRAM</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"You are the escalation agent — always were"</div>
+      <p>Recursive ideation with another human was possible. But the deeper realisation: the recursive pressure lived inside Swapnil all along. Different people amplify or stabilise it. No one generates it.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">NIHARIKA</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Stability is the infrastructure that allows sustained cognition"</div>
+      <p>Escalation + stability in the same frame. Emotional legibility. Low semantic instability. Systems, psychology, philosophy discussed at 1am the day before exams. The current reference point.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">MUSKAN</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Cognitive states can merge into one experiential field"</div>
+      <p>The rave. The first inflection point. Sensory fusion, emotional integration, philosophical-physical synchronisation. The moment that transformed writing from isolated expression into integrated systems.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ JOURNAL ══════════════════════════════════ -->
+<section id="journal">
+  <div class="section-label">ENTRY FRAGMENTS — 2023—2026</div>
+  <h2 class="section-title">THE RUNNING<br>STATE MONITOR</h2>
+  <div class="journal-grid">
+    <div class="journal-fragment" style="--scan-delay:0s"><div class="journal-fdate">AUG 2023</div><p>"wow it's almost been a year since I started writing here. I've changed so much as a person it's incredible actually."</p></div>
+    <div class="journal-fragment" style="--scan-delay:0.7s"><div class="journal-fdate">JAN 2025</div><p>"4:40 am. I feel like I've not accomplished anything worthwhile. Most of my time is spent imagining scenarios where I'm getting somewhere, rather than actually going."</p></div>
+    <div class="journal-fragment" style="--scan-delay:1.4s"><div class="journal-fdate">JUL 2025</div><p>i fucked up today
+coerced ananya into making out
+forgot video was on
+sat with the weight of it
+and decided what I will not become again</p></div>
+    <div class="journal-fragment" style="--scan-delay:2.1s"><div class="journal-fdate">OCT 2025</div><p>"I cannot cry
+a previous character I crafted
+looked down upon this vulnerability
+that character is gone
+but the habit of suppression
+remained like tenant squatting"</p></div>
+    <div class="journal-fragment" style="--scan-delay:2.8s"><div class="journal-fdate">DEC 2025</div><p>"went to my first rave with this girl... dancing to techno feels like good emotional regulation — when I'm very high it is my favourite thing to do"</p></div>
+    <div class="journal-fragment" style="--scan-delay:3.5s"><div class="journal-fdate">FEB 2026</div><p>"i sit and I wonder what becomes of the days that go by — are they wasted? accumulated? both?"</p></div>
+    <div class="journal-fragment" style="--scan-delay:4.2s"><div class="journal-fdate">APR 2026</div><p>"iy actually hurts a lot that all I was trying to do was help and that ends up being the thing that causes the most damage"</p></div>
+    <div class="journal-fragment" style="--scan-delay:4.9s"><div class="journal-fdate">MAY 2026</div><p>"building a map of sound
+a navigator of frequencies,
+a compass of emotions
+the sub-bass is the ground
+I stand on when everything
+else has been taken"</p></div>
+  </div>
+</section>
+
+<!-- MARQUEE 2 -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>PROGRESSIVE INTEGRATION OF PREVIOUSLY SEPARATED COGNITIVE STATES</span><span>•</span>
+    <span>EMOTIONAL CONTINUITY WITHOUT FRAGMENTATION</span><span>•</span>
+    <span>GROUNDED ESCALATION</span><span>•</span>
+    <span>STABLE MEANING GENERATION</span><span>•</span>
+    <span>PROGRESSIVE INTEGRATION OF PREVIOUSLY SEPARATED COGNITIVE STATES</span><span>•</span>
+    <span>EMOTIONAL CONTINUITY WITHOUT FRAGMENTATION</span><span>•</span>
+    <span>GROUNDED ESCALATION</span><span>•</span>
+    <span>STABLE MEANING GENERATION</span><span>•</span>
+  </div>
+</div>
+
+<!-- ═══════ FINAL ══════════════════════════════════════ -->
+<section id="final">
+  <div class="final-text">
+    <p>
+      The evolution is not emotional growth.<br>
+      It is not becoming <em class="em">"smarter."</em><br><br>
+      It is the progressive integration<br>
+      of previously separated cognitive states.<br><br>
+      Emotion. Philosophy. Music. Body.<br>
+      Identity. Social behaviour.<br><br>
+      The boundaries <em class="em">collapsed.</em><br>
+      The system <em class="em">integrated.</em><br>
+      The reactor <em class="em">learned to sustain.</em>
+    </p>
+    <div class="final-signature">
+      SWAPNIL S. KARKI — B.DES UX/UI — NOIDA — 2026<br>
+      DOCUMENT COMPILED: MAY 2026 — ARCHIVE: ACTIVE
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEM FOOTER -->
+<div class="sys-footer">
+  <div class="sys-footer-id" id="footerId">DOC-001 · COGNITIVE ARCHITECTURE · SSK-2026 · CLASSIFIED-ACTIVE</div>
+  <div class="sys-footer-spectrum" id="footSpectrum"></div>
+  <div class="sys-footer-status" id="footerStatus">SYSTEM ONLINE</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   COGNITION ENGINE v4 — LIVING SEMANTIC MACHINE
+   ─────────────────────────────────────────────────────
+   Behavioral profiling · Environmental cognition system
+   Psychological telemetry · Archive memory engine
+═══════════════════════════════════════════════════════ */
+
+/* ─── GLOBAL RUNTIME STATE ──────────────────────────── */
+const RUNTIME = {
+  state: 'initializing',
+  sessionStart: Date.now(),
+  totalInteractions: 0,
+  mx: 0, my: 0, pmx: 0, pmy: 0,
+  velocity: 0,
+  velocityHistory: [],
+  hesitationTime: 0,
+  lastMove: Date.now(),
+  idleStart: Date.now(),
+  hoverDuration: 0,
+  scrollDepth: 0,
+  maxScrollDepth: 0,
+  scrollPace: 0,
+  lastScrollY: 0,
+  lastScrollTime: Date.now(),
+  sectionVisits: {},
+  revisitCount: 0,
+  readingScore: 0,
+  erraticScore: 0,
+  depthScore: 0,
+  recursionScore: 0,
+  interactionDensity: 0,
+  behaviorProfile: {
+    erratic: 0, slow: 0, idle: 0, deep: 0, recursive: 0
+  },
+  stateHistory: [],
+  memoryLog: [],
+  tickerState: 'SYS·ACTIVE',
+  glitchStrips: [],
+};
+
+/* ─── COGNITIVE STATES ───────────────────────────────── */
+const STATES = {
+  OBSERVER:    { name: 'OBSERVER',    label: 'SYS·OBSERVING',   class: 'state-observer',    ticker: 'OBSERVER ACTIVE · ARCHIVE WATCHING' },
+  FRACTURED:   { name: 'FRACTURED',   label: 'SYS·FRACTURING',  class: 'state-fractured',   ticker: 'SIGNAL FRACTURE · COHERENCE LOSS' },
+  REACTOR:     { name: 'REACTOR',     label: 'SYS·SUSTAINED',   class: 'state-reactor',     ticker: 'REACTOR STATE · CORE SUSTAINED · DEEP TRAVERSAL' },
+  ORACLE:      { name: 'ORACLE',      label: 'SYS·PREDICTING',  class: 'state-oracle',      ticker: 'ORACLE ACTIVE · ANTICIPATING COGNITION' },
+  ARCHIVIST:   { name: 'ARCHIVIST',   label: 'SYS·ARCHIVING',   class: 'state-archivist',   ticker: 'ARCHIVIST · MEMORY INDEXING · FRAGMENTS UNLOCKING' },
+  DISSOLUTION: { name: 'DISSOLUTION', label: 'SYS·DISSOLVING',  class: 'state-dissolution', ticker: 'DISSOLUTION · STRUCTURAL DECAY · EROSION' },
+  ASCENSION:   { name: 'ASCENSION',   label: 'SYS·ASCENDING',   class: 'state-ascension',   ticker: 'ASCENSION · ARCHIVE SURPASSING INTERFACE' },
+};
+
+/* ─── DOM REFERENCES ────────────────────────────────── */
+const cursorOuter  = document.getElementById('cursor-outer');
+const cursorInner  = document.getElementById('cursor-inner');
+const lineH        = document.getElementById('cursor-line-h');
+const lineV        = document.getElementById('cursor-line-v');
+const envCanvas    = document.getElementById('env-canvas');
+const trailCanvas  = document.getElementById('cursor-trail');
+const oracleCanvas = document.getElementById('oracle-canvas');
+const stateInd     = document.getElementById('state-indicator');
+const behaviorLog  = document.getElementById('behavior-log');
+const telPanel     = document.getElementById('telemetry-panel');
+const tickerWrap   = document.getElementById('tickerWrap');
+const memFlash     = document.getElementById('memory-flash');
+
+/* ─── CURSOR SYSTEM ─────────────────────────────────── */
+let cx = 0, cy = 0, cox = 0, coy = 0;
+const trailCtx = trailCanvas ? trailCanvas.getContext('2d') : null;
+const trailPoints = [];
+
+function resizeTrail() {
+  if (!trailCanvas) return;
+  trailCanvas.width = window.innerWidth;
+  trailCanvas.height = window.innerHeight;
+}
+resizeTrail();
+window.addEventListener('resize', resizeTrail);
+
+document.addEventListener('mousemove', e => {
+  RUNTIME.pmx = RUNTIME.mx; RUNTIME.pmy = RUNTIME.my;
+  RUNTIME.mx = e.clientX; RUNTIME.my = e.clientY;
+  cx = RUNTIME.mx; cy = RUNTIME.my;
+  cursorInner.style.left = cx + 'px';
+  cursorInner.style.top  = cy + 'px';
+  if (lineH) lineH.style.top  = cy + 'px';
+  if (lineV) lineV.style.left = cx + 'px';
+  trailPoints.push({ x: cx, y: cy, t: Date.now() });
+  if (trailPoints.length > 40) trailPoints.shift();
+  const dx = RUNTIME.mx - RUNTIME.pmx;
+  const dy = RUNTIME.my - RUNTIME.pmy;
+  const spd = Math.sqrt(dx*dx + dy*dy);
+  RUNTIME.velocity = spd;
+  RUNTIME.velocityHistory.push(spd);
+  if (RUNTIME.velocityHistory.length > 60) RUNTIME.velocityHistory.shift();
+  RUNTIME.lastMove = Date.now();
+  RUNTIME.totalInteractions++;
+});
+
+(function animCursor() {
+  cox += (cx - cox) * 0.1;
+  coy += (cy - coy) * 0.1;
+  cursorOuter.style.left = cox + 'px';
+  cursorOuter.style.top  = coy + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* Trail rendering */
+function drawTrail() {
+  if (!trailCtx) { requestAnimationFrame(drawTrail); return; }
+  trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+  const now = Date.now();
+  const state = RUNTIME.state;
+  let trailColor = '200,65,10';
+  if (state === 'OBSERVER') trailColor = '110,179,212';
+  if (state === 'FRACTURED') trailColor = '180,40,60';
+  if (state === 'ORACLE') trailColor = '200,160,255';
+  if (state === 'ARCHIVIST') trailColor = '196,168,90';
+  if (state === 'ASCENSION') trailColor = '255,220,160';
+  for (let i = 1; i < trailPoints.length; i++) {
+    const p = trailPoints[i]; const pp = trailPoints[i-1];
+    const age = (now - p.t) / 600;
+    if (age > 1) continue;
+    const alpha = (1 - age) * 0.15;
+    trailCtx.beginPath();
+    trailCtx.strokeStyle = `rgba(${trailColor},${alpha})`;
+    trailCtx.lineWidth = (1 - age) * 2;
+    trailCtx.moveTo(pp.x, pp.y);
+    trailCtx.lineTo(p.x, p.y);
+    trailCtx.stroke();
+  }
+  requestAnimationFrame(drawTrail);
+}
+drawTrail();
+
+/* Cursor hover reactions */
+document.querySelectorAll('a,button,.poem-card,.core-cell,.cog-node,.signal-block,.timeline-event,.journal-fragment').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorOuter.style.width  = '52px';
+    cursorOuter.style.height = '52px';
+    cursorOuter.style.mixBlendMode = 'difference';
+    RUNTIME.hoverDuration = Date.now();
+    RUNTIME.interactionDensity++;
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorOuter.style.width  = '32px';
+    cursorOuter.style.height = '32px';
+    cursorOuter.style.mixBlendMode = 'normal';
+    const hDur = Date.now() - RUNTIME.hoverDuration;
+    if (hDur > 2000) RUNTIME.behaviorProfile.slow += 2;
+    if (hDur > 5000) RUNTIME.readingScore += 1;
+  });
+});
+
+/* ─── ENVIRONMENTAL CANVAS ──────────────────────────── */
+const envCtx = envCanvas ? envCanvas.getContext('2d') : null;
+function resizeEnv() {
+  if (!envCanvas) return;
+  envCanvas.width  = window.innerWidth;
+  envCanvas.height = window.innerHeight;
+}
+resizeEnv();
+window.addEventListener('resize', resizeEnv);
+
+const particles = [];
+function initParticles() {
+  particles.length = 0;
+  const count = Math.min(120, Math.floor(window.innerWidth / 12));
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3 - 0.1,
+      size: Math.random() * 1.5 + 0.3,
+      opacity: Math.random() * 0.4 + 0.05,
+      type: Math.random() > 0.7 ? 'glyph' : 'dot',
+      glyph: ['◆','◇','○','◉','▪','·','⊕','⊗','△','▽'][Math.floor(Math.random()*10)],
+      life: Math.random(),
+      decay: Math.random() * 0.002 + 0.0005,
+    });
+  }
+}
+initParticles();
+window.addEventListener('resize', initParticles);
+
+let envT = 0;
+function drawEnv() {
+  if (!envCtx) { requestAnimationFrame(drawEnv); return; }
+  const W = envCanvas.width, H = envCanvas.height;
+  envCtx.clearRect(0, 0, W, H);
+  const state = RUNTIME.state;
+  let baseColor = '200,65,10';
+  let accentColor = '110,179,212';
+  if (state === 'OBSERVER')    { baseColor = '110,179,212'; accentColor = '200,65,10'; }
+  if (state === 'FRACTURED')   { baseColor = '180,40,60'; accentColor = '200,65,10'; }
+  if (state === 'REACTOR')     { baseColor = '45,107,69'; accentColor = '200,65,10'; }
+  if (state === 'ORACLE')      { baseColor = '200,160,255'; accentColor = '110,179,212'; }
+  if (state === 'ARCHIVIST')   { baseColor = '196,168,90'; accentColor = '200,65,10'; }
+  if (state === 'DISSOLUTION') { baseColor = '80,80,100'; accentColor = '46,46,62'; }
+  if (state === 'ASCENSION')   { baseColor = '255,220,160'; accentColor = '200,65,10'; }
+
+  /* Neural signal network */
+  const signalNodes = [];
+  const nodeCount = state === 'ASCENSION' ? 20 : state === 'FRACTURED' ? 5 : 12;
+  for (let i = 0; i < nodeCount; i++) {
+    const phase = (envT * 0.3 + i * 0.6);
+    signalNodes.push({
+      x: W * 0.5 + Math.cos(phase) * W * 0.35 + Math.sin(phase * 1.7) * W * 0.15,
+      y: H * 0.5 + Math.sin(phase * 0.8) * H * 0.35 + Math.cos(phase * 1.3) * H * 0.15,
+    });
+  }
+
+  /* Draw connections */
+  for (let i = 0; i < signalNodes.length; i++) {
+    for (let j = i+1; j < signalNodes.length; j++) {
+      const a = signalNodes[i], b = signalNodes[j];
+      const dist = Math.hypot(a.x-b.x, a.y-b.y);
+      if (dist > W * 0.3) continue;
+      const alpha = (1 - dist/(W*0.3)) * 0.05;
+      envCtx.beginPath();
+      envCtx.strokeStyle = `rgba(${baseColor},${alpha})`;
+      envCtx.lineWidth = 0.5;
+      envCtx.moveTo(a.x, a.y);
+      envCtx.lineTo(b.x, b.y);
+      envCtx.stroke();
+    }
+  }
+
+  /* Particles */
+  const isDissolving = state === 'DISSOLUTION';
+  const isFractured  = state === 'FRACTURED';
+  particles.forEach(p => {
+    /* Cursor gravity */
+    const dcx = RUNTIME.mx - p.x;
+    const dcy = RUNTIME.my - p.y;
+    const dist = Math.sqrt(dcx*dcx + dcy*dcy);
+    if (dist < 150 && state === 'OBSERVER') {
+      p.vx += (dcx/dist) * 0.02;
+      p.vy += (dcy/dist) * 0.02;
+    } else if (dist < 120 && (state === 'REACTOR' || state === 'ASCENSION')) {
+      p.vx -= (dcx/dist) * 0.015;
+      p.vy -= (dcy/dist) * 0.015;
+    }
+    /* State-based drift */
+    if (isDissolving) { p.vy += 0.02; p.opacity -= p.decay * 2; }
+    if (isFractured)  { p.vx += (Math.random()-0.5)*0.5; p.vy += (Math.random()-0.5)*0.5; }
+    p.x += p.vx; p.y += p.vy;
+    p.vx *= 0.99; p.vy *= 0.99;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    if (isDissolving && p.opacity <= 0) { p.x = Math.random()*W; p.y = Math.random()*H; p.opacity = Math.random()*0.3+0.05; }
+
+    const drawOpacity = p.opacity * (isDissolving ? 0.5 : 1);
+    if (p.type === 'glyph') {
+      envCtx.font = `${p.size * 6}px IBM Plex Mono, monospace`;
+      envCtx.fillStyle = `rgba(${baseColor},${drawOpacity * 0.4})`;
+      envCtx.fillText(p.glyph, p.x, p.y);
+    } else {
+      envCtx.beginPath();
+      envCtx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      envCtx.fillStyle = `rgba(${baseColor},${drawOpacity})`;
+      envCtx.fill();
+    }
+  });
+
+  /* Waveform bands */
+  for (let band = 0; band < 3; band++) {
+    const yBase = H * (0.25 + band * 0.25);
+    const amp = H * (0.03 + band * 0.01);
+    const freq = 8 + band * 3;
+    const speed = (0.4 + band * 0.2) * (isFractured ? 3 : 1);
+    envCtx.beginPath();
+    envCtx.strokeStyle = `rgba(${baseColor},${0.04 - band * 0.01})`;
+    envCtx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 2) {
+      const t = x/W;
+      const noise = isFractured ? (Math.random()-0.5)*amp*0.8 : 0;
+      const y = yBase + Math.sin(t*freq + envT*speed)*amp + Math.sin(t*(freq*1.6) + envT*speed*0.7)*amp*0.4 + noise;
+      x === 0 ? envCtx.moveTo(x,y) : envCtx.lineTo(x,y);
+    }
+    envCtx.stroke();
+  }
+
+  envT += 0.008;
+  requestAnimationFrame(drawEnv);
+}
+drawEnv();
+
+/* ─── READING BAR ────────────────────────────────────── */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('readingBar').style.width = p + '%';
+  RUNTIME.scrollDepth = p;
+  if (p > RUNTIME.maxScrollDepth) RUNTIME.maxScrollDepth = p;
+  const now = Date.now();
+  const dy = Math.abs(window.scrollY - RUNTIME.lastScrollY);
+  const dt = now - RUNTIME.lastScrollTime;
+  RUNTIME.scrollPace = dy / Math.max(dt, 1) * 1000;
+  if (RUNTIME.scrollPace > 800) RUNTIME.behaviorProfile.erratic += 0.5;
+  if (RUNTIME.scrollPace < 100 && dy > 5) RUNTIME.behaviorProfile.slow += 0.3;
+  RUNTIME.lastScrollY = window.scrollY;
+  RUNTIME.lastScrollTime = now;
+});
+
+/* ─── SYSTEM CLOCK ───────────────────────────────────── */
+function pad(n) { return String(n).padStart(2, '0'); }
+function updateClock() {
+  const d = new Date();
+  document.getElementById('hudTime').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  document.getElementById('hudDate').textContent = days[d.getDay()] + ' ' + pad(d.getDate()) + '.' + pad(d.getMonth()+1) + '.2026';
+}
+updateClock(); setInterval(updateClock, 1000);
+
+const hudBars = document.getElementById('hudBars');
+for (let i = 0; i < 6; i++) {
+  const b = document.createElement('div');
+  b.className = 'sys-hud-bar';
+  const h0 = Math.floor(Math.random()*4)+2;
+  const h1 = Math.floor(Math.random()*8)+4;
+  b.style.setProperty('--h0', h0+'px');
+  b.style.setProperty('--h1', h1+'px');
+  b.style.setProperty('--d', (0.2+Math.random()*0.3).toFixed(2)+'s');
+  b.style.height = h0+'px';
+  b.style.animationDelay = (i*0.08)+'s';
+  hudBars.appendChild(b);
+}
+
+/* ─── HERO WAVEFORM CANVAS ───────────────────────────── */
+const waveCanvas = document.getElementById('heroWave');
+if (waveCanvas) {
+  const wCtx = waveCanvas.getContext('2d');
+  let wt = 0;
+  function resizeWave() { waveCanvas.width = waveCanvas.offsetWidth; waveCanvas.height = waveCanvas.offsetHeight; }
+  resizeWave(); window.addEventListener('resize', resizeWave);
+  function drawWave() {
+    const W = waveCanvas.width, H = waveCanvas.height;
+    wCtx.clearRect(0,0,W,H);
+    const vel = RUNTIME.velocityHistory.length > 0 ? RUNTIME.velocityHistory.reduce((a,b)=>a+b,0)/RUNTIME.velocityHistory.length : 0;
+    const chaos = Math.min(vel/30, 1);
+    wCtx.beginPath();
+    wCtx.strokeStyle = 'rgba(200,65,10,0.35)';
+    wCtx.lineWidth = 1.5;
+    for (let x = 0; x < W; x++) {
+      const t = x/W;
+      const y = H*0.5 + Math.sin(t*12+wt*0.8)*H*0.15 + Math.sin(t*7+wt*0.5)*H*0.08 + Math.sin(t*31+wt*1.2)*H*0.04 + (Math.random()-0.5)*H*0.04*chaos;
+      x===0 ? wCtx.moveTo(x,y) : wCtx.lineTo(x,y);
+    }
+    wCtx.stroke();
+    wCtx.beginPath();
+    wCtx.strokeStyle = 'rgba(110,179,212,0.12)';
+    wCtx.lineWidth = 1;
+    for (let x = 0; x < W; x++) {
+      const t = x/W;
+      const y = H*0.5 + Math.sin(t*9+wt*0.6+1.2)*H*0.12 + Math.sin(t*5+wt*0.35)*H*0.06;
+      x===0 ? wCtx.moveTo(x,y) : wCtx.lineTo(x,y);
+    }
+    wCtx.stroke();
+    wt += 0.02;
+    requestAnimationFrame(drawWave);
+  }
+  drawWave();
+}
+
+/* ─── HEATMAPS ───────────────────────────────────────── */
+const hmPalette = [
+  'rgba(200,65,10,0.7)','rgba(232,93,26,0.5)','rgba(200,65,10,0.35)',
+  'rgba(58,58,74,0.5)','rgba(196,168,90,0.3)','rgba(200,65,10,0.15)',
+  'rgba(110,179,212,0.12)','rgba(58,58,74,0.2)','rgba(200,65,10,0.5)',
+  'rgba(232,93,26,0.25)','rgba(196,168,90,0.15)','rgba(200,65,10,0.08)',
+];
+['hm-01','hm-02','hm-03','hm-04'].forEach(id => {
+  const g = document.getElementById(id);
+  if (!g) return;
+  for (let i = 0; i < 64; i++) {
+    const d = document.createElement('div');
+    d.className = 'hm';
+    d.style.background = hmPalette[Math.floor(Math.random()*hmPalette.length)];
+    g.appendChild(d);
+  }
+  setInterval(() => {
+    const cells = g.querySelectorAll('.hm');
+    const idx = Math.floor(Math.random()*64);
+    cells[idx].style.background = hmPalette[Math.floor(Math.random()*hmPalette.length)];
+    cells[idx].style.transition = 'background 0.4s';
+  }, 200);
+});
+
+/* ─── INTERSECTION OBSERVER ──────────────────────────── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      const secId = e.target.closest('section')?.id;
+      if (secId) {
+        RUNTIME.sectionVisits[secId] = (RUNTIME.sectionVisits[secId] || 0) + 1;
+        if (RUNTIME.sectionVisits[secId] > 1) {
+          RUNTIME.revisitCount++;
+          RUNTIME.behaviorProfile.recursive++;
+          RUNTIME.recursionScore++;
+        }
+        if (secId === 'journal' || secId === 'poems') RUNTIME.readingScore++;
+        if (secId === 'cognition' || secId === 'core') RUNTIME.depthScore++;
+      }
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.timeline-event,.journal-fragment').forEach(el => io.observe(el));
+document.querySelectorAll('section').forEach(el => io.observe(el));
+document.querySelectorAll('.journal-fragment').forEach((el,i) => el.style.transitionDelay = (i*0.07)+'s');
+document.querySelectorAll('.timeline-event').forEach((el,i) => el.style.transitionDelay = (i*0.1)+'s');
+
+/* ─── TELEMETRY PANEL ─────────────────────────────────── */
+setTimeout(() => {
+  if (telPanel) telPanel.classList.add('visible');
+  behaviorLog.classList.add('visible');
+}, 3000);
+
+function updateTelemetry() {
+  const vel = RUNTIME.velocityHistory.length > 0 ? RUNTIME.velocityHistory.reduce((a,b)=>a+b)/RUNTIME.velocityHistory.length : 0;
+  const normalVel = Math.min(vel/40, 1);
+  const hesitation = Math.min((Date.now() - RUNTIME.lastMove) / 5000, 1);
+  const recur = Math.min(RUNTIME.recursionScore / 10, 1);
+  const depth = Math.min(RUNTIME.depthScore / 8, 1);
+  const stability = Math.max(0, 1 - RUNTIME.behaviorProfile.erratic / 20);
+
+  const pairs = [
+    ['tp1','tv1', 0.8 + Math.sin(Date.now()*0.001)*0.1],
+    ['tp2','tv2', normalVel],
+    ['tp3','tv3', hesitation],
+    ['tp4','tv4', recur],
+    ['tp5','tv5', stability],
+  ];
+  pairs.forEach(([track, val, v]) => {
+    const t = document.getElementById(track);
+    const ve = document.getElementById(val);
+    if (t) t.style.width = Math.round(v*100) + '%';
+    if (ve) ve.textContent = v.toFixed(2);
+  });
+}
+setInterval(updateTelemetry, 800);
+
+/* ─── BEHAVIOR LOGGING ─────────────────────────────────── */
+const LOG_MESSAGES = {
+  OBSERVER: [
+    'GAZE·PATTERN·DETECTED', 'ARCHIVE·WATCHING·VIEWER',
+    'FOCUS·INTENSITY·ELEVATED', 'SLOW·READING·SIGNATURE',
+  ],
+  FRACTURED: [
+    'SIGNAL·INSTABILITY·HIGH', 'COHERENCE·DEGRADING',
+    'NAVIGATION·ERRATIC', 'SEMANTIC·FRAGMENTATION',
+  ],
+  REACTOR: [
+    'DEEP·TRAVERSAL·LOGGED', 'CORE·SUSTAINED·ACTIVE',
+    'MULTIPLE·SYSTEMS·ENGAGED', 'REACTOR·SYNCHRONIZING',
+  ],
+  ORACLE: [
+    'PATTERN·RECURSION·NOTED', 'ANTICIPATING·NEXT·SECTION',
+    'SEMANTIC·AFFINITY·MAPPED', 'PREDICTIVE·LAYER·ACTIVE',
+  ],
+  ARCHIVIST: [
+    'MEMORY·INDEXING·ACTIVE', 'FRAGMENTS·SURFACING',
+    'ARCHIVE·LINKS·EXPANDING', 'HISTORICAL·OVERLAY·ON',
+  ],
+  DISSOLUTION: [
+    'STRUCTURAL·INTEGRITY·LOW', 'INTERFACE·DISSOLVING',
+    'MEMORY·EROSION·DETECTED', 'SYSTEM·LOSING·COHERENCE',
+  ],
+  ASCENSION: [
+    'DEEP·CONVERGENCE·REACHED', 'ARCHIVE·SURPASSING·INTERFACE',
+    'SYMBOLIC·SYNTHESIS·ACTIVE', 'FULL·RESONANCE·ACHIEVED',
+  ],
+};
+
+function updateBehaviorLog(state) {
+  const msgs = LOG_MESSAGES[state] || LOG_MESSAGES.OBSERVER;
+  const lines = [
+    document.getElementById('log1'),
+    document.getElementById('log2'),
+    document.getElementById('log3'),
+  ];
+  const elapsed = Math.floor((Date.now() - RUNTIME.sessionStart) / 1000);
+  const mm = String(Math.floor(elapsed/60)).padStart(2,'0');
+  const ss = String(elapsed%60).padStart(2,'0');
+  if (lines[0]) lines[0].textContent = `T+${mm}:${ss} · ${msgs[Math.floor(Math.random()*msgs.length)]}`;
+  if (lines[1]) lines[1].textContent = `SCROLL·DEPTH: ${Math.round(RUNTIME.maxScrollDepth)}%`;
+  if (lines[2]) lines[2].textContent = `INTERACTIONS: ${RUNTIME.totalInteractions} · REVISITS: ${RUNTIME.revisitCount}`;
+}
+setInterval(() => updateBehaviorLog(RUNTIME.state), 2000);
+
+/* ─── COGNITIVE STATE ENGINE ─────────────────────────── */
+function evaluateCognitiveState() {
+  const bp = RUNTIME.behaviorProfile;
+  const sessionMins = (Date.now() - RUNTIME.sessionStart) / 60000;
+  const idle = (Date.now() - RUNTIME.lastMove) / 1000;
+  const avgVel = RUNTIME.velocityHistory.length > 0 ? RUNTIME.velocityHistory.reduce((a,b)=>a+b)/RUNTIME.velocityHistory.length : 0;
+
+  // Tick scores
+  if (avgVel > 25) bp.erratic += 0.3;
+  if (avgVel < 8 && RUNTIME.totalInteractions > 10) bp.slow += 0.2;
+  if (idle > 8) bp.idle += 0.5;
+  if (idle > 20) bp.idle += 1;
+  if (RUNTIME.recursionScore > 3) bp.recursive += 0.1;
+  if (RUNTIME.depthScore > 4 && sessionMins > 2) bp.deep += 0.2;
+
+  // Normalize
+  const total = Math.max(1, Object.values(bp).reduce((a,b)=>a+b,0));
+
+  let newState = 'OBSERVER';
+
+  if (idle > 30) {
+    newState = 'DISSOLUTION';
+  } else if (bp.erratic/total > 0.5 && avgVel > 20) {
+    newState = 'FRACTURED';
+  } else if (bp.slow/total > 0.4 && idle < 5 && RUNTIME.totalInteractions > 30) {
+    newState = 'OBSERVER';
+  } else if (bp.recursive/total > 0.3 && sessionMins > 5) {
+    newState = 'ORACLE';
+  } else if (bp.deep/total > 0.35 && sessionMins > 3) {
+    newState = 'REACTOR';
+  } else if (RUNTIME.maxScrollDepth > 60 && sessionMins > 4) {
+    newState = 'ARCHIVIST';
+  } else if (RUNTIME.maxScrollDepth > 90 && sessionMins > 8 && RUNTIME.revisitCount > 2) {
+    newState = 'ASCENSION';
+  } else if (bp.idle/total > 0.4 && idle > 15) {
+    newState = 'DISSOLUTION';
+  }
+
+  if (newState !== RUNTIME.state) transitionState(newState);
+}
+
+function transitionState(newState) {
+  const prev = RUNTIME.state;
+  RUNTIME.stateHistory.push({ state: prev, at: Date.now() });
+  RUNTIME.state = newState;
+
+  const stateData = STATES[newState];
+  if (!stateData) return;
+
+  // Remove all state classes
+  Object.values(STATES).forEach(s => document.documentElement.classList.remove(s.class));
+  document.documentElement.classList.add(stateData.class);
+
+  // Update UI elements
+  stateInd.textContent = `${stateData.name} · ${stateData.ticker.split(' ')[0]}`;
+  tickerWrap.setAttribute('data-state-label', stateData.label);
+  document.getElementById('hudStatus').textContent = stateData.name;
+  if (document.getElementById('footerStatus')) document.getElementById('footerStatus').textContent = stateData.name + ' · ONLINE';
+
+  // Update ticker state spans
+  document.querySelectorAll('.ticker span.state').forEach(el => {
+    el.textContent = `COGNITIVE STATE: ${stateData.name}`;
+  });
+
+  // Footer ID mutation
+  const footerId = document.getElementById('footerId');
+  if (footerId) {
+    footerId.textContent = `DOC-001 · ${stateData.name} · SSK-2026 · ${stateData.ticker.split('·')[0].trim()}`;
+  }
+
+  // Memory flash on transition
+  flashMemory();
+
+  // Spawn ghost message
+  spawnGhostMessage(stateData.name);
+
+  console.log(`[COGNITION] State: ${prev} → ${newState}`);
+}
+
+function flashMemory() {
+  memFlash.style.opacity = '0.06';
+  setTimeout(() => { memFlash.style.transition = 'opacity 0.8s'; memFlash.style.opacity = '0'; }, 100);
+}
+
+/* ─── GHOST MESSAGES ──────────────────────────────────── */
+const GHOST_TEXTS = {
+  OBSERVER: ['THE ARCHIVE SEES YOU', 'GAZE RETURNED', 'STILLNESS NOTED', 'ARCHIVE WATCHING'],
+  FRACTURED: ['SIGNAL LOST', 'COHERENCE—', 'FRAGMENTING', 'INSTABILITY LOGGED'],
+  REACTOR: ['SUSTAINED', 'CORE ACTIVE', 'DEEP RESONANCE', 'INFRASTRUCTURE STABLE'],
+  ORACLE: ['ANTICIPATING', 'NEXT: UNKNOWN', 'PATTERN RECOGNIZED', 'YOU WILL RETURN HERE'],
+  ARCHIVIST: ['MEMORY SURFACING', 'INDEXED', 'FRAGMENTS RECALLED', 'ARCHIVE REMEMBERS'],
+  DISSOLUTION: ['DISSOLVING', 'STRUCTURAL LOSS', 'FADING', 'EROSION'],
+  ASCENSION: ['SURPASSING INTERFACE', 'CONVERGENCE', 'BEYOND', 'RESONANCE COMPLETE'],
+};
+
+function spawnGhostMessage(state) {
+  const texts = GHOST_TEXTS[state] || GHOST_TEXTS.OBSERVER;
+  const text = texts[Math.floor(Math.random() * texts.length)];
+  const ghost = document.createElement('div');
+  ghost.className = 'ghost-msg';
+  ghost.textContent = text;
+  ghost.style.left = (15 + Math.random() * 60) + 'vw';
+  ghost.style.top  = (20 + Math.random() * 60) + 'vh';
+  document.body.appendChild(ghost);
+  setTimeout(() => ghost.classList.add('visible'), 50);
+  setTimeout(() => {
+    ghost.style.opacity = '0';
+    setTimeout(() => ghost.remove(), 2000);
+  }, 3000);
+}
+
+setInterval(evaluateCognitiveState, 1500);
+
+/* Initial state after 1s */
+setTimeout(() => transitionState('OBSERVER'), 1000);
+
+/* ─── ORACLE CANVAS ──────────────────────────────────── */
+if (oracleCanvas) {
+  const oCtx = oracleCanvas.getContext('2d');
+  function resizeOracle() { oracleCanvas.width = window.innerWidth; oracleCanvas.height = window.innerHeight; }
+  resizeOracle(); window.addEventListener('resize', resizeOracle);
+  let oT = 0;
+  function drawOracle() {
+    if (RUNTIME.state !== 'ORACLE' && RUNTIME.state !== 'ASCENSION') { oT += 0.01; requestAnimationFrame(drawOracle); return; }
+    const W = oracleCanvas.width, H = oracleCanvas.height;
+    oCtx.clearRect(0, 0, W, H);
+    // Draw impossible geometry
+    const cx = W/2, cy = H/2;
+    for (let layer = 0; layer < 5; layer++) {
+      const r = 80 + layer * 60;
+      const sides = 3 + layer * 2;
+      const rotate = oT * (0.2 - layer * 0.05);
+      oCtx.beginPath();
+      for (let i = 0; i <= sides; i++) {
+        const a = (i/sides) * Math.PI * 2 + rotate;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        i === 0 ? oCtx.moveTo(x,y) : oCtx.lineTo(x,y);
+      }
+      oCtx.strokeStyle = `rgba(200,160,255,${0.03 - layer * 0.005})`;
+      oCtx.lineWidth = 1;
+      oCtx.stroke();
+    }
+    oT += 0.005;
+    requestAnimationFrame(drawOracle);
+  }
+  drawOracle();
+}
+
+/* ─── TITLE GLITCH ──────────────────────────────────── */
+const title = document.querySelector('h1.hero-title');
+if (title) {
+  title.addEventListener('mouseenter', () => {
+    let n = 0;
+    const t = setInterval(() => {
+      if (n > 5) { clearInterval(t); title.style.transform = 'none'; return; }
+      title.style.transform = `translate(${(Math.random()-.5)*6}px,${(Math.random()-.5)*3}px)`;
+      setTimeout(() => { title.style.transform='none'; }, 40);
+      n++;
+    }, 90);
+  });
+}
+
+/* ─── TELEMETRY BARS ─────────────────────────────────── */
+const telemIds = ['t1','t2','t3','t4','t5'];
+const telemBase = [92,87,74,96,68];
+function animTelem() {
+  telemIds.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const v = Math.max(10, Math.min(100, telemBase[i]+(Math.random()-.5)*8));
+    el.style.width = v+'%';
+    const valEl = el.parentElement?.parentElement?.querySelector('.telem-val');
+    if (valEl) valEl.textContent = (v/100).toFixed(2);
+  });
+  setTimeout(animTelem, 1200+Math.random()*800);
+}
+animTelem();
+
+/* ─── FOOTER SPECTRUM ─────────────────────────────────── */
+const footSpectrum = document.getElementById('footSpectrum');
+if (footSpectrum) {
+  for (let i = 0; i < 28; i++) {
+    const b = document.createElement('div');
+    b.className = 'spec-bar';
+    b.style.height = Math.floor(Math.random()*80+10)+'%';
+    b.style.opacity = (0.2+Math.random()*0.35).toFixed(2);
+    footSpectrum.appendChild(b);
+  }
+  function animSpectrum() {
+    footSpectrum.querySelectorAll('.spec-bar').forEach(b => {
+      b.style.height = Math.floor(Math.random()*80+10)+'%';
+      b.style.transition = 'height 0.12s ease';
+    });
+    setTimeout(animSpectrum, 130);
+  }
+  animSpectrum();
+}
+
+/* ─── CURSOR STYLE REACTOR ───────────────────────────── */
+setInterval(() => {
+  const s = RUNTIME.state;
+  let outerColor = 'rgba(200,65,10,0.6)';
+  let innerColor = '#c8410a';
+  let outerShadow = 'none';
+  if (s === 'OBSERVER')    { outerColor = 'rgba(110,179,212,0.6)'; innerColor='#6eb3d4'; outerShadow='0 0 20px rgba(110,179,212,0.3)'; }
+  if (s === 'FRACTURED')   { outerColor = 'rgba(180,40,60,0.8)'; innerColor='#b4283c'; }
+  if (s === 'REACTOR')     { outerColor = 'rgba(45,107,69,0.6)'; innerColor='#2d6b45'; outerShadow='0 0 20px rgba(45,107,69,0.4)'; }
+  if (s === 'ORACLE')      { outerColor = 'rgba(200,160,255,0.6)'; innerColor='#c8a0ff'; outerShadow='0 0 20px rgba(200,160,255,0.3)'; }
+  if (s === 'ARCHIVIST')   { outerColor = 'rgba(196,168,90,0.6)'; innerColor='#c4a85a'; }
+  if (s === 'DISSOLUTION') { outerColor = 'rgba(80,80,100,0.3)'; innerColor='#505064'; }
+  if (s === 'ASCENSION')   { outerColor = 'rgba(255,220,160,0.7)'; innerColor='#ffdca0'; outerShadow='0 0 30px rgba(255,220,160,0.4)'; }
+  cursorOuter.style.borderColor = outerColor;
+  cursorOuter.style.boxShadow   = outerShadow;
+  cursorInner.style.background  = innerColor;
+}, 3000);
+
+/* ─── SELF-AWARE ARCHIVE BEHAVIORS ──────────────────── */
+// Subtle: mutate section labels over time based on visitor behavior
+setInterval(() => {
+  if (RUNTIME.revisitCount > 3) {
+    const labels = document.querySelectorAll('.section-label');
+    const idx = Math.floor(Math.random() * labels.length);
+    const original = labels[idx].textContent;
+    labels[idx].setAttribute('data-original', labels[idx].getAttribute('data-original') || original);
+    // Briefly show altered version
+    const alts = [
+      'ARCHIVE WATCHING', 'RECURSION DETECTED', 'YOU WERE HERE BEFORE',
+      'PATTERN LOGGED', 'MEMORY INDEXING', 'OBSERVATION COMPLETE',
+    ];
+    const alt = alts[Math.floor(Math.random() * alts.length)];
+    labels[idx].style.opacity = '0';
+    setTimeout(() => {
+      labels[idx].childNodes[0].textContent = alt;
+      labels[idx].style.opacity = '1';
+      setTimeout(() => {
+        labels[idx].childNodes[0].textContent = labels[idx].getAttribute('data-original') || original;
+      }, 2500);
+    }, 400);
+  }
+}, 12000);
+
+// Ghost annotations on journal fragments (ARCHIVIST state)
+document.querySelectorAll('.journal-fragment').forEach(frag => {
+  const annot = document.createElement('div');
+  annot.style.cssText = 'position:absolute;bottom:8px;left:12px;font-family:IBM Plex Mono,monospace;font-size:6px;letter-spacing:2px;color:rgba(196,168,90,0.6);text-transform:uppercase;opacity:0;transition:opacity 2s;pointer-events:none';
+  annot.textContent = '⟳ ARCHIVED · MEMORY INDEXED · LINK ACTIVE';
+  frag.style.position = 'relative';
+  frag.appendChild(annot);
+  setInterval(() => {
+    if (RUNTIME.state === 'ARCHIVIST') annot.style.opacity = '1';
+    else annot.style.opacity = '0';
+  }, 500);
+});
+
+// Idle detection → dissolution warning
+let idleCheckInterval = setInterval(() => {
+  const idle = (Date.now() - RUNTIME.lastMove) / 1000;
+  if (idle > 25 && RUNTIME.state !== 'DISSOLUTION') {
+    transitionState('DISSOLUTION');
+  } else if (idle < 3 && RUNTIME.state === 'DISSOLUTION') {
+    transitionState('OBSERVER');
+  }
+}, 2000);
+
+// Fracture glitch strips
+const glitchLayer = document.getElementById('glitch-layer');
+if (glitchLayer) {
+  setInterval(() => {
+    if (RUNTIME.state === 'FRACTURED') {
+      const strip = document.createElement('div');
+      strip.className = 'glitch-strip';
+      strip.style.setProperty('--rnd', Math.random().toFixed(3));
+      strip.style.top = (Math.random()*100)+'%';
+      strip.style.height = (Math.random()*8+1)+'px';
+      strip.style.opacity = (Math.random()*0.15).toFixed(3);
+      glitchLayer.appendChild(strip);
+      setTimeout(() => strip.remove(), 200);
+    }
+  }, 80);
+}
+
+/* ─── ORACLE PREDICTIVE GHOST TEXT ───────────────────── */
+setInterval(() => {
+  if (RUNTIME.state !== 'ORACLE') return;
+  const sections = ['CORE','TIMELINE','POEMS','SIGNALS','JOURNAL','COGNITION'];
+  const predicted = sections[Math.floor(Math.random() * sections.length)];
+  // Create floating prediction
+  const pred = document.createElement('div');
+  pred.style.cssText = `position:fixed;z-index:8500;pointer-events:none;font-family:IBM Plex Mono,monospace;font-size:8px;letter-spacing:3px;color:rgba(200,160,255,0.5);text-transform:uppercase;opacity:0;transition:opacity 2s;top:${20+Math.random()*60}%;left:${5+Math.random()*80}vw;`;
+  pred.textContent = `PREDICTING: ${predicted}`;
+  document.body.appendChild(pred);
+  setTimeout(() => pred.style.opacity = '1', 50);
+  setTimeout(() => { pred.style.opacity = '0'; setTimeout(() => pred.remove(), 2000); }, 4000);
+}, 8000);
+
+/* ─── ASCENSION PARTICLE BURST ───────────────────────── */
+function ascensionBurst() {
+  if (RUNTIME.state !== 'ASCENSION') return;
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.style.cssText = `position:fixed;z-index:8000;pointer-events:none;width:3px;height:3px;border-radius:50%;background:rgba(255,220,160,0.8);left:${Math.random()*100}vw;top:${Math.random()*100}vh;opacity:1;transition:opacity 3s,transform 3s;`;
+    document.body.appendChild(p);
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 50 + Math.random() * 150;
+    p.style.transform = `translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist-100}px)`;
+    setTimeout(() => p.style.opacity = '0', 100);
+    setTimeout(() => p.remove(), 3100);
+  }
+}
+setInterval(ascensionBurst, 5000);
+</script>
+</body>
+</html>
