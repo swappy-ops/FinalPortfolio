@@ -286,12 +286,12 @@ export function StructureFigure({ project }: { project: Project }) {
           <i /><i /><i /><span>{map.title}</span>
         </div>
         <div className="structure__body">
-          <nav className="structure__nav" aria-label={`Recorded surfaces of ${map.title}`}>
+          <div className="structure__nav" aria-label={`Recorded surfaces of ${map.title}`}>
             <span className="structure__navcap mono">SURFACES</span>
             {map.items.map((item) => (
               <span className="structure__item mono" key={item}>{item}</span>
             ))}
-          </nav>
+          </div>
           <div className="structure__canvas" aria-hidden="true">
             <span className="structure__stamp">{map.title}</span>
             <div className="structure__lines"><i /><i /><i /></div>
@@ -346,6 +346,8 @@ export function SourceTexts({ project }: { project: Project }) {
 
   useEffect(() => {
     if (!ids.length) return;
+    setTexts({});
+    setReady(false);
     let alive = true;
     import("../data/pieces")
       .then(({ PIECES }) => {

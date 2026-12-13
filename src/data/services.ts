@@ -31,7 +31,7 @@ export const SERVICES: ServiceFlow[] = [
         note: "Indexed tracks include \"swap\" and \"PLUCK\", tagged solo vs with-people",
         url: "https://soundcloud.com/swapnil-karki",
       },
-      { label: "Psytrance × Spoken Word — 'Fallacy of Belief in a System'", nodeId: "psytrance" },
+      { label: "Fallacy of Belief in a System", nodeId: "psytrance" },
       { label: "Music Production & Audio — setup and practice", nodeId: "musicprod" },
       { label: "AUDITORIUM — long-form spoken-word music", nodeId: "auditorium" },
     ],
@@ -140,7 +140,7 @@ export const SERVICES: ServiceFlow[] = [
     ],
     proof: [
       { label: "Full music production — FL Studio / Serum", nodeId: "musicprod" },
-      { label: "Psytrance × Spoken Word — 'Fallacy of Belief in a System'", nodeId: "psytrance" },
+      { label: "Fallacy of Belief in a System", nodeId: "psytrance" },
       { label: "Video/film credits — AD, editor, director/audio", nodeId: "ytwork" },
     ],
     process: [

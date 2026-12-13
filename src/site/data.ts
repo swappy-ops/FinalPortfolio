@@ -426,8 +426,8 @@ export const TIMELINE: TimelineEntry[] = [
   {
     year: "2025",
     date: "2025",
-    title: "Psytrance × Spoken Word",
-    detail: "Dark psytrance at 135 BPM with three-voice narration — 'Fallacy of Belief in a System'.",
+    title: "Fallacy of Belief in a System",
+    detail: "Dark psytrance at 135 BPM with three-voice narration. On SoundCloud.",
     kind: "Sound",
     certainty: "confirmed",
     href: "/work/psytrance",
