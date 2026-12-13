@@ -37,6 +37,28 @@ and `prefers-reduced-motion` fully respected.
 (masthead, footer, status chips), `src/site/pages/Home.tsx` (marquee strip),
 `index.html` (theme color, font preload, favicon). Nothing else.
 
+## Hirer-facing follow-up (December 2026)
+
+From a reviewer's read of the live site: work was spread across too many
+steps, UX and poems sat in one list, and case studies showed outcomes without
+the thinking or the source material.
+
+- **Separate shelves.** Home now has distinct Product & UX and Creative
+  practice sections; `maut ka mela` is in the creative shelf, not among UX
+  case studies. The Work index is grouped by discipline (products first) with
+  a note on each shelf; filters still work.
+- **Case studies show the work.** A labelled interface-structure diagram
+  (built only from recorded facts, never a fake screenshot) appears on
+  projects with documented surfaces. On `maut ka mela`, the three source
+  poems open in full on the case study itself — no extra click.
+- **Process board** now falls back to recorded context instead of an empty
+  frame, and names the gaps honestly (personas, sketches, flows).
+- **Orientation.** A short "if you're hiring" line explains where to start;
+  the mode rail is captioned "VIEWS" and Editorial is labelled "Start here".
+- **RPG scrolling.** `body[data-mode="rpg"]` owns the viewport, so its shell
+  is now the scroll container; the RPG screens scroll again.
+- **Mobile masthead** wraps the brand and navigation onto two rows at 390px.
+
 ## Run it
 
 ```bash

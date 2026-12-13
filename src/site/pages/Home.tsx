@@ -3,11 +3,18 @@ import { Arrow, Eyebrow, Plate, SectionHead, StatusChip } from "../components";
 import { DISCIPLINES, PROJECTS, isOngoing, timelineInDisplayOrder } from "../data";
 import { PROFILES } from "../../data/contact";
 
-const FEATURED = ["workgraph", "mautkamela", "projskep", "lifeos", "auditorium", "kasareconomy"];
-const VARIANTS = ["lead", "half", "half", "wide", "half", "half"];
+/* Two shelves, never one: product/UX case studies and creative work.
+   maut ka mela belongs to the second — it is a poetic experience built
+   from source poems, not a UX case study. */
+const UX_WORK = ["workgraph", "projskep", "lifeos", "stars-pines"];
+const UX_VARIANTS = ["lead", "half", "half", "wide"];
+const CREATIVE_WORK = ["mautkamela", "auditorium", "psytrance"];
+const CREATIVE_VARIANTS = ["wide", "half", "half"];
 
 export default function Home() {
-  const features = FEATURED.map((id) => PROJECTS.find((p) => p.id === id)!).filter(Boolean);
+  const pick = (ids: string[]) => ids.map((id) => PROJECTS.find((p) => p.id === id)!).filter(Boolean);
+  const ux = pick(UX_WORK);
+  const creative = pick(CREATIVE_WORK);
 
   return (
     <>
@@ -89,6 +96,10 @@ export default function Home() {
                 check-in and bill, a public water atlas for a village corridor, a four-movement
                spoken-word work, and a poetry archive that refuses to be a product funnel.
               </p>
+              <p className="position__hire">
+                <span className="mono">If you’re hiring:</span> the <Link to="/work">work index</Link> separates product/UX
+                case studies from creative practice. Each case study opens with its process and recorded artefacts.
+              </p>
               <Link to="/work" className="textlink">
                 All work <Arrow />
               </Link>
@@ -97,29 +108,61 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 02 — selected work */}
-      <section className="section section--work">
+      {/* 02 — product and UX case studies */}
+      <section className="section section--work" id="product-work">
         <div className="wrap">
           <SectionHead
             no="02"
-            label="Selected work"
+            label="Product & UX"
             title={<>Things made <em>and kept.</em></>}
-            aside={<span className="mono">Six of {PROJECTS.length} archive entries.</span>}
+            aside={<span className="mono">Interfaces, systems and field tools.</span>}
           />
           <div className="features">
-            {features.map((p, i) => (
+            {ux.map((p, i) => (
               <Link
                 key={p.id}
                 to={`/work/${p.slug}`}
-                className={`feature feature--${VARIANTS[i]}`}
+                className={`feature feature--${UX_VARIANTS[i]}`}
                 data-reveal
               >
                 <div className="feature__top mono">
                   <span>{p.no} / {p.category}</span>
                   <StatusChip text={p.badge} />
                 </div>
-                {/* Text first, imagery second: title + description precede the
-                    plate in reading order on every card. */}
+                <div className="feature__body">
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                  <span className="feature__more mono">Open case study <Arrow /></span>
+                </div>
+                <Plate project={p} />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 03 — creative practice: poems, sound, spoken word. Kept separate
+          from the UX shelf so neither reads as the other. */}
+      <section className="section section--creative" id="creative-work">
+        <div className="wrap">
+          <SectionHead
+            no="03"
+            label="Creative practice"
+            title={<>Words, <em>made to inhabit.</em></>}
+            aside={<span className="mono">Poems, sound and spoken word.</span>}
+          />
+          <div className="features">
+            {creative.map((p, i) => (
+              <Link
+                key={p.id}
+                to={`/work/${p.slug}`}
+                className={`feature feature--${CREATIVE_VARIANTS[i]}`}
+                data-reveal
+              >
+                <div className="feature__top mono">
+                  <span>{p.no} / {p.category}</span>
+                  <StatusChip text={p.badge} />
+                </div>
                 <div className="feature__body">
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>
@@ -130,16 +173,16 @@ export default function Home() {
             ))}
           </div>
           <div className="section__end mono">
-            <Link to="/work">Full index — {PROJECTS.length} entries <Arrow /></Link>
+            <Link to="/work">Full index — {PROJECTS.length} entries, grouped by discipline <Arrow /></Link>
           </div>
         </div>
       </section>
 
-      {/* 03 — disciplines */}
+      {/* 04 — disciplines */}
       <section className="section section--disciplines">
         <div className="wrap">
           <SectionHead
-            no="03"
+            no="04"
             label="Disciplines"
             title={<>One practice, <em>several doors.</em></>}
             aside={<span className="mono">Counts from the source archive.</span>}
@@ -158,11 +201,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 04 — chronology */}
+      {/* 05 — chronology */}
       <section className="section section--chronology">
         <div className="wrap">
           <SectionHead
-            no="04"
+            no="05"
             label="Chronology"
             title={<>A record, <em>not a résumé.</em></>}
             aside={<Link to="/timeline" className="textlink">Complete timeline <Arrow /></Link>}
@@ -183,7 +226,7 @@ export default function Home() {
       {/* 05 — contact */}
       <section className="section section--contact">
         <div className="wrap contact-band">
-          <Eyebrow no="05">Contact</Eyebrow>
+          <Eyebrow no="06">Contact</Eyebrow>
           <h2 data-reveal>Let’s make <em>something.</em></h2>
           <div className="contact-band__grid">
             <p>

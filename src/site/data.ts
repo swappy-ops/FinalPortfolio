@@ -56,7 +56,62 @@ const CHAPTER_LABEL: Record<string, string> = {
   college: "College & Community",
 };
 
+/* A line of orientation for each shelf of the index. Written from the
+   chapter descriptions already in the archive — no new claims. */
+export const CATEGORY_NOTE: Record<string, string> = {
+  "Products & Systems": "Interfaces and local-first systems. Stacks, repositories and live demos are recorded where they exist.",
+  "College & Community": "Campus work and the degree arc — systems built for the place the work happened in.",
+  "Research & Community": "Field research and public infrastructure for a village corridor.",
+  "Creative Practice": "Sound, spoken word and immersive work. Source texts stay attached to the builds they fed.",
+};
+
 const PROJECT_CHAPTERS = ["products", "creative", "research", "college"];
+
+/* Interface structure, assembled only from recorded summaries and facts.
+   These are labelled diagrams, never presented as captured screenshots. */
+export interface SurfaceMap {
+  title: string;
+  items: string[];
+  note: string;
+}
+
+export const SURFACES: Record<string, SurfaceMap> = {
+  workgraph: {
+    title: "Amity WorkGraph",
+    items: ["Internships", "Freelance", "Part-time", "Research"],
+    note: "React · Vite · Express · SQLite — closed-campus marketplace.",
+  },
+  lifeos: {
+    title: "LifeOS",
+    items: ["Sleep", "Workouts", "Food", "Spending", "Study", "Tasks"],
+    note: "FastAPI · Alembic · SQLite · Ollama, with local AI reflection.",
+  },
+  projskep: {
+    title: "ProjSkep",
+    items: ["2048-point FFT", "Spectral index", "HNSW retrieval", "Web UI"],
+    note: "C++ core and web UIs over 100k+ assets, searched locally.",
+  },
+  "stars-pines": {
+    title: "Stars & Pines V2",
+    items: ["Guest", "Cafe", "Family", "Staff", "Dashboard"],
+    note: "One FastAPI + SQLite backend, five single-file apps — no cloud.",
+  },
+  auditorium: {
+    title: "AUDITORIUM",
+    items: ["I · Observer", "II · Auditorium", "III · Gambler", "IV · Lover / Thinker"],
+    note: "Four movements in English and Hindi/Urdu, spoken word and music.",
+  },
+  mautkamela: {
+    title: "maut ka mela",
+    items: ["Hindi / Roman text", "Motion", "Tone", "No hero · no CTA"],
+    note: "Next.js, Framer Motion, Tone.js and Zustand — a space to inhabit.",
+  },
+  kasareconomy: {
+    title: "Kasar Devi Artist Economy",
+    items: ["Gadholi", "Mat", "Materna", "Crank's Ridge"],
+    note: "Field research on a village corridor and a possible Commons model.",
+  },
+};
 
 const FEATURED = new Set([
   "workgraph",
@@ -251,7 +306,15 @@ export function sectionsFor(p: Project): CaseSection[] {
   return sections;
 }
 
-export const CATEGORIES = Array.from(new Set(PROJECTS.map((p) => p.category)));
+/* Deliberate reading order for the index: the work a hirer is looking for
+   comes first, creative work sits on its own shelf, campus work follows. */
+const CATEGORY_ORDER = [
+  "Products & Systems",
+  "Creative Practice",
+  "Research & Community",
+  "College & Community",
+];
+export const CATEGORIES = CATEGORY_ORDER.filter((c) => PROJECTS.some((p) => p.category === c));
 
 export const DISCIPLINES = [
   { no: "01", title: "Interface", note: "Products & Software Systems", count: PROJECTS.filter((p) => p.category === "Products & Systems").length },

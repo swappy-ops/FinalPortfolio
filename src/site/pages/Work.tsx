@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { Link } from "../router";
 import { Arrow, Eyebrow, Plate, StatusChip } from "../components";
-import { CATEGORIES, PROJECTS, type Project } from "../data";
+import { CATEGORIES, CATEGORY_NOTE, PROJECTS, type Project } from "../data";
 
 export default function Work() {
   const [filter, setFilter] = useState("All");
   const [active, setActive] = useState<Project | null>(null);
   const shown = filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
   const preview = active && shown.includes(active) ? active : shown[0];
+  /* Grouped shelves make product work and creative work separate at a glance.
+     Filtering to one discipline keeps the same flat, single list. */
+  const groups = CATEGORIES.map((category) => ({
+    category,
+    items: shown.filter((p) => p.category === category),
+  })).filter((g) => g.items.length > 0);
 
   return (
     <>
@@ -49,27 +55,37 @@ export default function Work() {
           </div>
 
           <div className="work__layout">
-            <ol className="work-list">
-              {shown.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    to={`/work/${p.slug}`}
-                    className="work-row"
-                    onMouseEnter={() => setActive(p)}
-                    onFocus={() => setActive(p)}
-                    onMouseLeave={() => setActive(null)}
-                  >
-                    <span className="work-row__no mono">{p.no}</span>
-                    <span className="work-row__title">{p.title}</span>
-                    <span className="work-row__meta mono">
-                      {p.category} <span className="work-row__sep">/</span> {p.year}
-                    </span>
-                    <span className="work-row__status"><StatusChip text={p.badge} /></span>
-                    <Arrow />
-                  </Link>
-                </li>
+            <div className="work-shelves">
+              {groups.map((g) => (
+                <section className="work-group" key={g.category} aria-labelledby={`shelf-${g.category.replace(/\W+/g, "-")}`}>
+                  <header className="work-group__head">
+                    <h2 id={`shelf-${g.category.replace(/\W+/g, "-")}`}>{g.category} <span className="mono">{String(g.items.length).padStart(2, "0")}</span></h2>
+                    <p className="mono">{CATEGORY_NOTE[g.category]}</p>
+                  </header>
+                  <ol className="work-list">
+                    {g.items.map((p) => (
+                      <li key={p.id}>
+                        <Link
+                          to={`/work/${p.slug}`}
+                          className="work-row"
+                          onMouseEnter={() => setActive(p)}
+                          onFocus={() => setActive(p)}
+                          onMouseLeave={() => setActive(null)}
+                        >
+                          <span className="work-row__no mono">{p.no}</span>
+                          <span className="work-row__title">{p.title}</span>
+                          <span className="work-row__meta mono">
+                            {p.year}
+                          </span>
+                          <span className="work-row__status"><StatusChip text={p.badge} /></span>
+                          <Arrow />
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
               ))}
-            </ol>
+            </div>
 
             <aside className="work-preview" aria-label="Project preview">
               {preview && (

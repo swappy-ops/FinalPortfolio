@@ -31,6 +31,13 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
+.mode-rail__views {
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  color: var(--mode-ink-dim);
+  padding-bottom: 2px;
+}
+
 .mode-rail__cap {
   width: 1px;
   height: 10px;
@@ -136,6 +143,16 @@
    reconciles the conflicts when all four live in one SPA. */
 .mode-root {
   height: 100%;
+}
+
+/* RPG owns the document height, so its shell must be the scroll container.
+   Without this the mode is locked at viewport height and cannot be scrolled. */
+.mode-root--scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 body[data-mode="universe"] {

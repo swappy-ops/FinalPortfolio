@@ -82,7 +82,7 @@ export default function Shell() {
       )}
 
       {mode === "rpg" && (
-        <div className="mode-root" key="rpg">
+        <div className="mode-root mode-root--scroll" key="rpg">
           <RpgApp initialInspect={rpgInitial} />
         </div>
       )}

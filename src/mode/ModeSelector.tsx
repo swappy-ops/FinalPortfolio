@@ -13,7 +13,7 @@ export const MODE_META: { id: Mode; label: string; glyph: string; hint: string }
   { id: "universe", label: "Universe", glyph: "✦", hint: "Interconnected systems" },
   { id: "map", label: "Map", glyph: "▦", hint: "The underlying information" },
   { id: "rpg", label: "RPG", glyph: "★", hint: "A constructed identity" },
-  { id: "editorial", label: "Editorial", glyph: "Aa", hint: "The human story" },
+  { id: "editorial", label: "Editorial", glyph: "Aa", hint: "Start here — the human story" },
 ];
 
 export function ModeSelector({ mode }: { mode: Mode }) {
@@ -36,7 +36,8 @@ export function ModeSelector({ mode }: { mode: Mode }) {
 
   return (
     <>
-      <nav className="mode-rail" aria-label="Portfolio perspective">
+      <nav className="mode-rail" aria-label="Views of the same archive">
+        <span className="mode-rail__views mono" aria-hidden="true">VIEWS</span>
         <span className="mode-rail__cap" aria-hidden="true" />
         {MODE_META.map((m) => (
           <button

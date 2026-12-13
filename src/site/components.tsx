@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRoute } from "./router";
-import type { Project } from "./data";
+import { PIECE_INDEX } from "../data/pieceIndex";
+import { SURFACES, type Project } from "./data";
+
+type Piece = { id: string; date: string; title: string; text: string };
 
 /* ── chrome ────────────────────────────────────────────────────────────── */
 
@@ -277,6 +280,99 @@ export function Plate({ project, className = "" }: { project: Project; className
   );
 }
 
+/* ── interface structure, drawn from recorded facts only ──────────────────
+   A hirer needs to see what was actually built. Where the archive records
+   the surfaces of a system, they are laid out as a diagram. It is labelled
+   as a diagram — no invented screenshots or unrecorded screens. */
+export function StructureFigure({ project }: { project: Project }) {
+  const map = SURFACES[project.id];
+  if (!map) return null;
+  return (
+    <figure className="structure" data-reveal>
+      <div className="structure__head mono">
+        <span>Interface structure / {map.title}</span>
+        <span>Diagram from recorded facts — not a screenshot</span>
+      </div>
+      <div className="structure__frame">
+        <div className="structure__chrome mono" aria-hidden="true">
+          <i /><i /><i /><span>{map.title}</span>
+        </div>
+        <div className="structure__body">
+          <nav className="structure__nav" aria-label={`Recorded surfaces of ${map.title}`}>
+            <span className="structure__navcap mono">SURFACES</span>
+            {map.items.map((item) => (
+              <span className="structure__item mono" key={item}>{item}</span>
+            ))}
+          </nav>
+          <div className="structure__canvas" aria-hidden="true">
+            <span className="structure__stamp">{map.title}</span>
+            <div className="structure__lines"><i /><i /><i /></div>
+          </div>
+        </div>
+      </div>
+      <figcaption className="mono">{map.note}</figcaption>
+    </figure>
+  );
+}
+
+/* ── source texts behind a build ─────────────────────────────────────────
+   On "maut ka mela" the poems are the point. They open on the case study
+   itself, in full, from the archive — not behind a further click. */
+export function SourceTexts({ project }: { project: Project }) {
+  const ids = project.related
+    .filter((r) => r.href.startsWith("/writing/"))
+    .map((r) => r.href.slice("/writing/".length));
+  const [texts, setTexts] = useState<Record<string, string>>({});
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!ids.length) return;
+    let alive = true;
+    import("../data/pieces")
+      .then(({ PIECES }) => {
+        if (!alive) return;
+        const found: Record<string, string> = {};
+        for (const piece of PIECES as Piece[]) if (ids.includes(piece.id)) found[piece.id] = piece.text;
+        setTexts(found);
+        setReady(true);
+      })
+      .catch(() => alive && setReady(true));
+    return () => { alive = false; };
+  }, [project.id]);
+
+  if (!ids.length) return null;
+  return (
+    <section className="source-texts" aria-labelledby="source-texts-head">
+      <div className="source-texts__head mono" id="source-texts-head">
+        Source texts <span>{String(ids.length).padStart(2, "0")} Daybook pieces behind this build</span>
+      </div>
+      <p className="source-texts__intro">Reproduced from the archive, not rewritten for this case study.</p>
+      <div className="source-texts__grid">
+        {ids.slice(0, 3).map((id) => {
+          const meta = PIECE_INDEX.find((p) => p.id === id);
+          return (
+            <article className="source-text" key={id}>
+              <div className="source-text__top mono">
+                <span>{meta?.date ?? "n.d."}</span>
+                <Link to={`/writing/${id}`}>Own page ↗</Link>
+              </div>
+              <h3>{meta?.title ?? id}</h3>
+              {!ready ? (
+                <p className="mono source-text__loading">Loading the recorded text…</p>
+              ) : texts[id] ? (
+                <div className="source-text__body">{texts[id]}</div>
+              ) : (
+                <p className="mono source-text__loading">Full text not available in the archive.</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <Link to="/writing" className="source-texts__all mono">All 66 titled pieces <Arrow /></Link>
+    </section>
+  );
+}
+
 export function Paragraphs({ items }: { items: string[] }) {
   return (
     <div className="prose">
@@ -298,7 +394,9 @@ const PROBLEM_RE =
   /problem|recurring|needed|no central|fragmented|scattered|manual|hard to|difficult|repeated|issue|because|so that|in order to/i;
 
 export function ProcessBoard({ project }: { project: Project }) {
-  const problem = project.paragraphs.find((t) => PROBLEM_RE.test(t));
+  // A missing keyword match is not a missing process: fall back to the
+  // first recorded paragraph rather than showing an empty frame.
+  const problem = project.paragraphs.find((t) => PROBLEM_RE.test(t)) ?? project.paragraphs[0];
   const decisions = project.facts;
   const builds = project.links;
   const anyRecorded = Boolean(problem || decisions.length || builds.length);
@@ -324,7 +422,7 @@ export function ProcessBoard({ project }: { project: Project }) {
       ),
     },
     {
-      label: "Built",
+      label: "Artefacts",
       ok: builds.length > 0,
       node: (
         <div className="linklist">
@@ -352,7 +450,7 @@ export function ProcessBoard({ project }: { project: Project }) {
     <div className="proc" data-reveal>
       <div className="proc__head mono">
         <span>Process — how the thinking ran</span>
-        <span className="proc__headnote">recorded, or honestly empty</span>
+        <span className="proc__headnote">recorded facts, gaps marked</span>
       </div>
       <div className="proc__grid">
         {frames.map((f, i) => (

@@ -1,5 +1,5 @@
 import { Link } from "../router";
-import { Arrow, Eyebrow, Meta, Paragraphs, Plate, ProcessBoard, StatusChip } from "../components";
+import { Arrow, Eyebrow, Meta, Paragraphs, Plate, ProcessBoard, SourceTexts, StatusChip, StructureFigure } from "../components";
 import { PROJECTS, PROJECT_MAP, sectionsFor } from "../data";
 
 export default function Project({ slug }: { slug: string }) {
@@ -43,6 +43,7 @@ export default function Project({ slug }: { slug: string }) {
 
       <section className="wrap case-plate">
         <Plate project={p} className="plate--case" />
+        <StructureFigure project={p} />
       </section>
 
       <section className="section case-body wrap">
@@ -52,6 +53,8 @@ export default function Project({ slug }: { slug: string }) {
         </div>
 
         <ProcessBoard project={p} />
+
+        <SourceTexts project={p} />
 
         {sections.map((s) => (
           <div className="case-section" key={s.no} data-reveal>
