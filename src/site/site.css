@@ -595,7 +595,10 @@ html { scrollbar-color: var(--ink4) transparent; }
   gap: 0; margin: clamp(28px, 3.6vw, 52px) 0 0;
   border-block: 1px solid var(--line2);
 }
-.meta-item { padding: 16px 18px 18px 0; border-right: 1px solid var(--line); }
+.meta-item { padding: 16px 18px 18px 0; border-right: 1px solid var(--line); min-width: 0; }
+/* Long status badges (e.g. coursework entries) wrap inside their meta cell
+   instead of stretching the grid track past the viewport. */
+.meta-item .status-chip { white-space: normal; max-width: 100%; }
 .meta-item:last-child { border-right: none; }
 .meta-item dt { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink3); margin: 0 0 8px; }
 .meta-item dd { margin: 0; font-size: 13px; color: var(--ink); }
