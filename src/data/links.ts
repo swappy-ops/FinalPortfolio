@@ -34,9 +34,6 @@ export const CROSS_LINKS: CrossLink[] = [
   { from: "p-2026-09-28-gambler-lover-and-thinker", to: "auditorium", label: "AUDITORIUM archetype" },
   { from: "p-2026-09-28-gamblers-pt-2", to: "auditorium", label: "AUDITORIUM archetype" },
   { from: "p-2025-10-25-aud", to: "auditorium", label: "AUDITORIUM" },
-  { from: "p-2025-06-23-maut-ka-mela", to: "mautkamela", label: "source poem" },
-  { from: "p-2025-06-20-maut-ka-mela", to: "mautkamela", label: "source poem" },
-  { from: "p-2026-05-25-maut-ka-mela-pt-ii", to: "mautkamela", label: "source poem" },
   { from: "p-2026-08-12-kasar", to: "kasareconomy", label: "Kasar research" },
   { from: "p-2026-08-12-people-of-kasar", to: "kasareconomy", label: "Kasar research" },
 

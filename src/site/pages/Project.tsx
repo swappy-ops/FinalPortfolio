@@ -1,5 +1,5 @@
 import { Link } from "../router";
-import { Arrow, Eyebrow, Meta, Paragraphs, Plate, ProcessBoard, SourceTexts, StatusChip, StructureFigure } from "../components";
+import { Arrow, Eyebrow, Meta, Paragraphs, Plate, ProcessBoard, SourceTexts, SoundCloudEmbed, StatusChip, StructureFigure } from "../components";
 import { PROJECTS, PROJECT_MAP, sectionsFor } from "../data";
 
 export default function Project({ slug }: { slug: string }) {
@@ -44,6 +44,12 @@ export default function Project({ slug }: { slug: string }) {
       <section className="wrap case-plate">
         <Plate project={p} className="plate--case" />
         <StructureFigure project={p} />
+        {p.links.some((l) => l.url.includes("soundcloud.com")) && (
+          <SoundCloudEmbed
+            url={p.links.find((l) => l.url.includes("soundcloud.com"))!.url}
+            title={p.title}
+          />
+        )}
       </section>
 
       <section className="section case-body wrap">

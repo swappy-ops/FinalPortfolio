@@ -140,7 +140,7 @@ export const GALAXIES: GalaxyDef[] = [
     name: "CREATIVE PRACTICE",
     tagline: "Sound, screen and poetic interfaces",
     hue: 330,
-    loosePlanets: ["psytrance", "auditorium", "mautkamela", "ytwork", "musicprod"],
+    loosePlanets: ["psytrance", "auditorium", "ytwork", "musicprod"],
   },
   {
     id: "galaxy-writing",
@@ -166,7 +166,7 @@ export const BEACON_IDS = [
  *  - bdes/college → workgraph   (campus-born build)
  *  - edc → college, research    (campus club; community infrastructure)
  *  - kasareconomy/waterintel → stars-pines (same geography)
- *  - psytrance/auditorium/mautkamela → Daybook pieces (source texts)
+ *  - psytrance/auditorium → Daybook pieces (source texts)
  *  - semantic → door-read       (spinning-wheel project lives in Writing)
  *  - kasar pieces → kasareconomy (field notes)
  */

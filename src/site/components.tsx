@@ -12,6 +12,7 @@ const NAV = [
   { to: "/about", label: "About" },
   { to: "/timeline", label: "Timeline" },
   { to: "/writing", label: "Writing" },
+  { to: "/sound", label: "Sound" },
   { to: "/contact", label: "Contact" },
 ];
 
@@ -172,12 +173,13 @@ function Art({ project }: { project: Project }) {
     );
   }
   if (art === "spectrum") {
+    const retrieval = project.id === "projskep";
     return (
       <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
         <path className="wave" d="M24 200 C60 200 68 92 104 200 S148 308 184 200 S228 130 264 200 S308 270 344 200 S388 78 424 200 S468 322 504 200 S548 142 616 200" />
-        <text x="24" y="62">2048-POINT FFT</text>
-        <text x="616" y="62" textAnchor="end">100K+ ASSETS</text>
-        <text x="320" y="352" textAnchor="middle">HNSW INDEX</text>
+        <text x="24" y="62">{retrieval ? "2048-POINT FFT" : "135 BPM"}</text>
+        <text x="616" y="62" textAnchor="end">{retrieval ? "100K+ ASSETS" : "THREE VOICES"}</text>
+        <text x="320" y="352" textAnchor="middle">{retrieval ? "HNSW INDEX" : "FL STUDIO · SERUM"}</text>
         <path d="M24 330 H616 M320 330 V370" />
       </svg>
     );
@@ -193,20 +195,6 @@ function Art({ project }: { project: Project }) {
           </g>
         ))}
         <text x="320" y="362" textAnchor="middle">EN / HI — UR</text>
-      </svg>
-    );
-  }
-  if (art === "fair") {
-    return (
-      <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <g key={i}>
-            <path d={`M ${50 + i * 112} 320 V 190 A 46 46 0 0 1 ${142 + i * 112} 190 V 320`} />
-            <circle cx={96 + i * 112} cy="250" r="9" />
-          </g>
-        ))}
-        <text className="big" x="320" y="110" textAnchor="middle">maut ka mela</text>
-        <text x="320" y="372" textAnchor="middle">NO HERO, NO CTA</text>
       </svg>
     );
   }
@@ -315,9 +303,40 @@ export function StructureFigure({ project }: { project: Project }) {
   );
 }
 
+/* A real SoundCloud player for work that was released as a track. */
+export function SoundCloudEmbed({ url, title }: { url: string; title: string }) {
+  const params = new URLSearchParams({
+    url,
+    color: "#e4572e",
+    auto_play: "false",
+    hide_related: "false",
+    show_comments: "false",
+    show_user: "true",
+    show_reposts: "false",
+    show_teaser: "false",
+  });
+  return (
+    <figure className="sc-embed" data-reveal>
+      <div className="sc-embed__head mono">
+        <span>Listen / SoundCloud</span>
+        <span>Released as Swappy</span>
+      </div>
+      <iframe
+        title={`Play ${title} on SoundCloud`}
+        src={`https://w.soundcloud.com/player/?${params.toString()}`}
+        height="166"
+        width="100%"
+        allow="autoplay"
+        loading="lazy"
+      />
+      <figcaption className="mono">{title} — real player from the release.</figcaption>
+    </figure>
+  );
+}
+
 /* ── source texts behind a build ─────────────────────────────────────────
-   On "maut ka mela" the poems are the point. They open on the case study
-   itself, in full, from the archive — not behind a further click. */
+   Where a build grew from Daybook pieces, the actual texts open on its
+   case study in full — not behind a further click. */
 export function SourceTexts({ project }: { project: Project }) {
   const ids = project.related
     .filter((r) => r.href.startsWith("/writing/"))

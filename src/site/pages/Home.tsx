@@ -4,11 +4,10 @@ import { DISCIPLINES, PROJECTS, isOngoing, timelineInDisplayOrder } from "../dat
 import { PROFILES } from "../../data/contact";
 
 /* Two shelves, never one: product/UX case studies and creative work.
-   maut ka mela belongs to the second — it is a poetic experience built
-   from source poems, not a UX case study. */
+   Released music lives on its own Sound page, not in this index. */
 const UX_WORK = ["workgraph", "projskep", "lifeos", "stars-pines"];
 const UX_VARIANTS = ["lead", "half", "half", "wide"];
-const CREATIVE_WORK = ["mautkamela", "auditorium", "psytrance"];
+const CREATIVE_WORK = ["auditorium", "psytrance", "musicprod"];
 const CREATIVE_VARIANTS = ["wide", "half", "half"];
 
 export default function Home() {
@@ -172,8 +171,9 @@ export default function Home() {
               </Link>
             ))}
           </div>
-          <div className="section__end mono">
+          <div className="section__end mono section__end--split">
             <Link to="/work">Full index — {PROJECTS.length} entries, grouped by discipline <Arrow /></Link>
+            <Link to="/sound">SoundCloud releases — the Sound page <Arrow /></Link>
           </div>
         </div>
       </section>

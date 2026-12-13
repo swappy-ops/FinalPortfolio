@@ -10,6 +10,7 @@ import About from "./pages/About";
 import Timeline from "./pages/Timeline";
 import Contact from "./pages/Contact";
 import { Piece, WritingIndex } from "./pages/Writing";
+import Sound from "./pages/Sound";
 
 function titleFor(name: string, param?: string) {
   const project = param ? PROJECT_MAP.get(param) : null;
@@ -24,6 +25,7 @@ function titleFor(name: string, param?: string) {
     about: "About — Swapnil S. Karki",
     timeline: "Timeline — Swapnil S. Karki",
     writing: "Writing — Swapnil S. Karki",
+    sound: "Sound — Swapnil S. Karki",
     contact: "Contact — Swapnil S. Karki",
     board: "Board — Swapnil S. Karki",
     notfound: "Not found — Swapnil S. Karki",
@@ -85,6 +87,7 @@ function Views() {
     case "contact": view = <Contact />; break;
     case "writing": view = <WritingIndex />; break;
     case "piece": view = <Piece id={param ?? ""} />; break;
+    case "sound": view = <Sound />; break;
     default:
       view = name === "notfound" ? (
         <section className="page-head wrap notfound">

@@ -505,16 +505,20 @@ const experience: BoardNode[] = [
 const creative: BoardNode[] = [
   {
     id: "psytrance",
-    title: "Psytrance × Spoken Word",
+    title: "Fallacy of Belief in a System",
     kind: "item",
     lens: "explore",
     date: "2025",
-    peek: "Dark psytrance at 135 BPM with three-voice ElevenLabs narration.",
-    badge: "CONFIRMED",
+    peek: "Dark psytrance at 135 BPM with three-voice spoken-word narration — on SoundCloud.",
+    badge: "CONFIRMED · SOUNDCLOUD",
     status: "confirmed",
     summary: [
       "Personal production, 2025: a dark psytrance track at 135 BPM in FL Studio using Serum, with a three-voice ElevenLabs narration setup for a spoken-word AI collaboration.",
-      "User-confirmed 2026-12-10: this psytrance track is 'Fallacy of Belief in a System'.",
+      "User-confirmed 2026-12-10: this psytrance track is 'Fallacy of Belief in a System'. Released on SoundCloud as Swappy.",
+    ],
+    facts: [{ label: "Release", value: "SoundCloud / Swappy" }],
+    links: [
+      { label: "Listen on SoundCloud", url: "https://soundcloud.com/swapnil-karki/fallacy-of-belief-in-a-system" },
     ],
     related: ["p-2026-04-04-fallacy-of-belief-in-a-system", "svc-music", "svc-film-score"],
   },
@@ -536,25 +540,6 @@ const creative: BoardNode[] = [
       "p-2025-10-25-aud",
       "svc-writing",
       "svc-music",
-    ],
-  },
-  {
-    id: "mautkamela",
-    title: "maut ka mela",
-    kind: "item",
-    lens: "explore",
-    peek: "Immersive Next.js cognitive experience — a Hindi/Roman poetic mental space on life & death.",
-    badge: "VERIFIED",
-    status: "verified",
-    summary: [
-      "Immersive Next.js cognitive web experience (Framer Motion, Tone.js, Zustand, Tailwind): a Hindi/Roman poetic 'mental space' on life and death that the visitor inhabits rather than browses — deliberately no hero or CTA.",
-      "Daybook source poems: 'Maut ka mela' (2025-06-23 and 2025-06-20 entries) and 'maut ka mela pt. II' (2026-05-25). Creative kin to AUDITORIUM, a distinct build.",
-    ],
-    related: [
-      "p-2025-06-23-maut-ka-mela",
-      "p-2025-06-20-maut-ka-mela",
-      "p-2026-05-25-maut-ka-mela-pt-ii",
-      "svc-writing",
     ],
   },
   {
@@ -766,9 +751,9 @@ export const ROOT: BoardNode = {
       kind: "chapter",
       lens: "explore",
       date: "music · film · visual · creative tech",
-      peek: "AUDITORIUM, maut ka mela, psytrance × spoken word, video work, production gear.",
+      peek: "AUDITORIUM, SoundCloud releases, video work, production gear.",
       summary: [
-        "Music production and audio, film and video, visual communication and creative technology: AUDITORIUM, maut ka mela, Psytrance × Spoken Word ('Fallacy of Belief in a System'), YouTube music & video roles, and the production setup behind them.",
+        "Music production and audio, film and video, visual communication and creative technology: AUDITORIUM, the SoundCloud release 'Fallacy of Belief in a System', YouTube music & video roles, and the production setup behind them.",
       ],
       children: creative,
       related: ["writing", "svc-music"],

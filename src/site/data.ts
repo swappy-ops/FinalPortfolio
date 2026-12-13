@@ -9,7 +9,6 @@ export type ArtKey =
   | "telemetry"
   | "spectrum"
   | "movements"
-  | "fair"
   | "atlas"
   | "flow"
   | "index";
@@ -101,11 +100,6 @@ export const SURFACES: Record<string, SurfaceMap> = {
     items: ["I · Observer", "II · Auditorium", "III · Gambler", "IV · Lover / Thinker"],
     note: "Four movements in English and Hindi/Urdu, spoken word and music.",
   },
-  mautkamela: {
-    title: "maut ka mela",
-    items: ["Hindi / Roman text", "Motion", "Tone", "No hero · no CTA"],
-    note: "Next.js, Framer Motion, Tone.js and Zustand — a space to inhabit.",
-  },
   kasareconomy: {
     title: "Kasar Devi Artist Economy",
     items: ["Gadholi", "Mat", "Materna", "Crank's Ridge"],
@@ -115,7 +109,6 @@ export const SURFACES: Record<string, SurfaceMap> = {
 
 const FEATURED = new Set([
   "workgraph",
-  "mautkamela",
   "projskep",
   "lifeos",
   "auditorium",
@@ -143,7 +136,6 @@ const ART: Record<string, ArtKey> = {
   "side-rpg": "index",
   psytrance: "spectrum",
   auditorium: "movements",
-  mautkamela: "fair",
   ytwork: "index",
   musicprod: "spectrum",
   kasareconomy: "atlas",
@@ -171,7 +163,6 @@ const CONTEXT_LABEL: Record<string, string> = {
   "side-rpg": "The concept",
   psytrance: "The track",
   auditorium: "Four movements",
-  mautkamela: "The experience",
   ytwork: "Roles recorded",
   musicprod: "Setup and practice",
   kasareconomy: "The geography",

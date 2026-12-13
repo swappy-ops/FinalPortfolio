@@ -44,13 +44,19 @@ steps, UX and poems sat in one list, and case studies showed outcomes without
 the thinking or the source material.
 
 - **Separate shelves.** Home now has distinct Product & UX and Creative
-  practice sections; `maut ka mela` is in the creative shelf, not among UX
-  case studies. The Work index is grouped by discipline (products first) with
-  a note on each shelf; filters still work.
+  practice sections. The Work index is grouped by discipline (products first)
+  with a note on each shelf; filters still work.
 - **Case studies show the work.** A labelled interface-structure diagram
   (built only from recorded facts, never a fake screenshot) appears on
-  projects with documented surfaces. On `maut ka mela`, the three source
-  poems open in full on the case study itself — no extra click.
+  projects with documented surfaces. Where a build grew from Daybook pieces,
+  the source texts open in full on the case study itself.
+- **maut ka mela removed.** The project node, cross-links, service proof and
+  RPG/Universe references are gone from all four perspectives. Its poems stay
+  in the Writing archive as writing, not as a project.
+- **Sound is its own page** (`/sound`). Six real SoundCloud releases are shown
+  with live players from the user's profile; the psytrance entry is now named
+  after the actual track, "Fallacy of Belief in a System", with its player on
+  the case study. Nothing is a placeholder.
 - **Process board** now falls back to recorded context instead of an empty
   frame, and names the gaps honestly (personas, sketches, flows).
 - **Orientation.** A short "if you're hiring" line explains where to start;

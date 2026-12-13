@@ -5,7 +5,7 @@ default entry point** (`/`); the other three extend exploration from there.
 
 | Mode | Route | Perspective |
 | --- | --- | --- |
-| Editorial | `/` (alias `/portfolio`), `/work/*`, `/writing/*`, `/about`, `/timeline`, `/contact` | The human story — curation, typography, case studies with process boards. Project listings are text-first: title and description precede imagery. The timeline reads **Present → 2020**. |
+| Editorial | `/` (alias `/portfolio`), `/work/*`, `/writing/*`, `/sound`, `/about`, `/timeline`, `/contact` | The human story — curation, typography, case studies with process boards. Project listings are text-first: title and description precede imagery. The timeline reads **Present → 2020**. |
 | Universe | `/universe` | The wider view — interconnected galaxies → systems → planets → artefacts, progressive disclosure by zoom |
 | Map | `/map` (standalone: `/archive.html`) | The underlying information structure — the explorable isometric board |
 | RPG | `/rpg` (character sheet), `/rpg/inventory`, … | A constructed identity — character sheet, inventory, quests, skills |

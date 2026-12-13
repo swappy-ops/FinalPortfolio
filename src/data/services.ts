@@ -187,13 +187,13 @@ export const SERVICES: ServiceFlow[] = [
     deliverables: [
       "Poems for a person or a project",
       "Lyrics and spoken-word texts (I sing and rap — this feeds the Music box)",
-      "Poetic text for a film, website or experience (the maut ka mela model)",
+      "Spoken-word texts and narration for music, film and interactive work",
       "Essays and reflective writing in English",
     ],
     proof: [
       { label: "The READ door itself — all 66 titled pieces", nodeId: "door-read" },
       { label: "AUDITORIUM — monologue texts, four movements", nodeId: "auditorium" },
-      { label: "maut ka mela — source poems and experience text", nodeId: "mautkamela" },
+      { label: "Fallacy of Belief in a System — spoken-word narration", nodeId: "psytrance" },
       {
         label: "Titled argumentative pieces",
         note: "Fallacy of Belief in a System · Argument · Theory and Actions · Police As an Institutional Performance",
@@ -263,8 +263,8 @@ export const PROPOSED_SERVICES: ServiceFlow[] = [
     what: ["PROPOSED, not a confirmed offer. A poetic, event or launch page people inhabit."],
     deliverables: ["An immersive single-page experience"],
     proof: [
-      { label: "maut ka mela", nodeId: "mautkamela" },
       { label: "Semantic Observatory", nodeId: "semantic" },
+      { label: "AUDITORIUM — long-form spoken-word structure", nodeId: "auditorium" },
     ],
     process: ["Proposed structure — awaiting Swapnil's keep/drop/rename."],
     briefHint: "Not open for briefs yet.",
