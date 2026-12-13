@@ -8,7 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { stripBase, withBase } from "../model/store";
+import { onShellNavigate, stripBase, withBase } from "../model/store";
 
 type Navigate = (to: string) => void;
 
@@ -37,7 +37,14 @@ export function Router({ children, initialPath }: { children: ReactNode; initial
       window.scrollTo(0, 0);
     };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    /* Shell navigation (mode-selector taps, cross-mode chips/bridge) while
+       Editorial stays mounted — e.g. tapping Editorial from a deep page —
+       must sync the view to the URL, not just the address bar. */
+    const offShell = onShellNavigate(onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      offShell();
+    };
   }, []);
 
   const navigate = useCallback<Navigate>((to) => {

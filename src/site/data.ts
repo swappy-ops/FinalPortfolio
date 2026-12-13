@@ -143,7 +143,7 @@ const LINK_LABEL: Record<string, string> = {
 
 const STATUS_NOTE: Record<NodeStatus, string> = {
   live: "A live demo is recorded in the archive.",
-  verified: "Repository verified in the source archive.",
+  verified: "Verified in the source archive.",
   proposal: "Proposal stage — not built or launched.",
   resume: "Resume-only concept — not a shipped product.",
   historical: "Historical work; kept as a record, not a current workflow claim.",

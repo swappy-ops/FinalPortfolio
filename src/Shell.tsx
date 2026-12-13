@@ -7,14 +7,14 @@
    entry and consumes the selection once (consume-on-mount), then reports
    its own selections back up. */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import App from "./App";
 import RpgApp from "./rpg/RpgApp";
 import SiteApp from "./site/SiteApp";
 import { UniverseApp } from "./universe/UniverseApp";
 import { ModeSelector } from "./mode/ModeSelector";
 import { boardNodeIdFor, entity } from "./model/registry";
-import { getSelection, onShellNavigate, setSelection, stripBase, useSelection, useTimelineYear, type Mode } from "./model/store";
+import { getSelection, onShellNavigate, setSelection, stripBase, useTimelineYear, type Mode } from "./model/store";
 
 function modeFromPath(pathname: string): Mode {
   const p = stripBase(pathname).replace(/\/+$/, "") || "/";
@@ -24,12 +24,6 @@ function modeFromPath(pathname: string): Mode {
   if (p === "/rpg" || p.startsWith("/rpg/")) return "rpg";
   return "editorial";
 }
-
-/** Mode roots of the OTHER modes — a remembered selection may redirect when
-    Editorial is entered through one of these. "/" and "/portfolio" are
-    deliberately excluded: a fresh visit to the home must show the home,
-    not jump to whatever entity was last selected in another mode. */
-const MODE_ROOTS = new Set(["/universe", "/map", "/board", "/rpg"]);
 
 export default function Shell() {
   const [path, setPath] = useState(() => window.location.pathname);
@@ -43,7 +37,6 @@ export default function Shell() {
   );
 
   const mode = modeFromPath(path);
-  const selection = useSelection();
   const timelineYear = useTimelineYear();
 
   useEffect(() => {
@@ -55,21 +48,14 @@ export default function Shell() {
     if (mode === "map") document.title = "Map — Swapnil S. Karki";
   }, [mode]);
 
-  /* Editorial shows the URL's own page. The redirect below only fires at
-     other modes' roots ("/universe", "/map", …) — paths that mount their
-     own modes, so in practice cross-mode entity landings arrive via the
-     bridge (src/model/bridge.ts) navigating straight to editorialRoute.
-     "/" and "/portfolio" are deliberately NOT redirect roots: a fresh
-     visit, a reload, or tapping Editorial in the mode selector must show
-     the home, never jump to a remembered selection. Deep editorial URLs
-     always win over any selection. */
-  const editorialPath = useMemo(() => {
-    const p = stripBase(path).replace(/\/+$/, "") || "/";
-    const e = entity(selection);
-    if (MODE_ROOTS.has(p) && e?.editorialRoute) return e.editorialRoute;
-    return stripBase(path);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+  /* Editorial always shows the URL's own page — never a remembered
+     selection. Cross-mode entity landings arrive via the bridge
+     (src/model/bridge.ts) navigating straight to editorialRoute, and "/"
+     plus its "/portfolio" alias must show the home. While mounted, the
+     editorial Router also syncs to shell navigation (src/site/router.tsx),
+     so same-mode rail taps (e.g. Editorial from a deep page) land on the
+     home view too. */
+  const editorialPath = stripBase(path);
 
   const handleMapSelection = useCallback((id: string | null) => {
     setSelection(id);
