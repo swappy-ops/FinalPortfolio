@@ -66,7 +66,7 @@ export function Footer() {
           <span>Swapnil S. Karki — independent practice</span>
           <span>Noida, Uttar Pradesh, India</span>
           <span>Source archive, 2026. Nothing invented.</span>
-          <Link to="/" className="footer__top-link">Back to top ↑</Link>
+          <a href="#main" className="footer__top-link">Back to top ↑</a>
         </div>
       </div>
     </footer>

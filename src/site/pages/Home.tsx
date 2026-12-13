@@ -1,6 +1,6 @@
 import { Link } from "../router";
 import { Arrow, Eyebrow, Plate, SectionHead, StatusChip } from "../components";
-import { DISCIPLINES, PROJECTS, TIMELINE } from "../data";
+import { DISCIPLINES, PROJECTS, isOngoing, timelineInDisplayOrder } from "../data";
 import { PROFILES } from "../../data/contact";
 
 const FEATURED = ["workgraph", "mautkamela", "projskep", "lifeos", "auditorium", "kasareconomy"];
@@ -15,7 +15,7 @@ export default function Home() {
       <section className="hero wrap">
         <div className="hero__grid">
           <div className="hero__main">
-            <Eyebrow>Independent practice · Noida, India · est. 2020</Eyebrow>
+            <Eyebrow>B.Des UX Design student · Amity School of Design · graduating 2027</Eyebrow>
             <h1 className="hero__title" data-reveal>
               <span className="hero__line">One person,</span>
               <span className="hero__line hero__line--shift">many <em>practices.</em></span>
@@ -25,12 +25,21 @@ export default function Home() {
               <span className="hero__asterisk">✳</span>
               <span>Scroll to read ↓</span>
             </div>
+            <div className="hero__ctas">
+              <Link to="/work" className="textlink">
+                See the work <Arrow />
+              </Link>
+              <Link to="/contact" className="textlink">
+                Contact / start a brief <Arrow />
+              </Link>
+            </div>
           </div>
           <aside className="hero__aside" data-reveal>
             <div className="hero__aside-rule" />
             <p className="hero__name">Swapnil S. Karki <span className="mono">— “Swappy”</span></p>
             <p>
-              AI product designer, UX systems thinker, frontend creative technologist. I work across
+              Fourth-year B.Des UX Design student at Amity School of Design, graduating 2027. AI
+              product designer, UX systems thinker, frontend creative technologist. I work across
               interfaces, local-first software, community infrastructure, music and writing.
             </p>
             <p className="mono hero__location">Noida, Uttar Pradesh, India</p>
@@ -109,12 +118,14 @@ export default function Home() {
                   <span>{p.no} / {p.category}</span>
                   <StatusChip text={p.badge} />
                 </div>
-                <Plate project={p} />
+                {/* Text first, imagery second: title + description precede the
+                    plate in reading order on every card. */}
                 <div className="feature__body">
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>
                   <span className="feature__more mono">Open case study <Arrow /></span>
                 </div>
+                <Plate project={p} />
               </Link>
             ))}
           </div>
@@ -156,10 +167,10 @@ export default function Home() {
             title={<>A record, <em>not a résumé.</em></>}
             aside={<Link to="/timeline" className="textlink">Complete timeline <Arrow /></Link>}
           />
-          <ol className="chronology">
-            {TIMELINE.slice(0, 8).map((t, i) => (
+          <ol className="chronology" aria-label="Chronology, present to 2020">
+            {timelineInDisplayOrder().slice(0, 8).map((t, i) => (
               <li key={i} data-reveal>
-                <span className="chronology__year mono">{t.year}</span>
+                <span className="chronology__year mono">{isOngoing(t) ? "Present" : t.year}</span>
                 <span className="chronology__dot" aria-hidden="true" />
                 <span className="chronology__title">{t.title}</span>
                 <span className="chronology__kind mono">{t.kind}</span>

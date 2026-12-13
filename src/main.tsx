@@ -12,10 +12,11 @@ import "./universe/universe.css";
 import "./mode/mode.css";
 
 /* The Shell derives the mode from the URL:
-   / and /universe — THE UNIVERSE (the wide perspective, the new landing)
+   / (alias /portfolio) and /work/*, /about, … — the editorial portfolio
+                     (the default entry point)
+   /universe       — THE UNIVERSE (the wide perspective)
    /map, /board    — the explorable board, embedded (the information structure)
-   /rpg/*          — the RPG character screen
-   everything else — the editorial portfolio */
+   /rpg/*          — the RPG character screen (character sheet at /rpg) */
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

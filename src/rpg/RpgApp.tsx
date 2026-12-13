@@ -1,6 +1,6 @@
 /* RPG shell — menu-bar navigation, keyboard support, screen routing.
-   Owns "/" and "/rpg/*". The editorial portfolio stays reachable at
-   /portfolio and every older route. */
+   Owns "/rpg/*" (the character sheet lives at "/rpg"). The editorial
+   portfolio is the default entry at "/" (alias "/portfolio"). */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ALL_ITEMS, CATEGORY_LABEL, CHARACTER, ITEM_MAP, itemsByCategory } from "./rpg-data";
@@ -19,7 +19,7 @@ import { entityIdForRpgItem } from "../model/registry";
 import { setSelection, stripBase, withBase } from "../model/store";
 
 const SCREENS = [
-  { key: "character", label: "CHARACTER", route: "/", note: "the character sheet" },
+  { key: "character", label: "CHARACTER", route: "/rpg", note: "the character sheet" },
   { key: "inventory", label: "INVENTORY", route: "/rpg/inventory", note: "projects · equipment · artefacts" },
   { key: "equipment", label: "EQUIPMENT", route: "/rpg/equipment", note: "the recorded loadout" },
   { key: "skills", label: "SKILLS", route: "/rpg/skills", note: "the skill tree" },
@@ -181,7 +181,7 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
             ))}
           </nav>
 
-          <a className="rpg-exit" href="/portfolio" title="Leave the RPG interface">
+          <a className="rpg-exit" href={withBase("/")} title="Leave the RPG interface">
             ⏻ EDITORIAL
           </a>
         </div>

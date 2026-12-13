@@ -5,6 +5,11 @@ import { ICONS, PixelArt } from "./pixel";
 import type { InvItem, SkillNode, Quest } from "./rpg-data";
 import { entityIdForRpgItem } from "../model/registry";
 import { ModeChips } from "../mode/ModeSelector";
+import { withBase } from "../model/store";
+
+/** Internal routes in the archive data are root-relative; prefix the
+    deployment base so they survive GitHub Pages subpath hosting. */
+const localHref = (href: string) => (href.startsWith("/") ? withBase(href) : href);
 
 export function Icon({ name, title }: { name: string; title?: string }) {
   const map = ICONS[name] ?? ICONS.app;
@@ -124,7 +129,7 @@ export function ItemInspector({
 
         {item.href && (
           <div className="r-links">
-            <a className="r-link" href={item.href}>
+            <a className="r-link" href={localHref(item.href)}>
               Open in the editorial portfolio →
             </a>
           </div>
@@ -225,7 +230,7 @@ export function QuestInspector({ quest, onClose }: { quest: Quest; onClose: () =
         />
         {quest.href && (
           <div className="r-links">
-            <a className="r-link" href={quest.href}>
+            <a className="r-link" href={localHref(quest.href)}>
               Open in the editorial portfolio →
             </a>
           </div>

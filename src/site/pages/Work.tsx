@@ -71,13 +71,14 @@ export default function Work() {
               ))}
             </ol>
 
-            <aside className="work-preview" aria-hidden="true">
+            <aside className="work-preview" aria-label="Project preview">
               {preview && (
                 <>
                   <div className="work-preview__label mono">Preview / {preview.no}</div>
-                  <Plate project={preview} />
+                  {/* Text first, plate second — same hierarchy as the cards. */}
                   <div className="work-preview__title">{preview.title}</div>
                   <p className="work-preview__desc">{preview.description}</p>
+                  <Plate project={preview} />
                 </>
               )}
             </aside>

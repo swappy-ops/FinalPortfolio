@@ -11,6 +11,7 @@ import {
 } from "./rpg-data";
 import { PixelArt, PORTRAIT, STANDING } from "./pixel";
 import { Icon, ItemInspector, Panel, SkillInspector } from "./ui";
+import { withBase } from "../model/store";
 
 export type Inspect =
   | { kind: "item"; id: string }
@@ -36,7 +37,7 @@ function NodeRows({ ids, href }: { ids: string[]; href?: string }) {
             <span className="r-rows__date">{n.date ?? "—"}</span>
             <span className="r-rows__body">
               {href ? (
-                <a className="r-link" style={{ borderBottom: 0 }} href={href}>
+                <a className="r-link" style={{ borderBottom: 0 }} href={withBase(href)}>
                   {n.title}
                 </a>
               ) : (

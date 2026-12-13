@@ -408,6 +408,59 @@ export const TIMELINE: TimelineEntry[] = [
   },
 ];
 
+/* ── Present → 2020 presentation order ─────────────────────────────────────
+   The TIMELINE array above stays the chronological source record (2020 →
+   latest, as recorded). Display order is reverse-chronological: entries
+   still ongoing lead under "Present", then closed years run newest →
+   oldest, ending at 2020. No dates are invented or altered here. */
+
+export const isOngoing = (t: TimelineEntry): boolean => /present/i.test(t.date);
+
+const startYearOf = (t: TimelineEntry): number =>
+  Number(t.date.match(/\d{4}/)?.[0] ?? t.year.match(/\d{4}/)?.[0] ?? 2020);
+
+/** Last year mentioned in the date (2020 for "2020", 2023 for "2020–2023") —
+    used to rank spanning entries such as the 2020–23 B.Sc above plain 2020. */
+const endYearOf = (t: TimelineEntry): number => {
+  const years = t.date.match(/\d{4}/g);
+  return years ? Number(years[years.length - 1]) : startYearOf(t);
+};
+
+export interface TimelineGroup {
+  label: string;
+  entries: TimelineEntry[];
+}
+
+export function timelineGroups(): TimelineGroup[] {
+  const byStartDesc = (a: TimelineEntry, b: TimelineEntry) => startYearOf(b) - startYearOf(a);
+  const present = TIMELINE.filter(isOngoing).sort(byStartDesc);
+  const closed = TIMELINE.filter((t) => !isOngoing(t));
+
+  const groupMap = new Map<string, TimelineEntry[]>();
+  for (const t of closed) {
+    const list = groupMap.get(t.year) ?? [];
+    list.push(t);
+    groupMap.set(t.year, list);
+  }
+  const closedGroups = [...groupMap.entries()]
+    .map(([label, entries]) => ({
+      label,
+      entries,
+      sortYear: Math.max(...entries.map(endYearOf)),
+      /* at equal years a plain year ("2023") precedes a range ("2020–23") */
+      singleYear: /^\d{4}$/.test(label) ? 1 : 0,
+    }))
+    .sort((a, b) => b.sortYear - a.sortYear || b.singleYear - a.singleYear)
+    .map(({ label, entries }) => ({ label, entries }));
+
+  return [...(present.length ? [{ label: "Present", entries: present }] : []), ...closedGroups];
+}
+
+/** All entries in display order (Present first, then newest → oldest). */
+export function timelineInDisplayOrder(): TimelineEntry[] {
+  return timelineGroups().flatMap((g) => g.entries);
+}
+
 export const SKILLS: { label: string; items: string[] }[] = [
   { label: "UX and product", items: ["UX & UI design", "Interaction design", "Design systems", "Information architecture", "Wireframing", "Product thinking", "Visual storytelling", "Motion design", "Usability"] },
   { label: "Frontend and engineering", items: ["HTML5", "CSS3", "JavaScript", "TypeScript", "React", "Next.js", "Vite", "Python", "FastAPI", "Express", "SQLite", "Alembic", "Responsive design", "API integration", "Liquid templating", "Godot Engine"] },

@@ -16,6 +16,7 @@ import {
 } from "./rpg-data";
 import { Chip, Icon, ItemInspector, Panel, QuestInspector, SkillInspector } from "./ui";
 import type { ScreenProps } from "./screens-char";
+import { withBase } from "../model/store";
 
 const TIER_ORDER: Record<Tier, number> = { featured: 0, rich: 1, standard: 2, minor: 3 };
 
@@ -326,7 +327,7 @@ export function JournalScreen({ inspect, setInspect }: ScreenProps) {
             </div>
             <p style={{ whiteSpace: "pre-wrap" }}>{sel.snippet}…</p>
             <div className="r-links">
-              <a className="r-link" href={`/writing/${sel.id}`}>
+              <a className="r-link" href={withBase(`/writing/${sel.id}`)}>
                 Read the complete piece →
               </a>
             </div>
@@ -395,7 +396,7 @@ export function SettingsScreen({
             <div className="r-setrow__label">EDITORIAL PORTFOLIO</div>
             <div className="r-setrow__note">The clean, non-game portfolio — same content, editorial layout.</div>
           </div>
-          <a className="r-btn r-btn--gold r-setrow__ctl" href="/portfolio" style={{ textDecoration: "none" }}>
+          <a className="r-btn r-btn--gold r-setrow__ctl" href={withBase("/")} style={{ textDecoration: "none" }}>
             EXIT
           </a>
         </div>
@@ -404,7 +405,7 @@ export function SettingsScreen({
             <div className="r-setrow__label">INTERACTIVE BOARD</div>
             <div className="r-setrow__note">The whole archive as an explorable isometric map.</div>
           </div>
-          <a className="r-btn r-setrow__ctl" href="/board" style={{ textDecoration: "none" }}>
+          <a className="r-btn r-setrow__ctl" href={withBase("/map")} style={{ textDecoration: "none" }}>
             OPEN
           </a>
         </div>

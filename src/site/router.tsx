@@ -81,15 +81,16 @@ export function Link({ to, children, onClick, ...rest }: LinkProps) {
     navigate(to);
   };
   return (
-    <a href={to} onClick={handle} {...rest}>
+    /* href carries the deployment base: without it, copy-link / cmd-click /
+       open-in-new-tab on GitHub Pages resolved to the domain root (404). */
+    <a href={withBase(to)} onClick={handle} {...rest}>
       {children}
     </a>
   );
 }
 
 export function matchRoute(path: string): { name: string; param?: string } {
-  // The RPG interface owns "/" and "/rpg/*" (see src/main.tsx); the editorial
-  // site's home lives at /portfolio.
+  // "/" is the editorial home; "/portfolio" is an alias for the same page.
   if (path === "/" || path === "") return { name: "home" };
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "portfolio") return { name: "home" };

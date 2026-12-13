@@ -46,8 +46,9 @@ export default function Contact() {
         <h1 data-reveal>Start a <em>brief.</em></h1>
         <div className="page-head__grid">
           <p>
-            Three lines is enough — what it is, who it’s for, and when you need it. I’ll reply with a
-            direction, references and a plan.
+            Three lines is enough — what it is, who it’s for, and when you need it. Compose the brief
+            below and send it through any channel beside it; I’ll reply with a direction, references
+            and a plan.
           </p>
           <div className="page-head__side mono">
             <span>No email address is published</span>
@@ -103,11 +104,12 @@ export default function Contact() {
                 ))}
                 <div className="formactions">
                   <button className="btn" type="submit" disabled={!ready}>Compose brief <Arrow /></button>
+                  <p className="formnote" role="status">
+                    {ready
+                      ? "Ready to compose — nothing is sent from this page; you’ll copy the brief into your own message."
+                      : "Fill the four fields to compose. Nothing is sent from this page."}
+                  </p>
                 </div>
-                <p className="formnote">
-                  This site is static — nothing you type is sent anywhere. Composing gives you the
-                  brief as text to send through any channel beside it.
-                </p>
               </form>
             ) : (
               <>

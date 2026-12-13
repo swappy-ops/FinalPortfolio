@@ -18,14 +18,18 @@ import { getSelection, onShellNavigate, setSelection, stripBase, useSelection, u
 
 function modeFromPath(pathname: string): Mode {
   const p = stripBase(pathname).replace(/\/+$/, "") || "/";
-  if (p === "/" || p === "/universe") return "universe";
+  /* "/" is the Editorial home (the default entry point); "/portfolio" is its alias. */
+  if (p === "/universe") return "universe";
   if (p === "/map" || p === "/board") return "map";
   if (p === "/rpg" || p.startsWith("/rpg/")) return "rpg";
   return "editorial";
 }
 
-/** Paths that mean "just entered this mode" — a selection may redirect. */
-const MODE_ROOTS = new Set(["/", "/universe", "/map", "/board", "/rpg"]);
+/** Mode roots of the OTHER modes — a remembered selection may redirect when
+    Editorial is entered through one of these. "/" and "/portfolio" are
+    deliberately excluded: a fresh visit to the home must show the home,
+    not jump to whatever entity was last selected in another mode. */
+const MODE_ROOTS = new Set(["/universe", "/map", "/board", "/rpg"]);
 
 export default function Shell() {
   const [path, setPath] = useState(() => window.location.pathname);
@@ -44,7 +48,11 @@ export default function Shell() {
 
   useEffect(() => {
     document.body.dataset.mode = mode;
-    document.title = "Swapnil S. Karki — THE UNIVERSE";
+    /* Editorial and RPG set their own per-page titles; only the two modes
+       without a title owner are titled here (setting it unconditionally
+       clobbered the page titles the child modes had just written). */
+    if (mode === "universe") document.title = "Swapnil S. Karki — THE UNIVERSE";
+    if (mode === "map") document.title = "Map — Swapnil S. Karki";
   }, [mode]);
 
   /* Editorial consumes the selection's own page when it mounts at a mode

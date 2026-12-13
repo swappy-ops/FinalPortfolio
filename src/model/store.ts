@@ -12,7 +12,8 @@ export const MODE_ROUTES: Record<Exclude<Mode, never>, string> = {
   universe: "/universe",
   map: "/map",
   rpg: "/rpg",
-  editorial: "/portfolio",
+  /* Editorial is the default entry point: "/" opens it, "/portfolio" is an alias. */
+  editorial: "/",
 };
 
 /* ── selected entity ───────────────────────────────────────────────────── */
@@ -60,7 +61,7 @@ export function useSelection(): string | null {
 
 /* ── timeline year ─────────────────────────────────────────────────────── */
 
-export const TIMELINE_MIN = 2019;
+export const TIMELINE_MIN = 2020;
 export const TIMELINE_MAX = 2027; // "now" — everything recorded so far is visible
 export const TIMELINE_KEY = "universe-timeline-year";
 

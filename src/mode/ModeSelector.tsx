@@ -71,6 +71,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
               <button
                 key={m.id}
                 role="menuitem"
+                aria-current={m.id === mode ? "true" : undefined}
                 className={`mode-fab__item${m.id === mode ? " is-current" : ""}`}
                 onClick={() => go(m.id)}
               >

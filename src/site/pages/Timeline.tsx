@@ -1,6 +1,6 @@
 import { Link } from "../router";
 import { Arrow, Eyebrow } from "../components";
-import { TIMELINE, type TimelineEntry } from "../data";
+import { timelineGroups, type TimelineEntry } from "../data";
 
 const CERTAINTY_TEXT: Record<TimelineEntry["certainty"], string> = {
   confirmed: "Confirmed",
@@ -10,17 +10,18 @@ const CERTAINTY_TEXT: Record<TimelineEntry["certainty"], string> = {
 };
 
 export default function Timeline() {
-  const years = Array.from(new Set(TIMELINE.map((t) => t.year)));
+  const groups = timelineGroups();
 
   return (
     <>
       <section className="page-head wrap">
-        <Eyebrow no="Timeline">2020 — present</Eyebrow>
+        <Eyebrow no="Timeline">Present → 2020</Eyebrow>
         <h1 data-reveal>Dates, with <em>their edges.</em></h1>
         <div className="page-head__grid">
           <p>
-            Education, roles, projects, collaborations and independent experiments — in the order
-            the source archive records them.
+            Education, roles, projects, collaborations and independent experiments — read backwards
+            from the present to 2020, the order the record is now kept in. Ongoing entries lead under
+            “Present”; everything after runs newest to oldest.
           </p>
           <div className="page-head__side mono">
             <span>Filled circles = confirmed</span>
@@ -33,12 +34,12 @@ export default function Timeline() {
       <section className="section section--timeline">
         <div className="wrap">
           <div className="timeline">
-            {years.map((year) => (
-              <div className="timeline__group" key={year}>
-                <div className="timeline__year mono">{year}</div>
+            {groups.map((group) => (
+              <div className="timeline__group" key={group.label}>
+                <div className="timeline__year mono">{group.label}</div>
                 <ol className="timeline__entries">
-                  {TIMELINE.filter((t) => t.year === year).map((t, i) => (
-                    <li key={`${year}-${i}`} className={`timeline__entry is-${t.certainty.replace(/\s/g, "-")}`} data-reveal>
+                  {group.entries.map((t, i) => (
+                    <li key={`${group.label}-${i}`} className={`timeline__entry is-${t.certainty.replace(/\s/g, "-")}`} data-reveal>
                       <span className="timeline__marker" aria-hidden="true" />
                       <div className="timeline__content">
                         <div className="timeline__top mono">

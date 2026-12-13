@@ -1,13 +1,14 @@
-# THE UNIVERSE — Swapnil S. Karki
+# Swapnil S. Karki — UX Design Portfolio
 
-One portfolio, four perspectives on the same archive (progressively zooming out):
+One portfolio, four perspectives on the same archive. **Editorial is the
+default entry point** (`/`); the other three extend exploration from there.
 
 | Mode | Route | Perspective |
 | --- | --- | --- |
-| RPG | `/rpg` | A constructed identity — character sheet, inventory, quests, skills |
-| Editorial | `/portfolio`, `/work/*`, `/writing/*`, `/about`, `/timeline`, `/contact` | The human story — curation, typography, case studies with process boards |
-| Universe | `/` and `/universe` | The wider view — interconnected galaxies → systems → planets → artefacts, progressive disclosure by zoom |
+| Editorial | `/` (alias `/portfolio`), `/work/*`, `/writing/*`, `/about`, `/timeline`, `/contact` | The human story — curation, typography, case studies with process boards. Project listings are text-first: title and description precede imagery. The timeline reads **Present → 2020**. |
+| Universe | `/universe` | The wider view — interconnected galaxies → systems → planets → artefacts, progressive disclosure by zoom |
 | Map | `/map` (standalone: `/archive.html`) | The underlying information structure — the explorable isometric board |
+| RPG | `/rpg` (character sheet), `/rpg/inventory`, … | A constructed identity — character sheet, inventory, quests, skills |
 
 All four modes share one data model (`src/model/registry.ts`, built live from
 `src/data/nodes.ts`), one selected entity, and one timeline year
