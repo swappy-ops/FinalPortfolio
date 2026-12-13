@@ -324,7 +324,7 @@ html { scrollbar-color: var(--ink4) transparent; }
 .status-chip[data-badge^="IN PROGRESS"], .status-chip[data-badge^="EVOLVING"] { color: var(--ember-hi); border-color: rgba(228, 87, 46, 0.42); background: var(--ember-dim); }
 .status-chip[data-badge^="PRIVATE"], .status-chip[data-badge^="HISTORICAL"], .status-chip[data-badge^="RESUME-ONLY"], .status-chip[data-badge^="NO DEGREE"], .status-chip[data-badge^="ROLES ONLY"] { color: var(--ink3); border-color: var(--line); background: transparent; }
 
-/* ── plates: generated diagram art, drawn in CSS on the dark canvas ───── */
+/* ── plates: real screenshots of the working builds (public/shots/) ────── */
 
 .plate { margin: 0; }
 .plate__canvas {
@@ -342,18 +342,31 @@ html { scrollbar-color: var(--ink4) transparent; }
   color: var(--ink3); padding-top: 10px;
 }
 .plate__caption span:first-child { color: var(--ember); }
-.plate-svg { width: 100%; height: auto; aspect-ratio: 640 / 400; }
-.plate-svg path, .plate-svg rect { stroke: var(--line2); fill: none; }
-.plate-svg text {
-  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em;
-  fill: var(--ink3); text-transform: uppercase;
+.plate__caption span:nth-child(2) { flex: 1; min-width: 0; }
+
+/* screenshot plate — a real capture of the working build (public/shots/) */
+.plate__canvas--shot { aspect-ratio: 16 / 10; }
+.plate__canvas--shot img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: top left;
 }
-.plate-svg .solid { fill: var(--ember); stroke: none; }
-.plate-svg .solid-text { fill: #16100c; font-weight: 500; }
-.plate-svg .wave { stroke: var(--ember); stroke-width: 1.6; fill: none; }
-.plate-svg .big, .plate-svg .huge { font-family: var(--display); fill: var(--ink2); letter-spacing: 0; text-transform: none; }
-.plate-svg .big { font-size: 30px; }
-.plate-svg .huge { font-size: 120px; fill: rgba(235, 231, 221, 0.14); }
+
+/* typographic fallback — projects with no public build to capture */
+.plate__canvas--text {
+  aspect-ratio: 16 / 10;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  gap: 10px; padding: clamp(18px, 2.4vw, 30px); position: relative;
+}
+.plate__bignum {
+  position: absolute; top: clamp(8px, 1.6vw, 20px); right: clamp(14px, 2vw, 26px);
+  font-family: var(--display); font-size: clamp(84px, 11vw, 168px); line-height: 0.85;
+  color: rgba(235, 231, 221, 0.12); letter-spacing: -0.03em;
+}
+.plate__textbadge { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ember); }
+.plate__texttitle {
+  font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; line-height: 1.02;
+  font-size: clamp(26px, 3vw, 44px); color: var(--ink); max-width: 16ch;
+}
 
 /* ── home: position ────────────────────────────────────────────────────── */
 
@@ -579,6 +592,7 @@ html { scrollbar-color: var(--ink4) transparent; }
 .work-preview__label { font-size: 9px; color: var(--ember); margin-bottom: 16px; }
 .work-preview__title { font-family: var(--display); font-size: 26px; margin: 18px 0 8px; line-height: 1.05; }
 .work-preview__desc { margin: 0; color: var(--ink2); font-size: 13.5px; line-height: 1.65; }
+.work-preview .plate { margin-top: clamp(18px, 2vw, 26px); }
 
 /* ── project case study ────────────────────────────────────────────────── */
 
@@ -618,42 +632,6 @@ html { scrollbar-color: var(--ink4) transparent; }
 .case-section__label { font-size: 9.5px; color: var(--ink3); }
 .case-section__label::first-line { color: var(--ember); }
 .case-section__body .prose p { font-size: 15px; }
-
-/* ── interface structure: a diagram, never a fake screenshot ─────────── */
-
-.structure { margin: clamp(24px, 3vw, 44px) 0 0; }
-.structure__head {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-  font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink3);
-}
-.structure__head span:first-child { color: var(--ember); }
-.structure__frame {
-  margin-top: 12px; border: 1px solid var(--line2); border-radius: var(--r);
-  background: var(--bg1); overflow: hidden;
-}
-.structure__chrome {
-  display: flex; align-items: center; gap: 6px; padding: 9px 12px;
-  border-bottom: 1px solid var(--line); color: var(--ink3); font-size: 9px;
-}
-.structure__chrome i { width: 7px; height: 7px; border-radius: 50%; background: var(--line2); }
-.structure__chrome span { margin-left: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
-.structure__body { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr); min-height: 240px; }
-.structure__nav { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-right: 1px solid var(--line); }
-.structure__navcap { font-size: 8.5px; letter-spacing: 0.16em; color: var(--ink4); margin-bottom: 4px; }
-.structure__item {
-  font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2);
-  padding: 9px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg2);
-}
-.structure__canvas { position: relative; display: grid; place-items: center; overflow: hidden; }
-.structure__stamp {
-  font-family: var(--display); font-size: clamp(20px, 3vw, 42px);
-  letter-spacing: -0.02em; color: rgba(235, 231, 221, 0.12); text-align: center; padding: 0 18px;
-}
-.structure__lines { position: absolute; left: 18px; right: 18px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
-.structure__lines i { height: 6px; border-radius: 3px; background: var(--line); opacity: 0.55; }
-.structure__lines i:nth-child(2) { width: 72%; }
-.structure__lines i:nth-child(3) { width: 46%; }
-.structure figcaption { margin-top: 10px; color: var(--ink3); font-size: 9.5px; line-height: 1.5; }
 
 /* ── source texts behind a build ──────────────────────────────────────── */
 
@@ -1300,12 +1278,7 @@ html { scrollbar-color: var(--ink4) transparent; }
 }
 
 @media (max-width: 760px) {
-  .structure__body { grid-template-columns: 1fr; }
-  .structure__nav {
-    border-right: 0; border-bottom: 1px solid var(--line);
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .structure__navcap { grid-column: 1 / -1; }
   .source-texts__grid { grid-template-columns: 1fr; }
   .sound-track { grid-template-columns: 1fr; }
-}
+}
+

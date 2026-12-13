@@ -1,5 +1,5 @@
 import { Link } from "../router";
-import { Arrow, Eyebrow, Meta, MusicProdReleases, Paragraphs, Plate, ProcessBoard, SourceTexts, SoundCloudEmbed, StatusChip, StructureFigure } from "../components";
+import { Arrow, Eyebrow, Meta, MusicProdReleases, Paragraphs, Plate, ProcessBoard, SourceTexts, SoundCloudEmbed, StatusChip } from "../components";
 import { PROJECTS, PROJECT_MAP, sectionsFor } from "../data";
 
 export default function Project({ slug }: { slug: string }) {
@@ -45,7 +45,6 @@ export default function Project({ slug }: { slug: string }) {
 
       <section className="wrap case-plate">
         <Plate project={p} className="plate--case" />
-        <StructureFigure project={p} />
         {p.id === "musicprod" ? (
           <MusicProdReleases />
         ) : (

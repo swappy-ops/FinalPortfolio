@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRoute } from "./router";
 import { PIECE_INDEX } from "../data/pieceIndex";
-import { SURFACES, type Project } from "./data";
+import type { Project } from "./data";
 import {
   SOUNDCLOUD_PROFILE_URL,
   SOUNDCLOUD_TRACKS,
@@ -139,173 +139,40 @@ export function StatusChip({ text }: { text?: string }) {
   return <span className="status-chip mono" data-badge={text}>{text}</span>;
 }
 
-/* ── figure: art built from real project metadata, never a fake screenshot ── */
 
-function Art({ project }: { project: Project }) {
-  const { art, no, title } = project;
-  const frame = "plate-svg";
-  if (art === "graph") {
-    const nodes = [
-      { x: 28, y: 40, w: 150, h: 54, t: "INTERNSHIPS" },
-      { x: 28, y: 286, w: 150, h: 54, t: "FREELANCE" },
-      { x: 462, y: 40, w: 150, h: 54, t: "PART-TIME" },
-      { x: 462, y: 286, w: 150, h: 54, t: "RESEARCH" },
-    ];
-    return (
-      <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-        {nodes.map((n) => (
-          <g key={n.t}>
-            <path d={`M ${n.x + n.w / 2} ${n.y + (n.y < 200 ? n.h : 0)} L 320 200`} />
-            <rect x={n.x} y={n.y} width={n.w} height={n.h} />
-            <text x={n.x + 12} y={n.y + 32}>{n.t}</text>
-          </g>
-        ))}
-        <rect className="solid" x="240" y="158" width="160" height="84" />
-        <text className="solid-text" x="320" y="206" textAnchor="middle">{shortTitle(title)}</text>
-      </svg>
-    );
-  }
-  if (art === "telemetry") {
-    const labels = ["SLEEP", "WORKOUTS", "FOOD", "SPENDING", "STUDY", "TASKS"];
-    return (
-      <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-        {labels.map((l, i) => (
-          <g key={l}>
-            <text x="34" y={62 + i * 55}>{l}</text>
-            <path d={`M 190 ${54 + i * 55} H 606`} />
-            <rect className="solid" x="190" y={49 + i * 55} width="10" height="10" />
-          </g>
-        ))}
-      </svg>
-    );
-  }
-  if (art === "spectrum") {
-    const retrieval = project.id === "projskep";
-    return (
-      <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-        <path className="wave" d="M24 200 C60 200 68 92 104 200 S148 308 184 200 S228 130 264 200 S308 270 344 200 S388 78 424 200 S468 322 504 200 S548 142 616 200" />
-        <text x="24" y="62">{retrieval ? "2048-POINT FFT" : "135 BPM"}</text>
-        <text x="616" y="62" textAnchor="end">{retrieval ? "100K+ ASSETS" : "THREE VOICES"}</text>
-        <text x="320" y="352" textAnchor="middle">{retrieval ? "HNSW INDEX" : "FL STUDIO · SERUM"}</text>
-        <path d="M24 330 H616 M320 330 V370" />
-      </svg>
-    );
-  }
-  if (art === "movements") {
-    return (
-      <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-        {["I", "II", "III", "IV"].map((m, i) => (
-          <g key={m}>
-            <rect x={30 + i * 150} y="90" width="130" height="220" />
-            <text className="big" x={95 + i * 150} y="180" textAnchor="middle">{m}</text>
-            <text x={95 + i * 150} y="216" textAnchor="middle">{i === 0 ? "OBSERVER" : i === 1 ? "AUDITORIUM" : i === 2 ? "GAMBLER" : "LOVER / THINKER"}</text>
-          </g>
-        ))}
-        <text x="320" y="362" textAnchor="middle">EN / HI — UR</text>
-      </svg>
-    );
-  }
-  if (art === "atlas") {
-    return (
-      <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <path key={i} d={`M 320 ${110 + i * 34} C ${170 - i * 20} ${110 + i * 34}, ${170 - i * 20} ${330 - i * 26}, 320 ${330 - i * 26} C ${470 + i * 20} ${330 - i * 26}, ${470 + i * 20} ${110 + i * 34}, 320 ${110 + i * 34}`} />
-        ))}
-        {[
-          { x: 170, y: 120, t: "GADHOLI" },
-          { x: 470, y: 160, t: "MAT" },
-          { x: 300, y: 360, t: "MATERNA" },
-          { x: 520, y: 320, t: "CRANK'S RIDGE" },
-        ].map((n) => (
-          <g key={n.t}>
-            <rect className="solid" x={n.x - 4} y={n.y - 4} width="8" height="8" />
-            <text x={n.x + 12} y={n.y + 4}>{n.t}</text>
-          </g>
-        ))}
-      </svg>
-    );
-  }
-  if (art === "flow") {
-    const steps =
-      project.id === "supriyo"
-        ? ["PHOTO", "ORDER", "WHATSAPP", "CHECKOUT", "SHIP", "DELIVER"]
-        : project.id === "stars-pines"
-          ? ["GUEST", "CAFE", "FAMILY", "STAFF", "DASHBOARD"]
-          : ["PHOTO", "WHATSAPP", "ORDER"];
-    const w = 560 / steps.length;
-    return (
-      <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-        {steps.map((s, i) => (
-          <g key={s}>
-            <rect x={40 + i * w} y="160" width={w - 14} height="80" />
-            <text x={40 + i * w + 10} y="206">{s}</text>
-            {i < steps.length - 1 && <path d={`M ${40 + i * w + w - 14} 200 h 14`} />}
-          </g>
-        ))}
-        <text x="320" y="330" textAnchor="middle">{project.id === "supriyo" ? "EXPRESS + SQLITE · CASHFREE" : "LOCAL-FIRST · NO CLOUD"}</text>
-      </svg>
-    );
-  }
-  return (
-    <svg className={frame} viewBox="0 0 640 400" aria-hidden="true">
-      <path d="M30 30 H610 M30 370 H610 M30 30 V370" />
-      <text className="huge" x="52" y="300">{no}</text>
-      <text x="52" y="340">{shortTitle(title)}</text>
-      <path d="M470 40 L610 180 M610 40 L470 180" />
-    </svg>
-  );
-}
-
-function shortTitle(title: string) {
-  return title.length > 13 ? `${title.slice(0, 12)}…` : title;
-}
-
+/* ── figure: a real screenshot of the working thing ───────────────────────
+   Every project with a runnable or public build shows a captured screenshot
+   (public/shots/<id>.jpg, scripts/capture-shots.py) — the live demo, the
+   single-file build, the SoundCloud release, the repository page, or PDF
+   page 1 — labelled as exactly what it is in the caption. Projects with no
+   public build to capture fall back to a plain typographic plate: number,
+   title, status. No generated diagrams. */
 export function Plate({ project, className = "" }: { project: Project; className?: string }) {
   return (
-    <figure className={`plate plate--${project.art} ${className}`} data-reveal>
-      <div className="plate__canvas">
-        <Art project={project} />
-      </div>
+    <figure className={`plate ${project.shot ? "plate--shot" : "plate--text"} ${className}`} data-reveal>
+      {project.shot ? (
+        <div className="plate__canvas plate__canvas--shot">
+          <img
+            src={project.shot}
+            alt={`${project.title} — ${project.shotLabel ?? "screenshot"}`}
+            width="1280"
+            height="800"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      ) : (
+        <div className="plate__canvas plate__canvas--text" aria-hidden="true">
+          <span className="plate__bignum">{project.no}</span>
+          <span className="plate__textbadge mono">{project.badge ?? project.category}</span>
+          <span className="plate__texttitle">{project.title}</span>
+        </div>
+      )}
       <figcaption className="plate__caption mono">
         <span>Fig. {project.no}</span>
-        <span>{project.category}</span>
+        <span>{project.shot ? project.shotLabel : "No public build in the archive"}</span>
         <span>{project.year}</span>
       </figcaption>
-    </figure>
-  );
-}
-
-/* ── interface structure, drawn from recorded facts only ──────────────────
-   A hirer needs to see what was actually built. Where the archive records
-   the surfaces of a system, they are laid out as a diagram. It is labelled
-   as a diagram — no invented screenshots or unrecorded screens. */
-export function StructureFigure({ project }: { project: Project }) {
-  const map = SURFACES[project.id];
-  if (!map) return null;
-  return (
-    <figure className="structure" data-reveal>
-      <div className="structure__head mono">
-        <span>Interface structure / {map.title}</span>
-        <span>Diagram from recorded facts — not a screenshot</span>
-      </div>
-      <div className="structure__frame">
-        <div className="structure__chrome mono" aria-hidden="true">
-          <i /><i /><i /><span>{map.title}</span>
-        </div>
-        <div className="structure__body">
-          <div className="structure__nav" aria-label={`Recorded surfaces of ${map.title}`}>
-            <span className="structure__navcap mono">SURFACES</span>
-            {map.items.map((item) => (
-              <span className="structure__item mono" key={item}>{item}</span>
-            ))}
-          </div>
-          <div className="structure__canvas" aria-hidden="true">
-            <span className="structure__stamp">{map.title}</span>
-            <div className="structure__lines"><i /><i /><i /></div>
-          </div>
-        </div>
-      </div>
-      <figcaption className="mono">{map.note}</figcaption>
     </figure>
   );
 }

@@ -46,6 +46,11 @@ export interface Project {
   related: Related[];
   art: ArtKey;
   featured: boolean;
+  /* Real screenshot of the working thing (public/shots/<id>.jpg), captured
+     by scripts/capture-shots.py — never a generated diagram. Undefined when
+     the archive holds no runnable/public build to capture. */
+  shot?: string;
+  shotLabel?: string;
 }
 
 const CHAPTER_LABEL: Record<string, string> = {
@@ -65,67 +70,6 @@ export const CATEGORY_NOTE: Record<string, string> = {
 };
 
 const PROJECT_CHAPTERS = ["products", "creative", "research", "college"];
-
-/* Interface structure, assembled only from recorded summaries and facts.
-   These are labelled diagrams, never presented as captured screenshots. */
-export interface SurfaceMap {
-  title: string;
-  items: string[];
-  note: string;
-}
-
-export const SURFACES: Record<string, SurfaceMap> = {
-  workgraph: {
-    title: "Amity WorkGraph",
-    items: ["Internships", "Freelance", "Part-time", "Research"],
-    note: "React · Vite · Express · SQLite — closed-campus marketplace.",
-  },
-  lifeos: {
-    title: "LifeOS",
-    items: ["Sleep", "Workouts", "Food", "Spending", "Study", "Tasks"],
-    note: "FastAPI · Alembic · SQLite · Ollama, with local AI reflection.",
-  },
-  projskep: {
-    title: "ProjSkep",
-    items: ["2048-point FFT", "Spectral index", "HNSW retrieval", "Web UI"],
-    note: "C++ core and web UIs over 100k+ assets, searched locally.",
-  },
-  "stars-pines": {
-    title: "Stars & Pines V2",
-    items: ["Guest", "Cafe", "Family", "Staff", "Dashboard"],
-    note: "One FastAPI + SQLite backend, five single-file apps — no cloud.",
-  },
-  auditorium: {
-    title: "AUDITORIUM",
-    items: ["I · Observer", "II · Auditorium", "III · Gambler", "IV · Lover / Thinker"],
-    note: "Four movements in English and Hindi/Urdu, spoken word and music.",
-  },
-  kasareconomy: {
-    title: "Kasar Devi Artist Economy",
-    items: ["Gadholi", "Mat", "Materna", "Crank's Ridge"],
-    note: "Field research on a village corridor and a possible Commons model.",
-  },
-  "elena-tutor": {
-    title: "Elena's Tutor Dashboard",
-    items: ["Schedule", "Student progress", "Session prep", "Invoices", "Parent inbox"],
-    note: "Five documented tasks, priority-ordered — persona-based concept coursework.",
-  },
-  "healthcare-omnichannel": {
-    title: "Healthcare, Across Three Channels",
-    items: ["Mobile app", "Desktop portal", "Hospital kiosk"],
-    note: "One brand held constant; navigation, auth and flow length adapted per context.",
-  },
-  "ntcc-erickshaw": {
-    title: "NTCC — E-Rickshaw Assembly UX",
-    items: ["Material receiving", "Inventory", "Assembly", "Inspection", "Administration", "Dispatch"],
-    note: "Stage-by-stage workflow mapping from observational research at Ahuja Industries.",
-  },
-  "kasar-digital-twin": {
-    title: "Kasar Devi Digital Twin",
-    items: ["Atlas", "Stories", "Graph", "Directory", "Water Intel", "Community"],
-    note: "Zones A–G of the Kasar Devi ridge in one self-contained HTML file.",
-  },
-};
 
 const FEATURED = new Set([
   "workgraph",
@@ -282,6 +226,41 @@ function relatedFor(node: BoardNode): Related[] {
   return out;
 }
 
+/* What each screenshot actually is — labelled honestly in the caption
+   (live demo vs local build vs repository page vs PDF page 1), so a repo
+   landing page is never passed off as the running app. Projects absent
+   here have no public build in the archive to capture (private,
+   resume-only, roles-only, research write-ups) and fall back to a plain
+   typographic plate. */
+const SHOT_BASE = `${import.meta.env.BASE_URL ?? "/"}shots/`;
+const SHOTS: Record<string, string> = {
+  workgraph: "Live demo — amity-workgraph.vercel.app",
+  lifeos: "Working build — LifeOS v2 single-file interface",
+  baton: "GitHub repository — swappy-ops/baton",
+  projskep: "Live homepage — swappy-ops.github.io/ProjSkep",
+  semantic: "Earlier working build — Narrative System artefact",
+  "stars-pines": "Working build — Stars & Pines site (single-file HTML)",
+  cott: "GitHub repository — swappy-ops/apon",
+  digidhaara: "GitHub repository — proposal codebase",
+  "stone-age": "GitHub repository — proposal codebase",
+  "nid-obs": "GitHub repository — portfolio_obervatory",
+  opencodest: "GitHub repository — OpenCode Setup",
+  cognition: "Working build — COGNITION v4 (single-file HTML)",
+  "portfolio-quest": "Playable build — Portfolio Quest (single-file HTML)",
+  "abbys-place": "Working build — brand proposal (single-file HTML)",
+  "thoda-slow": "Working build — brand package (single-file HTML)",
+  "bhaichara-cafe": "Working prototype — cafe ordering (single-file HTML)",
+  psytrance: "Released track — SoundCloud / Swappy",
+  musicprod: "SoundCloud profile — Swappy",
+  waterintel: "GitHub repository — kasar_commons atlas",
+  "kasar-digital-twin": "Working build — Kasar Devi Digital Twin",
+  "menstrual-hygiene-station": "Working build — Hindi awareness station",
+  "elena-tutor": "Working build — Elena's Tutor Dashboard case study",
+  "healthcare-omnichannel": "Submission PDF — page 1",
+  "soundcloud-analysis": "Product lifecycle deck (PDF) — page 1",
+  "ntcc-erickshaw": "NTCC report (PDF) — page 1",
+};
+
 const rawProjects: BoardNode[] = (ROOT.children ?? [])
   .filter((c) => PROJECT_CHAPTERS.includes(c.id))
   .flatMap((c) => c.children ?? [])
@@ -309,6 +288,8 @@ export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
   related: relatedFor(node),
   art: ART[node.id] ?? "index",
   featured: FEATURED.has(node.id),
+  shot: SHOTS[node.id] ? `${SHOT_BASE}${node.id}.jpg` : undefined,
+  shotLabel: SHOTS[node.id],
 }));
 
 export const PROJECT_MAP = new Map(PROJECTS.map((p) => [p.slug, p]));
