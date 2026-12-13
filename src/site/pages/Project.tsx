@@ -1,5 +1,5 @@
 import { Link } from "../router";
-import { Arrow, Eyebrow, Meta, Paragraphs, Plate, ProcessBoard, SourceTexts, SoundCloudEmbed, StatusChip, StructureFigure } from "../components";
+import { Arrow, Eyebrow, Meta, MusicProdReleases, Paragraphs, Plate, ProcessBoard, SourceTexts, SoundCloudEmbed, StatusChip, StructureFigure } from "../components";
 import { PROJECTS, PROJECT_MAP, sectionsFor } from "../data";
 
 export default function Project({ slug }: { slug: string }) {
@@ -16,6 +16,8 @@ export default function Project({ slug }: { slug: string }) {
   }
 
   const sections = sectionsFor(p);
+  /* Track-permalink links only — a bare profile link is listed, not embedded. */
+  const trackLinks = p.links.filter((l) => /soundcloud\.com\/swapnil-karki\/.+/.test(l.url));
   const i = PROJECTS.findIndex((x) => x.id === p.id);
   const next = PROJECTS[(i + 1) % PROJECTS.length];
 
@@ -44,11 +46,10 @@ export default function Project({ slug }: { slug: string }) {
       <section className="wrap case-plate">
         <Plate project={p} className="plate--case" />
         <StructureFigure project={p} />
-        {p.links.some((l) => l.url.includes("soundcloud.com")) && (
-          <SoundCloudEmbed
-            url={p.links.find((l) => l.url.includes("soundcloud.com"))!.url}
-            title={p.title}
-          />
+        {p.id === "musicprod" ? (
+          <MusicProdReleases />
+        ) : (
+          trackLinks.map((l) => <SoundCloudEmbed key={l.url} url={l.url} title={p.title} />)
         )}
       </section>
 

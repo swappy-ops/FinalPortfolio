@@ -177,7 +177,7 @@ const FACT_LABEL: Record<string, string> = {
   projskep: "Method",
   "stars-pines": "Shape of the system",
   "textile-archive": "Recorded scope",
-  musicprod: "Instruments",
+  musicprod: "Instruments and releases",
 };
 
 const LINK_LABEL: Record<string, string> = {
@@ -185,6 +185,7 @@ const LINK_LABEL: Record<string, string> = {
   lifeos: "Repositories",
   projskep: "Repository and homepage",
   psytrance: "Listen",
+  musicprod: "Listen on SoundCloud",
 };
 
 const STATUS_NOTE: Record<NodeStatus, string> = {

@@ -568,6 +568,13 @@ const creative: BoardNode[] = [
       "FL Studio, Ableton Live and Serum; sound design, spoken-word production, audiovisual storytelling, mixing and mastering.",
       "Specs (user-supplied 2026-12-10): self-built PC — Ryzen 5 5500 + AMD RX 6600 GPU; Edifier MR3 studio monitors; Sennheiser HD560S headphones; dynamic USB microphone used to record vocals. HD560S/MiniLab 3 are workflow context, not portfolio achievements.",
     ],
+    facts: [
+      { label: "Instruments", value: "FL Studio · Ableton Live · Serum" },
+      { label: "Releases", value: "SoundCloud / Swappy — 44 tracks" },
+    ],
+    links: [
+      { label: "SoundCloud profile — Swappy", url: "https://soundcloud.com/swapnil-karki" },
+    ],
     related: ["svc-music", "svc-film-score"],
   },
 ];

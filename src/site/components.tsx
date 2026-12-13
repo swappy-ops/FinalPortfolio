@@ -2,6 +2,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRoute } from "./router";
 import { PIECE_INDEX } from "../data/pieceIndex";
 import { SURFACES, type Project } from "./data";
+import {
+  SOUNDCLOUD_PROFILE_URL,
+  SOUNDCLOUD_TRACKS,
+  formatTrackDuration,
+  soundCloudEmbedUrl,
+  soundCloudProfileEmbedUrl,
+} from "./soundcloud";
 
 type Piece = { id: string; date: string; title: string; text: string };
 
@@ -305,16 +312,6 @@ export function StructureFigure({ project }: { project: Project }) {
 
 /* A real SoundCloud player for work that was released as a track. */
 export function SoundCloudEmbed({ url, title }: { url: string; title: string }) {
-  const params = new URLSearchParams({
-    url,
-    color: "#e4572e",
-    auto_play: "false",
-    hide_related: "false",
-    show_comments: "false",
-    show_user: "true",
-    show_reposts: "false",
-    show_teaser: "false",
-  });
   return (
     <figure className="sc-embed" data-reveal>
       <div className="sc-embed__head mono">
@@ -323,7 +320,7 @@ export function SoundCloudEmbed({ url, title }: { url: string; title: string }) 
       </div>
       <iframe
         title={`Play ${title} on SoundCloud`}
-        src={`https://w.soundcloud.com/player/?${params.toString()}`}
+        src={soundCloudEmbedUrl(url)}
         height="166"
         width="100%"
         allow="autoplay"
@@ -331,6 +328,49 @@ export function SoundCloudEmbed({ url, title }: { url: string; title: string }) 
       />
       <figcaption className="mono">{title} — real player from the release.</figcaption>
     </figure>
+  );
+}
+
+/* The music-production case page's releases: one profile player (every
+   track on the profile playable from it, tracklist included) over a
+   complete index of the profile's entries. */
+export function MusicProdReleases() {
+  return (
+    <section className="sc-releases" aria-labelledby="sc-releases-head" data-reveal>
+      <div className="sc-releases__head mono">
+        <span id="sc-releases-head">Released as Swappy / SoundCloud</span>
+        <span>{SOUNDCLOUD_TRACKS.length} tracks · plays recorded 2026-12-13</span>
+      </div>
+      <div className="sc-releases__player">
+        <iframe
+          title="Play Swappy on SoundCloud"
+          src={soundCloudProfileEmbedUrl()}
+          height="450"
+          width="100%"
+          allow="autoplay"
+          loading="lazy"
+        />
+      </div>
+      <ol className="sc-index">
+        {SOUNDCLOUD_TRACKS.map((track, i) => (
+          <li className="sc-index__row" key={track.url}>
+            <span className="sc-index__no mono">{String(i + 1).padStart(2, "0")}</span>
+            <a className="sc-index__title" href={track.url} target="_blank" rel="noreferrer noopener">
+              {track.title}
+            </a>
+            <span className="sc-index__meta mono">
+              {track.date} · {track.plays} plays · {formatTrackDuration(track.durationMs)}
+            </span>
+            <span className="sc-index__go mono" aria-hidden="true">↗</span>
+          </li>
+        ))}
+      </ol>
+      <p className="sc-releases__foot mono">
+        <a href={SOUNDCLOUD_PROFILE_URL} target="_blank" rel="noreferrer noopener">
+          Full profile — {SOUNDCLOUD_TRACKS.length} tracks on SoundCloud ↗
+        </a>
+      </p>
+    </section>
   );
 }
 
