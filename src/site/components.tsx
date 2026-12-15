@@ -28,7 +28,7 @@ export function Masthead() {
   return (
     <header className="masthead">
       <div className="masthead__inner wrap">
-        <Link to="/" className="brand" aria-label="Swapnil S. Karki — home">
+        <Link to="/biodata" className="brand" aria-label="Swapnil S. Karki — home">
           <span className="brand__name">Swapnil S. Karki</span>
           <span className="brand__slash">/</span>
           <span className="brand__role">Independent practice</span>
@@ -92,7 +92,7 @@ export function Arrow() {
   );
 }
 
-/* ── editorial primitives ─────────────────────────────────────────────── */
+/* ── Biodata primitives ──────────────────────────────────────────────── */
 
 export function Eyebrow({ children, no }: { children: ReactNode; no?: string }) {
   return (
@@ -174,6 +174,31 @@ export function Plate({ project, className = "" }: { project: Project; className
         <span>{project.year}</span>
       </figcaption>
     </figure>
+  );
+}
+
+
+/* A compact archive ledger for category shelves. It keeps the title,
+   description, period and status of every project while keeping generated
+   plates subordinate to the text. */
+export function ProjectLedger({ projects, className = "" }: { projects: Project[]; className?: string }) {
+  return (
+    <ol className={`project-ledger ${className}`.trim()}>
+      {projects.map((project) => (
+        <li key={project.id} data-reveal>
+          <Link to={`/work/${project.slug}`} className="project-ledger__row">
+            <span className="project-ledger__no mono">{project.no}</span>
+            <span className="project-ledger__body">
+              <span className="project-ledger__title">{project.title}</span>
+              <span className="project-ledger__desc">{project.description}</span>
+            </span>
+            <span className="project-ledger__meta mono">{project.year}</span>
+            <span className="project-ledger__status"><StatusChip text={project.badge} /></span>
+            <Arrow />
+          </Link>
+        </li>
+      ))}
+    </ol>
   );
 }
 

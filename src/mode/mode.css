@@ -1,100 +1,108 @@
 /* ── persistent mode chrome ──────────────────────────────────────────────
    Loaded after every mode's own stylesheet. Provides the shared mode
-   selector (rail / FAB), cross-mode chips, and per-mode body overrides
-   keyed off body[data-mode] (set by Shell). */
+   pill, cross-mode chips, and per-mode body overrides keyed off
+   body[data-mode] (set by Shell). One token set, consumed everywhere. */
 
 :root {
-  --mode-rail-bg: rgba(8, 11, 18, 0.82);
-  --mode-rail-line: rgba(255, 255, 255, 0.14);
+  --mode-pill-bg: rgba(8, 11, 18, 0.82);
+  --mode-pill-line: rgba(255, 255, 255, 0.14);
   --mode-ink: #e8e4d8;
   --mode-ink-dim: rgba(232, 228, 216, 0.55);
-  --mode-accent: #e8c47a;
+  --mode-accent: #e4572e;
   --mode-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
-/* ── desktop rail ── */
-.mode-rail {
+/* ── one sticky bottom-right pill on all four views, all widths ── */
+.mode-pill {
   position: fixed;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2000;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2100;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 10px 0;
-  background: var(--mode-rail-bg);
-  border: 1px solid var(--mode-rail-line);
+  padding: 5px;
+  background: var(--mode-pill-bg);
+  border: 1px solid var(--mode-pill-line);
   border-radius: 999px;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
 
-.mode-rail__views {
-  font-size: 7px;
-  letter-spacing: 0.18em;
-  color: var(--mode-ink-dim);
-  padding-bottom: 2px;
-}
-
-.mode-rail__cap {
-  width: 1px;
-  height: 10px;
-  background: var(--mode-rail-line);
-}
-
-.mode-rail__btn {
+.mode-pill__btn {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 3px;
-  width: 58px;
-  padding: 9px 0 7px;
+  gap: 7px;
+  height: 48px;
+  padding: 0 14px;
   background: none;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
   color: var(--mode-ink-dim);
   font-family: var(--mode-font-mono);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: color 120ms ease, background 120ms ease;
 }
 
-.mode-rail__btn:hover,
-.mode-rail__btn:focus-visible {
+.mode-pill__btn:hover,
+.mode-pill__btn:focus-visible {
   color: var(--mode-ink);
   outline: none;
   background: rgba(255, 255, 255, 0.06);
 }
 
-.mode-rail__btn.is-current {
+.mode-pill__btn.is-current {
   color: var(--mode-accent);
+  background: rgba(228, 87, 46, 0.12);
 }
 
-.mode-rail__glyph {
-  font-size: 14px;
+.mode-pill__glyph {
+  font-size: 15px;
   line-height: 1;
 }
 
-.mode-rail__label {
-  font-size: 8px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.mode-pill__label {
+  font-size: 15px;
+  letter-spacing: 0.06em;
 }
 
-.mode-rail__dot {
+.mode-pill__dot {
   position: absolute;
-  top: 6px;
-  right: 10px;
-  width: 4px;
-  height: 4px;
+  top: 8px;
+  right: 8px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--mode-accent);
 }
 
-/* ── mobile FAB (hidden on desktop) ── */
-.mode-fab {
-  display: none;
+@media (max-width: 520px) {
+  .mode-pill {
+    right: 8px;
+    bottom: 8px;
+    gap: 0;
+    padding: 4px;
+  }
+
+  .mode-pill__btn {
+    height: 44px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .mode-pill__glyph {
+    font-size: 12px;
+  }
+
+  .mode-pill__label {
+    font-size: 12px;
+  }
 }
 
 /* ── cross-mode chips ── */
@@ -105,7 +113,7 @@
   gap: 6px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px dashed var(--mode-rail-line);
+  border-top: 1px dashed var(--mode-pill-line);
 }
 
 .mc-row__label {
@@ -121,7 +129,7 @@
   gap: 5px;
   padding: 4px 10px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--mode-rail-line);
+  border: 1px solid var(--mode-pill-line);
   border-radius: 999px;
   color: var(--mode-ink);
   font-family: var(--mode-font-mono);
@@ -134,7 +142,7 @@
 .mc-chip:hover,
 .mc-chip:focus-visible {
   border-color: var(--mode-accent);
-  background: rgba(232, 196, 122, 0.1);
+  background: rgba(228, 87, 46, 0.1);
   outline: none;
 }
 
@@ -153,6 +161,8 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  /* keep the last rows clear of the fixed bottom-right mode pill */
+  padding-bottom: 72px;
 }
 
 body[data-mode="universe"] {
@@ -171,88 +181,6 @@ body[data-mode="rpg"] {
   height: 100%;
 }
 
-body[data-mode="editorial"] {
+body[data-mode="biodata"] {
   overflow-x: hidden;
-}
-
-@media (max-width: 860px) {
-  .mode-rail {
-    display: none;
-  }
-
-  .mode-fab {
-    display: block;
-    position: fixed;
-    right: 14px;
-    bottom: 14px;
-    z-index: 2100;
-  }
-
-  .mode-fab__btn {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: var(--mode-rail-bg);
-    border: 1px solid var(--mode-rail-line);
-    color: var(--mode-accent);
-    font-size: 16px;
-    cursor: pointer;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-
-  .mode-fab__menu {
-    position: absolute;
-    right: 0;
-    bottom: 54px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 200px;
-    padding: 6px;
-    background: var(--mode-rail-bg);
-    border: 1px solid var(--mode-rail-line);
-    border-radius: 12px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-
-  .mode-fab__item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    position: relative;
-    padding: 9px 10px;
-    background: none;
-    border: 0;
-    border-radius: 8px;
-    color: var(--mode-ink-dim);
-    font-family: var(--mode-font-mono);
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .mode-fab__item.is-current {
-    color: var(--mode-accent);
-  }
-
-  .mode-fab__glyph {
-    width: 18px;
-    text-align: center;
-    font-size: 13px;
-  }
-
-  .mode-fab__label {
-    display: block;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .mode-fab__hint {
-    display: block;
-    font-size: 9px;
-    color: var(--mode-ink-dim);
-    letter-spacing: 0.02em;
-  }
 }

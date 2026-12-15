@@ -68,7 +68,9 @@
   gap: 12px;
   padding: 12px 16px;
   pointer-events: none;
-  z-index: 300;
+  /* above the help panel, so the Escape order (search -> help -> window)
+     is also the visual stacking order */
+  z-index: 310;
 }
 
 .u-top > * {
@@ -103,7 +105,7 @@
 }
 
 .u-crumbs__crumb.is-current {
-  color: #e8c47a;
+  color: #e4572e;
 }
 
 .u-crumbs__sep {
@@ -128,7 +130,7 @@
 
 .u-search__btn:hover,
 .u-search__btn:focus-visible {
-  border-color: #e8c47a;
+  border-color: #e4572e;
   outline: none;
 }
 
@@ -152,7 +154,7 @@
 
 .u-search__input:focus {
   outline: none;
-  border-color: #e8c47a;
+  border-color: #e4572e;
 }
 
 .u-search__results {
@@ -185,7 +187,7 @@
 
 .u-search__results button:hover,
 .u-search__results button:focus-visible {
-  background: rgba(232, 196, 122, 0.1);
+  background: rgba(228, 87, 46, 0.1);
   outline: none;
 }
 
@@ -200,7 +202,9 @@
 /* ── timeline ── */
 .u-timeline {
   position: absolute;
-  right: 16px;
+  /* 48px keeps the milestone ticks and their year labels inside the
+     viewport — the track is 44px wide and the ticks sit to its right */
+  right: 48px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -237,7 +241,7 @@
 
 .u-timeline__track {
   position: relative;
-  inline-size: 30px;
+  inline-size: 44px;
   block-size: min(44vh, 400px);
   cursor: pointer;
   touch-action: none;
@@ -250,24 +254,33 @@
   height: 100%;
   opacity: 0;
   cursor: pointer;
+  /* keep the range input for keyboard arrows (it stays in the tab order
+     and keeps every native arrow-key behaviour), but never let its
+     horizontal native geometry swallow clicks on the vertical track */
+  pointer-events: none;
+}
+
+/* a visible focus ring for keyboard users — the native input is invisible */
+.u-timeline__track:focus-within .u-timeline__thumb {
+  box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.85);
 }
 
 .u-timeline__rail {
   position: absolute;
-  left: 50%;
+  left: calc(50% - 1.5px);
   top: 0;
   bottom: 0;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.18);
+  width: 3px;
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .u-timeline__fill {
   position: absolute;
-  left: calc(50% - 0.5px);
+  left: calc(50% - 2px);
   bottom: 0;
-  width: 2px;
+  width: 4px;
   height: var(--p, 100%);
-  background: #e8c47a;
+  background: #e4572e;
 }
 
 .u-timeline__thumb {
@@ -275,11 +288,11 @@
   left: 50%;
   bottom: var(--p, 100%);
   transform: translate(-50%, 50%);
-  width: 11px;
-  height: 11px;
-  background: #e8c47a;
+  width: 16px;
+  height: 16px;
+  background: #e4572e;
   border: 1px solid #04060c;
-  box-shadow: 0 0 0 1px rgba(232, 196, 122, 0.5);
+  box-shadow: 0 0 0 2px rgba(228, 87, 46, 0.5);
 }
 
 .u-timeline__tick {
@@ -301,7 +314,7 @@
 }
 
 .u-timeline__tick.is-past i {
-  background: rgba(232, 196, 122, 0.7);
+  background: rgba(228, 87, 46, 0.7);
 }
 
 .u-timeline__tick b {
@@ -316,16 +329,23 @@
 }
 
 .u-timeline__cap {
+  position: absolute;
+  /* NOW marks the far (latest) end of the range: top of the vertical
+     track on desktop, right end of the horizontal track on mobile */
+  top: -9px;
+  right: calc(100% + 10px);
   font-size: 9px;
   letter-spacing: 0.18em;
   color: rgba(232, 228, 216, 0.4);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* ── minimap ── */
 .u-minimap {
   position: absolute;
   left: 14px;
-  bottom: 14px;
+  top: 56px;
   width: 148px;
   height: 108px;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -339,29 +359,33 @@
 .u-help-btn {
   position: absolute;
   right: 16px;
-  bottom: 16px;
-  width: 30px;
+  /* sit just above the shared bottom-right mode pill (locked decision 3) */
+  bottom: 84px;
   height: 30px;
-  border-radius: 50%;
+  padding: 0 12px;
+  border-radius: 999px;
   background: rgba(8, 11, 18, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #e8e4d8;
   font: inherit;
-  font-size: 13px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
   cursor: pointer;
   z-index: 300;
 }
 
 .u-help-btn:hover,
 .u-help-btn:focus-visible {
-  border-color: #e8c47a;
+  border-color: #e4572e;
   outline: none;
 }
 
 .u-help {
   position: absolute;
-  right: 16px;
-  bottom: 56px;
+  /* opens beside the CONTROLS button, clear of the vertical timeline
+     and of the shared bottom-right mode pill */
+  right: 108px;
+  bottom: 84px;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -376,7 +400,7 @@
 }
 
 .u-help b {
-  color: #e8c47a;
+  color: #e4572e;
   font-size: 9px;
   letter-spacing: 0.2em;
 }
@@ -416,7 +440,7 @@
 .uwin__kind {
   font-size: 8.5px;
   letter-spacing: 0.22em;
-  color: #e8c47a;
+  color: #e4572e;
 }
 
 .uwin__title {
@@ -446,7 +470,7 @@
 .uwin__close:hover,
 .uwin__close:focus-visible {
   color: #e8e4d8;
-  border-color: #e8c47a;
+  border-color: #e4572e;
   outline: none;
 }
 
@@ -459,11 +483,11 @@
   display: inline-block;
   margin-bottom: 8px;
   padding: 2px 7px;
-  border: 1px solid rgba(232, 196, 122, 0.4);
+  border: 1px solid rgba(228, 87, 46, 0.4);
   border-radius: 3px;
   font-size: 8.5px;
   letter-spacing: 0.14em;
-  color: #e8c47a;
+  color: #e4572e;
 }
 
 .uwin__blurb {
@@ -477,7 +501,7 @@
   margin: 0 0 6px;
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: rgba(232, 196, 122, 0.85);
+  color: rgba(228, 87, 46, 0.85);
 }
 
 .uwin__summary {
@@ -531,13 +555,13 @@
 .uwin__links a {
   font-size: 10.5px;
   letter-spacing: 0.06em;
-  color: #e8c47a;
+  color: #e4572e;
   text-decoration: none;
-  border-bottom: 1px solid rgba(232, 196, 122, 0.35);
+  border-bottom: 1px solid rgba(228, 87, 46, 0.35);
 }
 
 .uwin__links a:hover {
-  border-bottom-color: #e8c47a;
+  border-bottom-color: #e4572e;
 }
 
 .uwin__group {
@@ -572,7 +596,7 @@
 
 .uwin__chip:hover,
 .uwin__chip:focus-visible {
-  border-color: #e8c47a;
+  border-color: #e4572e;
   color: #f2eee2;
   outline: none;
 }
@@ -592,10 +616,10 @@
 
 .uwin__zoom {
   padding: 5px 11px;
-  background: rgba(232, 196, 122, 0.12);
-  border: 1px solid rgba(232, 196, 122, 0.45);
+  background: rgba(228, 87, 46, 0.12);
+  border: 1px solid rgba(228, 87, 46, 0.45);
   border-radius: 3px;
-  color: #e8c47a;
+  color: #e4572e;
   font: inherit;
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -604,7 +628,7 @@
 
 .uwin__zoom:hover,
 .uwin__zoom:focus-visible {
-  background: rgba(232, 196, 122, 0.2);
+  background: rgba(228, 87, 46, 0.2);
   outline: none;
 }
 
@@ -624,7 +648,12 @@
 /* ── mobile ── */
 @media (max-width: 860px) {
   .u-minimap {
-    display: none;
+    /* top-left, below the breadcrumb header, on every viewport */
+    display: block;
+    left: 12px;
+    top: 92px;
+    width: 104px;
+    height: 76px;
   }
 
   .u-crumbs {
@@ -654,23 +683,23 @@
 
   .u-timeline__track {
     inline-size: min(58vw, 320px);
-    block-size: 30px;
+    block-size: 44px;
   }
 
   .u-timeline__rail {
     left: 0;
     right: 0;
-    top: 50%;
+    top: calc(50% - 1.5px);
     bottom: auto;
     width: auto;
-    height: 1px;
+    height: 3px;
   }
 
   .u-timeline__fill {
     left: 0;
-    bottom: calc(50% - 0.5px);
+    bottom: calc(50% - 2px);
     width: var(--p, 100%);
-    height: 2px;
+    height: 4px;
   }
 
   .u-timeline__thumb {
@@ -687,12 +716,21 @@
     transform: translateX(-50%);
   }
 
+  .u-timeline__cap {
+    /* NOW is the right end of the horizontal track */
+    top: -16px;
+    right: 0;
+    bottom: auto;
+  }
+
   .u-help-btn {
-    bottom: 74px;
+    bottom: 84px;
   }
 
   .u-help {
-    bottom: 114px;
+    /* above the mobile timeline, clear of it and of the mode pill */
+    right: 12px;
+    bottom: 210px;
   }
 
   /* windows become bottom sheets; the most recent one is on top */

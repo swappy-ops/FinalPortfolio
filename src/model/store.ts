@@ -1,19 +1,20 @@
 /* Global cross-mode stores.
-   One selected portfolio entity + one timeline year, shared by Editorial,
+   One selected portfolio entity + one timeline year, shared by Biodata,
    RPG, Map and Universe. Selection survives full page loads via
    sessionStorage, so plain <a href> navigation between old routes keeps
    context too. */
 
 import { useSyncExternalStore } from "react";
 
-export type Mode = "universe" | "map" | "rpg" | "editorial";
+export type Mode = "universe" | "map" | "rpg" | "biodata";
 
 export const MODE_ROUTES: Record<Exclude<Mode, never>, string> = {
-  universe: "/universe",
+  universe: "/",
   map: "/map",
   rpg: "/rpg",
-  /* Editorial is the default entry point: "/" opens it, "/portfolio" is an alias. */
-  editorial: "/",
+  /* Biodata lives at /biodata ("/portfolio" is a legacy alias).
+     "/" is the Universe home — see modeFromPath in Shell. */
+  biodata: "/biodata",
 };
 
 /* ── selected entity ───────────────────────────────────────────────────── */

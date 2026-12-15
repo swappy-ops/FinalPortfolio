@@ -118,23 +118,28 @@ export function CharacterScreen({ inspect, setInspect }: ScreenProps) {
           <NodeRows ids={education.map((n) => n.id)} href="/about" />
         </Panel>
 
-        <Panel title="CURRENT INTERESTS">
-          <div className="r-tags">
-            {CHARACTER.interests.map((t) => (
-              <span key={t} className="r-tag">
-                {t}
-              </span>
-            ))}
-          </div>
-        </Panel>
-
-        <Panel title="AREAS OF EXPLORATION">
-          <div className="r-tags">
-            {CHARACTER.explorations.map((t) => (
-              <span key={t} className="r-tag">
-                {t}
-              </span>
-            ))}
+        <Panel title="INTERESTS & EXPLORATIONS" hint="current practice and open directions">
+          <div className="r-interest-groups">
+            <div className="r-interest-group">
+              <div className="r-label">CURRENT INTERESTS</div>
+              <div className="r-tags">
+                {CHARACTER.interests.map((t) => (
+                  <span key={t} className="r-tag">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="r-interest-group">
+              <div className="r-label">AREAS OF EXPLORATION</div>
+              <div className="r-tags">
+                {CHARACTER.explorations.map((t) => (
+                  <span key={t} className="r-tag">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </Panel>
 

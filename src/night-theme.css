@@ -61,10 +61,10 @@ body {
 .seg button:hover {
   color: var(--ink);
 }
-.seg button[aria-pressed="true"][data-lane="explore"] {
+.seg button[aria-pressed="true"][data-lane="personal"] {
   color: #0a1018;
 }
-.seg button[aria-pressed="true"][data-lane="getmade"] {
+.seg button[aria-pressed="true"][data-lane="work"] {
   color: #1b0d05;
 }
 
@@ -161,7 +161,7 @@ body {
 
 /* ── boxes: pools of light ─────────────────────────────────────────────── */
 
-.box .plate {
+.box .board-plate {
   fill: rgba(22, 19, 15, 0.9);
   stroke: rgba(255, 196, 128, 0.26);
   stroke-width: 1.2;
@@ -170,13 +170,13 @@ body {
     drop-shadow(0 0 26px rgba(255, 140, 60, 0.07));
   transition: fill 140ms ease, stroke 140ms ease, filter 220ms ease;
 }
-.box:hover .plate {
+.box:hover .board-plate {
   stroke: rgba(255, 207, 154, 0.8);
   filter:
     drop-shadow(0 0 14px rgba(255, 178, 96, 0.3))
     drop-shadow(0 0 40px rgba(255, 140, 60, 0.14));
 }
-.box.sel .plate {
+.box.sel .board-plate {
   stroke: var(--focus);
   stroke-width: 2.1;
   fill: rgba(44, 32, 19, 0.95);
@@ -184,14 +184,14 @@ body {
     drop-shadow(0 0 14px rgba(255, 178, 96, 0.45))
     drop-shadow(0 0 48px rgba(255, 140, 60, 0.24));
 }
-.box.focusnode .plate {
+.box.focusnode .board-plate {
   stroke: rgba(255, 207, 154, 0.72);
   stroke-width: 1.8;
   filter:
     drop-shadow(0 0 12px rgba(255, 178, 96, 0.3))
     drop-shadow(0 0 34px rgba(255, 140, 60, 0.16));
 }
-.box.dim .plate {
+.box.dim .board-plate {
   filter: none;
 }
 .box .badge,
@@ -206,7 +206,7 @@ body {
 .box.sel .knob {
   fill: var(--focus);
 }
-.box.piece .plate {
+.box.piece .board-plate {
   fill: rgba(30, 25, 19, 0.93);
 }
 

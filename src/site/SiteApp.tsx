@@ -72,7 +72,7 @@ function Views() {
         <RevealOnScroll path={path} />
         <main id="main" className="board-frame">
           <iframe src={`${import.meta.env.BASE_URL}archive.html`} title="Explorable board archive" />
-          <Link to="/" className="board-frame__back mono">← Back to the site</Link>
+          <Link to="/biodata" className="board-frame__back mono">← Back to the site</Link>
         </main>
       </>
     );
@@ -94,7 +94,7 @@ function Views() {
           <p className="eyebrow">404 / not in the archive</p>
           <h1>Nothing <em>here.</em></h1>
           <p>That page isn’t part of this archive. Nothing has been invented to fill the gap.</p>
-          <Link to="/" className="textlink">Home <LinkArrow /></Link>
+          <Link to="/biodata" className="textlink">Home <LinkArrow /></Link>
         </section>
       ) : <Home />;
   }

@@ -8,8 +8,8 @@ import type { View } from "../board/Board";
 export function TopBar(props: {
   crumbs: BoardNode[];
   onCrumb: (id: string) => void;
-  lens: "all" | "explore" | "getmade";
-  setLens: (l: "all" | "explore" | "getmade") => void;
+  lens: "all" | "personal" | "work";
+  setLens: (l: "all" | "personal" | "work") => void;
   query: string;
   setQuery: (q: string) => void;
   results: BoardNode[];
@@ -118,7 +118,11 @@ export function TopBar(props: {
                   onClick={() => choose(n.id)}
                 >
                   <div className="lane">
-                    {n.lens === "explore" ? "Explore" : n.lens === "getmade" ? "Get made" : "Shared"}
+                    {n.id === "writing" || n.id === "door-read" || n.id.startsWith("p-")
+                      ? "Work"
+                      : n.lens === "explore"
+                        ? "Personal"
+                        : "Work"}
                     {" · "}
                     {n.kind}
                   </div>
@@ -131,23 +135,32 @@ export function TopBar(props: {
         )}
       </div>
 
-      <div className="seg" role="group" aria-label="Lane filter">
-        <button aria-pressed={props.lens === "all"} onClick={() => props.setLens("all")}>
+      <div className="seg map-tabs" role="tablist" aria-label="Map side">
+        <button
+          role="tab"
+          aria-selected={props.lens === "all"}
+          aria-pressed={props.lens === "all"}
+          onClick={() => props.setLens("all")}
+        >
           All
         </button>
         <button
-          data-lane="explore"
-          aria-pressed={props.lens === "explore"}
-          onClick={() => props.setLens("explore")}
+          role="tab"
+          data-lane="personal"
+          aria-selected={props.lens === "personal"}
+          aria-pressed={props.lens === "personal"}
+          onClick={() => props.setLens("personal")}
         >
-          Explore
+          Personal
         </button>
         <button
-          data-lane="getmade"
-          aria-pressed={props.lens === "getmade"}
-          onClick={() => props.setLens("getmade")}
+          role="tab"
+          data-lane="work"
+          aria-selected={props.lens === "work"}
+          aria-pressed={props.lens === "work"}
+          onClick={() => props.setLens("work")}
         >
-          Get made
+          Work
         </button>
       </div>
 
@@ -220,15 +233,11 @@ export function Legend() {
       <div className="lanes">
         <span>
           <i style={{ background: "var(--explore)" }} />
-          Explore
+          Personal
         </span>
         <span>
           <i style={{ background: "var(--made)" }} />
-          Get made
-        </span>
-        <span>
-          <i style={{ background: "var(--shared)" }} />
-          Writing
+          Work + Writing
         </span>
       </div>
     </div>

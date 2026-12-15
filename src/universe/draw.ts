@@ -27,13 +27,16 @@ export interface DrawContext {
   hoverId: string | null;
   selectedId: string | null;
   chainSet: Set<string>;
+  relatedSet: Set<string>; // every entity related to the selection (CROSS_LINKS + entityCrossLinks)
   alphaOf: (b: Body) => number; // combined timeline+layer alpha, 0..1
   reducedMotion: boolean;
 }
 
 const TAU = Math.PI * 2;
 const INK = "232, 228, 216";
-const ACCENT = "232, 196, 122";
+/* Selection uses the site's Ember accent; hover stays distinct in Ember-hi. */
+const ACCENT = "228, 87, 46";
+const HOVER = "240, 122, 68";
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /* layer thresholds — the disclosure schedule. Overview: galaxies only.
@@ -284,7 +287,8 @@ function drawGalaxyLinks(d: DrawContext, hair: number): void {
   const a = L.galaxyLinks(d.cam.k);
   if (a <= 0.01) return;
   const { ctx, scene } = d;
-  ctx.strokeStyle = `rgba(${INK}, ${0.16 * a})`;
+  /* unrelated galaxy links recede while an entity is selected */
+  ctx.strokeStyle = `rgba(${INK}, ${0.16 * a * (d.selectedId ? 0.6 : 1)})`;
   ctx.lineWidth = hair;
   for (const l of scene.galaxyLinks) {
     const ga = scene.galaxies.get(l.a);
@@ -307,10 +311,13 @@ function drawBodyLinksStatic(d: DrawContext, hair: number): void {
   const a = Math.min(L.planets(d.cam.k), 0.35);
   if (a <= 0.01) return;
   const { ctx, scene } = d;
-  ctx.strokeStyle = `rgba(${INK}, ${a})`;
   ctx.lineWidth = hair;
   ctx.setLineDash([4 * hair, 4 * hair]);
   for (const l of scene.bodyLinks) {
+    /* links touching the selection are drawn by the animated selection pass;
+       all other links dim so the constellation reads clearly */
+    if (d.selectedId && (l.a === d.selectedId || l.b === d.selectedId)) continue;
+    ctx.strokeStyle = `rgba(${INK}, ${d.selectedId ? a * 0.45 : a})`;
     const ba = scene.bodiesById.get(l.a);
     const bb = scene.bodiesById.get(l.b);
     if (!ba || !bb) continue;
@@ -453,8 +460,13 @@ function drawPlanets(d: DrawContext, time: number): void {
     const pa = a * d.alphaOf(p);
     if (pa <= 0.01) continue;
     const screenR = p.drawR * cam.k;
-    const focused = d.chainSet.has(p.id) || d.hoverId === p.id || d.selectedId === p.id;
-    ctx.fillStyle = hsl(p.hue, focused ? 68 : 48, focused ? 70 : 60, focused ? Math.max(pa, 0.95) : 0.85 * pa);
+    const isSel = d.selectedId === p.id;
+    const isHover = d.hoverId === p.id;
+    const focused = d.chainSet.has(p.id) || isHover || isSel;
+    const tint = isSel ? ACCENT : isHover ? HOVER : null;
+    ctx.fillStyle = tint
+      ? `rgba(${tint}, ${Math.max(pa, 0.95)})`
+      : hsl(p.hue, focused ? 68 : 48, focused ? 70 : 60, focused ? Math.max(pa, 0.95) : 0.85 * pa);
     if (screenR < 2.4) {
       ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
     } else if (screenR < 5) {
@@ -507,9 +519,14 @@ function drawPieces(d: DrawContext): void {
   for (const p of scene.pieces) {
     const pa = a * d.alphaOf(p);
     if (pa <= 0.01) continue;
-    const isSel = d.selectedId === p.id || d.hoverId === p.id;
-    ctx.fillStyle = isSel ? `rgba(${ACCENT}, ${pa})` : `rgba(214, 208, 188, ${0.62 * pa})`;
-    const s = p.bright || isSel ? 4 : 3;
+    const isSel = d.selectedId === p.id;
+    const isHover = d.hoverId === p.id;
+    ctx.fillStyle = isSel
+      ? `rgba(${ACCENT}, ${pa})`
+      : isHover
+        ? `rgba(${HOVER}, ${pa})`
+        : `rgba(214, 208, 188, ${0.62 * pa})`;
+    const s = p.bright || isSel || isHover ? 4 : 3;
     ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
   }
   void cam;
@@ -534,25 +551,23 @@ function drawBeacons(d: DrawContext, time: number): void {
   }
 }
 
-/* selection: relationships animate — marching dashes toward related bodies */
+/* selection: relationships animate — marching dashes toward every related
+   entity from CROSS_LINKS / entityCrossLinks (not only planet-level links) */
 function drawSelectionRelations(d: DrawContext, hair: number, time: number): void {
-  const { ctx, scene, selectedId } = d;
+  const { ctx, scene, selectedId, relatedSet } = d;
   if (!selectedId) return;
   const sel = scene.bodiesById.get(selectedId);
   if (!sel) return;
-  const related = new Set<string>();
-  for (const l of scene.bodyLinks) {
-    if (l.a === selectedId) related.add(l.b);
-    if (l.b === selectedId) related.add(l.a);
-  }
-  if (!related.size) return;
+  if (!relatedSet.size) return;
   ctx.strokeStyle = `rgba(${ACCENT}, 0.8)`;
   ctx.lineWidth = Math.max(hair, 1.1 / d.cam.k);
   ctx.setLineDash([7 / d.cam.k, 6 / d.cam.k]);
   ctx.lineDashOffset = d.reducedMotion ? 0 : -(time / 40) / d.cam.k;
-  for (const id of related) {
+  for (const id of relatedSet) {
     const b = scene.bodiesById.get(id);
-    if (!b) continue;
+    if (!b || b === sel) continue;
+    ctx.strokeStyle = `rgba(${ACCENT}, 0.8)`;
+    ctx.setLineDash([7 / d.cam.k, 6 / d.cam.k]);
     ctx.beginPath();
     ctx.moveTo(sel.x, sel.y);
     ctx.lineTo(b.x, b.y);
@@ -601,7 +616,10 @@ function drawLabels(d: DrawContext): void {
     if (a <= 0.02) return;
     const [sx, sy] = worldToScreen(d, b.x, b.y);
     if (sx < -80 || sy < -30 || sx > d.w + 80 || sy > d.h + 30) return;
-    const isHot = d.hoverId === b.id || d.selectedId === b.id;
+    const isSel = d.selectedId === b.id;
+    const isHover = d.hoverId === b.id;
+    const isHot = isHover || isSel;
+    const hotColor = isSel ? ACCENT : HOVER;
     ctx.font = `${size}px "JetBrains Mono", ui-monospace, monospace`;
     const text = b.label.toUpperCase();
     const tw = ctx.measureText(text).width;
@@ -614,7 +632,7 @@ function drawLabels(d: DrawContext): void {
         if (rect.x1 < p.x2 + 3 && rect.x2 > p.x1 - 3 && rect.y1 < p.y2 + 2 && rect.y2 > p.y1 - 2) return false;
       }
       placed.push(rect);
-      ctx.fillStyle = isHot ? `rgba(${ACCENT}, ${a})` : `rgba(${INK}, ${dim * a})`;
+      ctx.fillStyle = isHot ? `rgba(${hotColor}, ${a})` : `rgba(${INK}, ${dim * a})`;
       ctx.textAlign = left ? "right" : "left";
       ctx.fillText(text, left ? sx - gap : sx + gap, sy);
       ctx.textAlign = "left";
@@ -623,7 +641,7 @@ function drawLabels(d: DrawContext): void {
     if (isHot) {
       /* the hovered/selected label always shows */
       const flip = sx + gap + tw > d.w - 6;
-      ctx.fillStyle = `rgba(${ACCENT}, ${a})`;
+      ctx.fillStyle = `rgba(${hotColor}, ${a})`;
       ctx.textAlign = flip ? "right" : "left";
       ctx.fillText(text, flip ? sx - gap : sx + gap, sy);
       ctx.textAlign = "left";

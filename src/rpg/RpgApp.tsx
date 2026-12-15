@@ -1,6 +1,6 @@
 /* RPG shell — menu-bar navigation, keyboard support, screen routing.
-   Owns "/rpg/*" (the character sheet lives at "/rpg"). The editorial
-   portfolio is the default entry at "/" (alias "/portfolio"). */
+   Owns "/rpg/*" (the character sheet lives at "/rpg"). "/" is the
+   Universe home; "/biodata" is the Biodata portfolio. */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ALL_ITEMS, CATEGORY_LABEL, CHARACTER, ITEM_MAP, itemsByCategory } from "./rpg-data";
@@ -18,25 +18,36 @@ import { Icon } from "./ui";
 import { entityIdForRpgItem } from "../model/registry";
 import { setSelection, stripBase, withBase } from "../model/store";
 
+/* Public screen order. The Journal remains a resolvable source-backed route,
+   but it is not part of the primary tab bar. */
 const SCREENS = [
   { key: "character", label: "CHARACTER", route: "/rpg", note: "the character sheet" },
-  { key: "inventory", label: "INVENTORY", route: "/rpg/inventory", note: "projects · equipment · artefacts" },
-  { key: "equipment", label: "EQUIPMENT", route: "/rpg/equipment", note: "the recorded loadout" },
+  { key: "inventory", label: "INVENTORY", route: "/rpg/inventory", note: "projects · experiences · abilities · equipment" },
   { key: "skills", label: "SKILLS", route: "/rpg/skills", note: "the skill tree" },
+  { key: "equipment", label: "EQUIPMENT", route: "/rpg/equipment", note: "the recorded loadout" },
   { key: "quests", label: "QUEST LOG", route: "/rpg/quests", note: "education · roles · practice" },
-  { key: "journal", label: "JOURNAL", route: "/rpg/journal", note: "the Daybook, 66 pieces" },
   { key: "settings", label: "SETTINGS", route: "/rpg/settings", note: "interface options" },
 ] as const;
 
-type ScreenKey = (typeof SCREENS)[number]["key"];
+const HIDDEN_SCREEN = {
+  key: "journal",
+  label: "JOURNAL",
+  route: "/rpg/journal",
+  note: "the Daybook, 66 pieces",
+} as const;
+
+const ALL_SCREENS = [...SCREENS, HIDDEN_SCREEN] as const;
+
+type PublicScreenKey = (typeof SCREENS)[number]["key"];
+type ScreenKey = PublicScreenKey | (typeof HIDDEN_SCREEN)["key"];
 
 function routeToScreen(pathname: string): ScreenKey {
   const p = stripBase(pathname).replace(/\/+$/, "") || "/";
-  const hit = SCREENS.find((s) => s.route === p);
+  const hit = ALL_SCREENS.find((s) => s.route === p);
   if (hit) return hit.key;
   if (p.startsWith("/rpg/")) {
     const rest = p.slice(5).split("/")[0];
-    const hit2 = SCREENS.find((s) => s.key === rest);
+    const hit2 = ALL_SCREENS.find((s) => s.key === rest);
     if (hit2) return hit2.key;
   }
   return "character";
@@ -83,7 +94,7 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
     }
   }, []);
 
-  const navigate = useCallback((key: ScreenKey) => {
+  const navigate = useCallback((key: PublicScreenKey) => {
     const target = SCREENS.find((s) => s.key === key)!;
     setScreen(key);
     setInspect(null);
@@ -102,7 +113,7 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  /* global keyboard: Esc closes inspection · 1–7 switch screens */
+  /* global keyboard: Esc closes inspection · 1–6 switch public screens */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -125,7 +136,7 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
 
   /* document title per screen */
   useEffect(() => {
-    const s = SCREENS.find((x) => x.key === screen)!;
+    const s = ALL_SCREENS.find((x) => x.key === screen)!;
     document.title = `${CHARACTER.name} — ${s.label} · RPG Portfolio`;
   }, [screen]);
 
@@ -133,7 +144,7 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
     () => Object.fromEntries((Object.keys(CATEGORY_LABEL) as (keyof typeof CATEGORY_LABEL)[]).map((c) => [c, itemsByCategory(c).length])),
     [],
   );
-  const current = SCREENS.find((s) => s.key === screen)!;
+  const current = ALL_SCREENS.find((s) => s.key === screen)!;
 
   return (
     <div
@@ -180,10 +191,6 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
               </button>
             ))}
           </nav>
-
-          <a className="rpg-exit" href={withBase("/")} title="Leave the RPG interface">
-            ⏻ EDITORIAL
-          </a>
         </div>
       </header>
 
@@ -193,8 +200,8 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
         <span className="r-screenhead__note">{current.note}</span>
         {screen === "inventory" && (
           <span className="r-screenhead__note">
-            · {ALL_ITEMS.length} items across 5 categories ({counts.projects} projects · {counts.equipment} equipment ·{" "}
-            {counts.artefacts} artefacts · {counts.experiences} experiences · {counts.abilities} abilities)
+            · {ALL_ITEMS.length} items across 4 categories ({counts.projects} projects · {counts.experiences} experiences ·{" "}
+            {counts.abilities} abilities · {counts.equipment} equipment · {counts.artefacts} artefacts grouped under projects)
           </span>
         )}
       </div>
@@ -213,7 +220,7 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
       {/* ── status bar ── */}
       <footer className="r-status">
         <span>
-          <span className="r-status__key">1–7</span> screens
+          <span className="r-status__key">1–6</span> screens
         </span>
         <span>
           <span className="r-status__key">↑↓←→</span> move

@@ -55,6 +55,24 @@ const TAU = Math.PI * 2;
 const GALAXY_RING = 1280;
 const BEACON_RING = 1820;
 
+/* Explicit, deterministic galaxy slots replace the old seeded ring jitter.
+   WORK domains sit in the TOP half (negative y), PERSONAL domains in the
+   BOTTOM half (positive y). Angles are degrees on the galaxy ring; the
+   beacons keep their own outer ring and are untouched. The slots are also
+   spread far enough apart that no galaxy label is swallowed by a
+   neighbour's label (the renderer drops a label it cannot place). */
+const GALAXY_SLOTS: Record<string, number> = {
+  // work — top half
+  "galaxy-amity": -160,
+  "galaxy-edc": -115,
+  "galaxy-work": -70,
+  "galaxy-products": -25,
+  // personal — bottom half
+  "galaxy-research": 35,
+  "galaxy-creative": 85,
+  "galaxy-writing": 145,
+};
+
 export function buildScene(): Scene {
   const rand = mulberry32(20261210);
   const bodiesById = new Map<string, Body>();
@@ -85,9 +103,9 @@ export function buildScene(): Scene {
     hue: 210,
   });
 
-  const galaxyCount = GALAXIES.length;
-  GALAXIES.forEach((g, gi) => {
-    const angle = (-90 + (360 / galaxyCount) * gi + (rand() - 0.5) * 14) * (Math.PI / 180);
+  GALAXIES.forEach((g) => {
+    const slot = GALAXY_SLOTS[g.id];
+    const angle = (slot ?? -90) * (Math.PI / 180);
     const gx = Math.cos(angle) * GALAXY_RING;
     const gy = Math.sin(angle) * GALAXY_RING * 0.92; // slight ellipse
     const galaxy = put({

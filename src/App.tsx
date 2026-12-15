@@ -4,10 +4,10 @@ import { PROPOSED_SERVICES } from "./data/services";
 import type { BoardNode } from "./data/types";
 import { CROSS_LINKS } from "./data/links";
 import { buildLayout, focusChain, visibleSet, type Box, type Layout } from "./board/layout";
-import { project } from "./board/iso";
 import Board, { type View } from "./board/Board";
 import { Floaters, Legend, Minimap, TopBar } from "./ui/Chrome";
 import DetailPanel from "./ui/Sheet";
+import WritingPanel from "./ui/WritingPanel";
 import { Contact, Landing, Reader } from "./ui/Overlays";
 
 /* ── two boards: public, and public + internal proposal nodes ─────────── */
@@ -61,7 +61,10 @@ export default function App({
 
   const [selected, setSelected] = useState<string | null>(initialSelected);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
-  const [lens, setLens] = useState<"all" | "explore" | "getmade">("all");
+  const [lens, setLens] = useState<"all" | "personal" | "work">(() =>
+    window.matchMedia("(max-width: 860px)").matches ? "personal" : "all",
+  );
+  const [expandedWriting, setExpandedWriting] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
   const [smooth, setSmooth] = useState(true);
@@ -88,8 +91,20 @@ export default function App({
 
   const mobile = vp.w <= 860;
   const sheetOpen = Boolean(selected) && !reader && !contact.open;
-  const insetR = !mobile && sheetOpen ? Math.min(430, vp.w * 0.92) : 0;
-  const insetB = mobile && sheetOpen ? vp.h * 0.46 : 0;
+  const insetR = !mobile
+    ? expandedWriting
+      ? Math.min(720, vp.w * 0.58)
+      : sheetOpen
+        ? Math.min(430, vp.w * 0.92)
+        : 0
+    : 0;
+  const insetB = mobile
+    ? expandedWriting
+      ? vp.h * 0.48
+      : sheetOpen
+        ? vp.h * 0.46
+        : 0
+    : 0;
 
   /* ── fitting ─────────────────────────────────────────────────────────── */
 
@@ -98,20 +113,20 @@ export default function App({
       ids: string[],
       smoothFit = true,
       maxK = 1.7,
-      opts?: { minK?: number; anchorId?: string },
+      opts?: { minK?: number; anchorId?: string | null },
     ) => {
       const bs = ids.map((id) => layout.boxes.get(id)).filter((b): b is Box => Boolean(b));
       if (!bs.length) return;
-      // Frame the projected footprints, not the raw tree coordinates.
+      // The SVG renders raw world coordinates; frame those exact footprints.
       const corners = bs.flatMap((b) => [
-        project(b.x - b.w / 2, b.y - b.h / 2),
-        project(b.x + b.w / 2, b.y - b.h / 2),
-        project(b.x + b.w / 2, b.y + b.h / 2),
-        project(b.x - b.w / 2, b.y + b.h / 2),
+        { x: b.x - b.w / 2, y: b.y - b.h / 2 },
+        { x: b.x + b.w / 2, y: b.y - b.h / 2 },
+        { x: b.x + b.w / 2, y: b.y + b.h / 2 },
+        { x: b.x - b.w / 2, y: b.y + b.h / 2 },
       ]);
       const minX = Math.min(...corners.map((p) => p.x));
       const maxX = Math.max(...corners.map((p) => p.x));
-      const minY = Math.min(...corners.map((p) => p.y)) - 80; // buildings + lamps
+      const minY = Math.min(...corners.map((p) => p.y)) - 52; // side labels + breathing room
       const maxY = Math.max(...corners.map((p) => p.y));
       const pad = 60;
       const availW = Math.max(220, vp.w - insetR - pad * 2);
@@ -124,8 +139,13 @@ export default function App({
       const k = clampK(Math.max(opts?.minK ?? 0, rawK));
       // When the fit is forced above overview scale, centre the focus node —
       // otherwise narrow screens land on empty space between branches.
-      const anchor = k > rawK ? layout.boxes.get(opts?.anchorId ?? ids[0]) : undefined;
-      const anchorPt = anchor ? project(anchor.x, anchor.y) : null;
+      const anchor =
+        k > rawK
+          ? opts?.anchorId === null
+            ? undefined
+            : layout.boxes.get(opts?.anchorId ?? ids[0])
+          : undefined;
+      const anchorPt = anchor ? { x: anchor.x, y: anchor.y } : null;
       const cx = anchorPt ? anchorPt.x : (minX + maxX) / 2;
       const cy = anchorPt ? anchorPt.y - 30 : (minY + maxY) / 2;
       setSmooth(smoothFit);
@@ -152,12 +172,22 @@ export default function App({
     [layout],
   );
 
-  /* refit when the focus level, panel or viewport changes */
+  const sideOverviewIds = useMemo(() => {
+    if (lens === "all") return [];
+    return [...layout.boxes.values()]
+      .filter((box) => box.side === lens && box.parentId === "root")
+      .map((box) => box.id);
+  }, [layout, lens]);
+
+  /* refit when the focus level, side, panel or viewport changes */
   useEffect(() => {
     if (landing === "show") return;
-    fitIds(focusIdsOf(focus), true, 1.7, mobile ? { minK: 0.58, anchorId: focus } : undefined);
+    const sideOverview = lens !== "all" && focus === "root";
+    const targets = sideOverview ? sideOverviewIds : focusIdsOf(focus);
+    const anchorId = sideOverview ? null : focus;
+    fitIds(targets, true, 1.7, mobile ? { minK: 0.58, anchorId } : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus, insetR, insetB, vp.w, vp.h, layout, landing, mobile]);
+  }, [focus, lens, sideOverviewIds, insetR, insetB, vp.w, vp.h, layout, landing, mobile]);
 
   /* landing shows the whole top level of the board, dimmed */
   useEffect(() => {
@@ -176,6 +206,15 @@ export default function App({
       setSelected(null);
     }
   }, [layout, focus]);
+
+  /* A selection restored from another mode returns with its parent in view. */
+  useEffect(() => {
+    if (!initialSelected || !layout.boxes.has(initialSelected)) return;
+    const parent = layout.parents.get(initialSelected);
+    if (parent && parent !== "root") {
+      setNav({ stack: ["root", parent], idx: 1 });
+    }
+  }, [initialSelected, layout]);
 
   /* ── navigation ──────────────────────────────────────────────────────── */
 
@@ -197,15 +236,39 @@ export default function App({
     }
   }, [layout, focus, navigate]);
 
+  const closeWriting = useCallback(() => {
+    const sourceId = expandedWriting;
+    setExpandedWriting(null);
+    if (sourceId) {
+      window.requestAnimationFrame(() => {
+        document.getElementById(`box-${sourceId}`)?.focus();
+      });
+    }
+  }, [expandedWriting]);
+
+  const handleEscape = useCallback(() => {
+    if (expandedWriting) {
+      closeWriting();
+      return;
+    }
+    goUp();
+  }, [expandedWriting, closeWriting, goUp]);
+
   const openNode = useCallback(
     (id: string) => {
       if (!layout.boxes.has(id)) return;
+      const side = layout.boxes.get(id)?.side;
+      if (side === "personal" || side === "work") setLens(side);
       setSelected(id);
       navigate(id);
       if (layout.nodeIndex.get(id)?.kind === "piece") setReader(id);
     },
     [layout, navigate],
   );
+
+  const handleWritingDoubleClick = useCallback((id: string) => {
+    setExpandedWriting((current) => (current === id ? null : id));
+  }, []);
 
   const goHome = useCallback(() => {
     setSelected(null);
@@ -225,7 +288,8 @@ export default function App({
     const q = query.trim().toLowerCase();
     for (const [id, n] of layout.nodeIndex) {
       if (n.internal && !internal) continue;
-      if (lens !== "all" && n.lens !== lens && n.lens !== "shared") out.add(id);
+      const side = layout.boxes.get(id)?.side;
+      if (lens !== "all" && side !== lens && side !== "root") out.add(id);
       if (q) {
         const hay = `${n.title} ${n.peek} ${n.badge ?? ""} ${n.date ?? ""}`.toLowerCase();
         if (!hay.includes(q)) out.add(id);
@@ -314,9 +378,8 @@ export default function App({
 
   const jump = useCallback(
     (wx: number, wy: number) => {
-      const p = project(wx, wy);
       setSmooth(true);
-      setView({ ...view, x: vp.w / 2 - p.x * view.k, y: vp.h / 2 - p.y * view.k });
+      setView({ ...view, x: vp.w / 2 - wx * view.k, y: vp.h / 2 - wy * view.k });
     },
     [view, vp.w, vp.h],
   );
@@ -343,7 +406,7 @@ export default function App({
       const t = e.target as HTMLElement | null;
       const typing =
         t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
-      if (typing) return;
+      if (typing || e.defaultPrevented) return;
 
       if (landing !== "gone") {
         dismissLanding();
@@ -352,6 +415,11 @@ export default function App({
       if (e.key === "/") {
         e.preventDefault();
         document.querySelector<HTMLInputElement>(".search input")?.focus();
+        return;
+      }
+      if (e.key === "Escape" && expandedWriting) {
+        e.preventDefault();
+        closeWriting();
         return;
       }
       if (reader) {
@@ -390,7 +458,7 @@ export default function App({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [landing, reader, contact.open, selected, dismissLanding, goUp, goHome, fitIds, layout, zoomBy]);
+  }, [landing, reader, contact.open, selected, expandedWriting, dismissLanding, closeWriting, goUp, goHome, fitIds, layout, zoomBy]);
 
   /* ── hover peek ──────────────────────────────────────────────────────── */
 
@@ -414,7 +482,7 @@ export default function App({
   const statusText = [
     crumbs.length > 0 ? crumbs[crumbs.length - 1].title : "Board",
     `${visible.size} shown`,
-    lens === "all" ? null : lens === "explore" ? "Explore lane" : "Get-made lane",
+    lens === "all" ? null : lens === "personal" ? "Personal side" : "Work side",
     query.trim() ? `filter: “${query.trim()}”` : null,
     "drag to pan · scroll to zoom · / to search",
   ]
@@ -422,7 +490,7 @@ export default function App({
     .join("  ·  ");
 
   return (
-    <div className="shell">
+    <div className="shell map-shell">
       <TopBar
         crumbs={crumbs}
         onCrumb={(id) => {
@@ -430,7 +498,10 @@ export default function App({
           navigate(id);
         }}
         lens={lens}
-        setLens={setLens}
+        setLens={(next) => {
+          setLens(next);
+          setNav({ stack: ["root"], idx: 0 });
+        }}
         query={query}
         setQuery={setQuery}
         results={results}
@@ -466,6 +537,8 @@ export default function App({
           onSelect={setSelected}
           onHover={onHover}
           onViewChange={onViewChange}
+          onWritingDoubleClick={handleWritingDoubleClick}
+          onEscape={handleEscape}
         />
 
         {hover && hoverNode && landing === "gone" && (
@@ -495,6 +568,18 @@ export default function App({
             onClose={() => setSelected(null)}
             onOpenReader={(id) => setReader(id)}
             onOpenContact={(prefill) => setContact({ open: true, prefill })}
+          />
+        )}
+
+        {expandedWriting && (
+          <WritingPanel
+            focusId={expandedWriting === "writing" ? null : expandedWriting}
+            onClose={closeWriting}
+            onOpenPiece={(id) => {
+              setSelected(id);
+              setExpandedWriting(null);
+              setReader(id);
+            }}
           />
         )}
 

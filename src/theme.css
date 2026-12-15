@@ -7,3 +7,4 @@
 @layer base, night;
 @import "./styles.css" layer(base);
 @import "./night-theme.css" layer(night);
+@import "./board/board.css";

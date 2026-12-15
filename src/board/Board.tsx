@@ -14,16 +14,18 @@ interface Props {
   visible: Set<string>;
   focus: string;
   selected: string | null;
-  lens: "all" | "explore" | "getmade";
+  lens: "all" | "personal" | "work";
   view: View;
   smooth: boolean;
   dimIds: Set<string>;
   crossEdges: { d: string; key: string }[];
   onNavigate: (id: string) => void;
   onActivate: (id: string) => void;
-  onSelect: (id: string) => void;
+  onSelect: (id: string | null) => void;
   onHover: (id: string | null, sx: number, sy: number) => void;
   onViewChange: (v: View, smooth: boolean) => void;
+  onWritingDoubleClick: (id: string) => void;
+  onEscape: (id: string) => void;
 }
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
@@ -49,14 +51,11 @@ function wrapText(text: string, maxChars: number, maxLines: number): string[] {
   return lines.length ? lines : [""];
 }
 
-const laneOf = (n: BoardNode): "explore" | "getmade" | "shared" =>
-  n.lens === "explore" ? "explore" : n.lens === "getmade" ? "getmade" : "shared";
-
-const LANE_VAR: Record<string, string> = {
-  explore: "var(--explore)",
-  getmade: "var(--made)",
-  shared: "var(--shared)",
-};
+const SIDE_VAR = {
+  personal: "var(--explore)",
+  work: "var(--made)",
+  root: "var(--focus)",
+} as const;
 
 function pickDirection(
   layout: Layout,
@@ -98,6 +97,8 @@ interface ShapeProps {
   onHover: (id: string | null, sx: number, sy: number) => void;
   onMoveKey: (id: string, dx: number, dy: number) => void;
   onUpKey: (id: string) => void;
+  onWritingDoubleClick: (id: string) => void;
+  onEscape: (id: string) => void;
 }
 
 const BoxShape = React.memo(function BoxShape({
@@ -111,10 +112,20 @@ const BoxShape = React.memo(function BoxShape({
   onHover,
   onMoveKey,
   onUpKey,
+  onWritingDoubleClick,
+  onEscape,
 }: ShapeProps) {
   const { x, y, w, h, dir } = box;
-  const lane = laneOf(node);
+  const side = box.side;
   const kids = node.children?.length ?? 0;
+  const clickTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (clickTimer.current !== null) window.clearTimeout(clickTimer.current);
+    },
+    [],
+  );
 
   const maxChars = Math.max(8, Math.floor((w - 18) / 8.4));
   const lines = wrapText(node.title, maxChars, node.kind === "root" ? 1 : 2);
@@ -133,6 +144,7 @@ const BoxShape = React.memo(function BoxShape({
   if (node.proposed) classes.push("proposed");
   if (dim) classes.push("dim");
   if (lit) classes.push("lit", `lit-${lit}`);
+  classes.push(`side-${side}`);
   if (selected === node.id) classes.push("sel");
   if (focus === node.id) classes.push("focusnode");
 
@@ -161,9 +173,41 @@ const BoxShape = React.memo(function BoxShape({
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onActivate(node.id);
-    } else if (e.key === "Backspace" || e.key === "Escape") {
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      onEscape(node.id);
+    } else if (e.key === "Backspace") {
       e.preventDefault();
       onUpKey(node.id);
+    }
+  };
+
+  const handleClick = (event: React.MouseEvent) => {
+    const isWriting = node.kind === "piece" || node.id === "writing" || node.id === "door-read";
+    if (!isWriting) {
+      onActivate(node.id);
+      return;
+    }
+
+    /* Writing has two distinct intentions: one click opens the node, while
+       a double click expands the Writing container. Delaying the first
+       action keeps the second click on the same box. */
+    if (clickTimer.current !== null) window.clearTimeout(clickTimer.current);
+    if (event.detail > 1) {
+      clickTimer.current = null;
+      return;
+    }
+    clickTimer.current = window.setTimeout(() => {
+      clickTimer.current = null;
+      onActivate(node.id);
+    }, 260);
+  };
+
+  const handleDoubleClick = (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (node.kind === "piece" || node.id === "writing" || node.id === "door-read") {
+      onWritingDoubleClick(node.id);
     }
   };
 
@@ -171,18 +215,21 @@ const BoxShape = React.memo(function BoxShape({
     <g
       id={`box-${node.id}`}
       className={classes.join(" ").trim()}
+      data-side={side}
+      data-node-id={node.id}
       transform={`translate(${x} ${y})`}
       role="button"
       tabIndex={0}
       aria-label={label}
       aria-current={focus === node.id ? "true" : undefined}
-      onClick={() => onActivate(node.id)}
+      onClick={handleClick}
+      onDoubleClick={handleDoubleClick}
       onKeyDown={onKeyDown}
       onPointerEnter={(e) => onHover(node.id, e.clientX, e.clientY)}
       onPointerLeave={() => onHover(null, 0, 0)}
     >
       <title>{label}</title>
-      <rect className="plate" x={-w / 2} y={-h / 2} width={w} height={h} rx={4} />
+      <rect className="board-plate" x={-w / 2} y={-h / 2} width={w} height={h} rx={4} />
       <rect
         className="accent"
         x={-w / 2 + 1.5}
@@ -190,7 +237,7 @@ const BoxShape = React.memo(function BoxShape({
         width={3.5}
         height={h - 3}
         rx={1.75}
-        fill={LANE_VAR[lane]}
+        fill={SIDE_VAR[side]}
         opacity={dim ? 0.3 : 1}
       />
       {lines.map((ln, i) => (
@@ -260,6 +307,8 @@ export default function Board({
   onSelect,
   onHover,
   onViewChange,
+  onWritingDoubleClick,
+  onEscape,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -367,13 +416,13 @@ export default function Board({
   const nodeIndex = layout.nodeIndex;
 
   const edgeClass = (e: TreeEdge): string => {
-    const b = nodeIndex.get(e.to);
-    if (!b) return "edge";
+    const toBox = layout.boxes.get(e.to);
+    const fromBox = layout.boxes.get(e.from);
+    if (!toBox || !fromBox) return "edge";
     const cls = ["edge"];
     if (focus === e.from || focus === e.to) cls.push("on");
     if (lens !== "all") {
-      const lane = laneOf(b);
-      if (lane === lens || lane === "shared") cls.push(`lit-${lane}`);
+      if (toBox.side === lens || fromBox.side === lens) cls.push(`lit-${lens}`);
       else cls.push("dim");
     }
     if (dimIds.has(e.from) || dimIds.has(e.to)) cls.push("dim");
@@ -412,7 +461,53 @@ export default function Board({
   const onBackgroundClick = (e: React.MouseEvent) => {
     if (moved.current) return;
     const target = e.target as SVGElement;
-    if (target.getAttribute?.("data-bg") === "1") onSelect("");
+    if (target.getAttribute?.("data-bg") === "1") onSelect(null);
+  };
+
+  const personalNodes = [...visible].filter((id) => layout.boxes.get(id)?.side === "personal");
+  const workNodes = [...visible].filter((id) => layout.boxes.get(id)?.side === "work");
+  const rootNodes = [...visible].filter((id) => layout.boxes.get(id)?.side === "root");
+
+  const personalLabel = personalNodes
+    .map((id) => layout.boxes.get(id))
+    .filter((box): box is Box => Boolean(box));
+  const workLabel = workNodes
+    .map((id) => layout.boxes.get(id))
+    .filter((box): box is Box => Boolean(box));
+  const personalLabelBox = personalLabel.length
+    ? {
+        x: Math.min(...personalLabel.map((b) => b.x - b.w / 2)),
+        y: Math.min(...personalLabel.map((b) => b.y - b.h / 2)) - 28,
+      }
+    : null;
+  const workLabelBox = workLabel.length
+    ? {
+        x: Math.max(...workLabel.map((b) => b.x + b.w / 2)),
+        y: Math.min(...workLabel.map((b) => b.y - b.h / 2)) - 28,
+      }
+    : null;
+
+  const renderNode = (id: string) => {
+    const box = layout.boxes.get(id);
+    const node = nodeIndex.get(id);
+    if (!box || !node) return null;
+    return (
+      <BoxShape
+        key={id}
+        box={box}
+        node={node}
+        focus={focus}
+        selected={selected}
+        dim={dimIds.has(id)}
+        lit={lens !== "all" && box.side === lens ? box.side : null}
+        onActivate={handleActivate}
+        onHover={onHover}
+        onMoveKey={handleMoveKey}
+        onUpKey={handleUpKey}
+        onWritingDoubleClick={onWritingDoubleClick}
+        onEscape={onEscape}
+      />
+    );
   };
 
   return (
@@ -444,27 +539,35 @@ export default function Board({
             <path key={c.key} className="xedge" d={c.d} />
           ))}
         </g>
-        <g>
-          {[...visible].map((id) => {
-            const box = layout.boxes.get(id);
-            const node = nodeIndex.get(id);
-            if (!box || !node) return null;
-            return (
-              <BoxShape
-                key={id}
-                box={box}
-                node={node}
-                focus={focus}
-                selected={selected}
-                dim={dimIds.has(id)}
-                lit={lens !== "all" && (node.lens === lens || node.lens === "shared") ? node.lens : null}
-                onActivate={handleActivate}
-                onHover={onHover}
-                onMoveKey={handleMoveKey}
-                onUpKey={handleUpKey}
-              />
-            );
-          })}
+        {focus === "root" && personalLabelBox && workLabelBox && (
+          <g className="board-side-labels" aria-hidden="true">
+            <g className={`board-side-label board-side-label--personal${lens === "work" ? " is-dim" : ""}`}>
+              <text x={personalLabelBox.x} y={personalLabelBox.y}>PERSONAL</text>
+              <text className="board-side-label__sub" x={personalLabelBox.x} y={personalLabelBox.y + 17}>
+                EXPLORE
+              </text>
+            </g>
+            <g className={`board-side-label board-side-label--work${lens === "personal" ? " is-dim" : ""}`}>
+              <text x={workLabelBox.x} y={workLabelBox.y} textAnchor="end">WORK</text>
+              <text
+                className="board-side-label__sub"
+                x={workLabelBox.x}
+                y={workLabelBox.y + 17}
+                textAnchor="end"
+              >
+                GET MADE + WRITING
+              </text>
+            </g>
+          </g>
+        )}
+        <g className="board-side board-side--personal" data-side="personal">
+          {personalNodes.map(renderNode)}
+        </g>
+        <g className="board-side board-side--work" data-side="work">
+          {workNodes.map(renderNode)}
+        </g>
+        <g className="board-side board-side--root" data-side="root">
+          {rootNodes.map(renderNode)}
         </g>
       </g>
     </svg>

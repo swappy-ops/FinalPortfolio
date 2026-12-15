@@ -69,7 +69,33 @@ export const CATEGORY_NOTE: Record<string, string> = {
   "Creative Practice": "Sound, spoken word and immersive work. Source texts stay attached to the builds they fed.",
 };
 
-const PROJECT_CHAPTERS = ["products", "creative", "research", "college"];
+/* Public shelf labels keep the archive's chapter names behind the scenes
+   while giving every Biodata view the same four-part vocabulary. */
+export const CATEGORY_LABEL: Record<string, string> = {
+  "Products & Systems": "Projects",
+  "College & Community": "College",
+  "Research & Community": "Research & Community",
+  "Creative Practice": "Creative",
+};
+
+export const CATEGORY_KEY: Record<string, string> = {
+  "Products & Systems": "projects",
+  "College & Community": "college",
+  "Research & Community": "research-community",
+  "Creative Practice": "creative",
+};
+
+export function categoryLabel(category: string): string {
+  return CATEGORY_LABEL[category] ?? category;
+}
+
+export function categoryKey(category: string): string {
+  return CATEGORY_KEY[category] ?? category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+/* Public Biodata shelf order. The archive's internal chapter ids stay
+   stable; only their presentation order changes. */
+const PROJECT_CHAPTERS = ["products", "college", "research", "creative"];
 
 const FEATURED = new Set([
   "workgraph",
@@ -226,6 +252,7 @@ function relatedFor(node: BoardNode): Related[] {
   return out;
 }
 
+
 /* What each screenshot actually is — labelled honestly in the caption
    (live demo vs local build vs repository page vs PDF page 1), so a repo
    landing page is never passed off as the running app. Projects absent
@@ -324,13 +351,13 @@ export function sectionsFor(p: Project): CaseSection[] {
   return sections;
 }
 
-/* Deliberate reading order for the index: the work a hirer is looking for
-   comes first, creative work sits on its own shelf, campus work follows. */
+/* One reading order everywhere Biodata is represented:
+   Projects → College → Research & Community → Creative. */
 const CATEGORY_ORDER = [
   "Products & Systems",
-  "Creative Practice",
-  "Research & Community",
   "College & Community",
+  "Research & Community",
+  "Creative Practice",
 ];
 export const CATEGORIES = CATEGORY_ORDER.filter((c) => PROJECTS.some((p) => p.category === c));
 

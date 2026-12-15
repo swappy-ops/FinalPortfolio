@@ -172,10 +172,10 @@ a {
   background: var(--ink);
   color: var(--paper);
 }
-.seg button[aria-pressed="true"][data-lane="explore"] {
+.seg button[aria-pressed="true"][data-lane="personal"] {
   background: var(--explore);
 }
-.seg button[aria-pressed="true"][data-lane="getmade"] {
+.seg button[aria-pressed="true"][data-lane="work"] {
   background: var(--made);
 }
 
@@ -326,14 +326,11 @@ a {
   stroke: var(--ink);
   stroke-width: 2;
 }
-.edge.lit-explore {
+.edge.lit-personal {
   stroke: var(--explore);
 }
-.edge.lit-made {
+.edge.lit-work {
   stroke: var(--made);
-}
-.edge.lit-shared {
-  stroke: var(--shared);
 }
 .edge.dim {
   opacity: 0.16;
@@ -351,7 +348,7 @@ a {
 .box {
   cursor: pointer;
 }
-.box .plate {
+.box .board-plate {
   fill: var(--card);
   stroke: var(--rule);
   stroke-width: 1.4;
@@ -378,36 +375,33 @@ a {
   letter-spacing: 0.07em;
   fill: var(--ink-2);
 }
-.box:hover .plate {
+.box:hover .board-plate {
   stroke: var(--ink);
 }
-.box.sel .plate {
+.box.sel .board-plate {
   stroke: var(--ink);
   stroke-width: 2.4;
   fill: #fffdf7;
 }
-.box.focusnode .plate {
+.box.focusnode .board-plate {
   stroke-width: 2.4;
 }
 .box.dim {
   opacity: 0.24;
 }
-.box.lit .plate {
+.box.lit .board-plate {
   stroke-width: 2;
 }
-.box.lit-explore .plate {
+.box.lit-personal .board-plate {
   stroke: var(--explore);
 }
-.box.lit-made .plate {
+.box.lit-work .board-plate {
   stroke: var(--made);
-}
-.box.lit-shared .plate {
-  stroke: var(--shared);
 }
 .box:focus {
   outline: none;
 }
-.box:focus-visible .plate {
+.box:focus-visible .board-plate {
   stroke: var(--focus);
   stroke-width: 3;
   stroke-dasharray: 5 3;
@@ -424,10 +418,10 @@ a {
   font-size: 10.5px;
   fill: var(--ink-3);
 }
-.box.piece .plate {
+.box.piece .board-plate {
   fill: #fff;
 }
-.box.proposed .plate {
+.box.proposed .board-plate {
   stroke-dasharray: 6 4;
 }
 
@@ -1222,6 +1216,11 @@ a {
   }
   .sheet.wide {
     width: 100%;
+  }
+  /* the shared mode pill floats over the bottom of the sheet — keep the
+     last lines of every detail above it */
+  .sheet-body {
+    padding-bottom: 88px;
   }
   @keyframes sheetup {
     from {

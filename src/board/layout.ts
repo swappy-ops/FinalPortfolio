@@ -3,16 +3,18 @@ import type { BoardNode } from "../data/types";
 /**
  * Static world layout, computed once for the whole tree.
  *
- * Mirrored horizontal tree: EXPLORE branches grow left of the root, GET-MADE
- * branches grow right, shared boxes (Writing) sit above. Rows stack by subtree
- * extent so no two boxes ever overlap; leaf-heavy sets (products, the 66-piece
- * archive) collapse into compact grid blocks.
+ * Mirrored horizontal tree: Personal / Explore chapters grow left of the
+ * root, while Work / Get-made services and the Writing container grow right.
+ * Rows stack by subtree extent so no two boxes ever overlap; leaf-heavy sets
+ * (products, the 66-piece archive) collapse into compact grid blocks.
  *
  * Positions never shift while exploring — zooming and revealing never reflow
  * the world, which keeps the visitor's sense of place.
  */
 
 export type Dir = { dx: -1 | 0 | 1; dy: -1 | 0 | 1 };
+
+export type BoardSide = "root" | "personal" | "work";
 
 export interface Box {
   id: string;
@@ -23,6 +25,7 @@ export interface Box {
   depth: number;
   parentId: string | null;
   dir: Dir;
+  side: BoardSide;
 }
 
 export interface TreeEdge {
@@ -44,10 +47,25 @@ const GAP_Y = 36; // gap along the stacking direction
 const CELL_GAP_X = 26;
 const CELL_GAP_Y = 18;
 const PIECE_COLS = 6;
+const ROOT_COLS = 2;
+const ROOT_COL_GAP = 32;
+const PERSONAL_ROW_GAP = 44;
+const SERVICE_ROW_GAP = 16;
+const WRITING_GAP = 32;
+
+/* Biodata's section convention also governs the map's Personal side.
+   IDs remain stable; only their placement order changes. */
+const PERSONAL_ORDER = [
+  "products",
+  "college",
+  "research",
+  "creative",
+  "experience",
+  "education",
+];
 
 const LEFT: Dir = { dx: -1, dy: 0 };
 const RIGHT: Dir = { dx: 1, dy: 0 };
-const TOP: Dir = { dx: 0, dy: -1 };
 const CENTER: Dir = { dx: 0, dy: 0 };
 
 function sizeOf(node: BoardNode): { w: number; h: number } {
@@ -116,7 +134,17 @@ export function buildLayout(root: BoardNode): Layout {
     parentId: string | null,
   ) => {
     const { w, h } = sizeOf(node);
-    boxes.set(node.id, { id: node.id, x, y, w, h, depth, parentId, dir });
+    boxes.set(node.id, {
+      id: node.id,
+      x,
+      y,
+      w,
+      h,
+      depth,
+      parentId,
+      dir,
+      side: "root",
+    });
     parents.set(node.id, parentId);
     nodeIndex.set(node.id, node);
   };
@@ -257,21 +285,36 @@ export function buildLayout(root: BoardNode): Layout {
   setBox(root, 0, 0, 0, CENTER, null);
   const rootBox = boxes.get(root.id)!;
   const rootChildren = root.children ?? [];
-  const explore = rootChildren.filter((c) => c.lens === "explore");
-  const made = rootChildren.filter((c) => c.lens === "getmade");
-  const shared = rootChildren.filter((c) => c.lens === "shared");
+  const writingNode = rootChildren.find((c) => c.id === "writing") ?? null;
+  const personal = rootChildren
+    .filter((c) => c.lens === "explore" && c.id !== "writing")
+    .sort((a, b) => {
+      const ai = PERSONAL_ORDER.indexOf(a.id);
+      const bi = PERSONAL_ORDER.indexOf(b.id);
+      if (ai === -1 && bi === -1) return 0;
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+  const services = rootChildren.filter((c) => c.lens === "getmade");
 
-  // LEFT — explore chapters stacked in rows.
-  {
-    const spans = explore.map((c) => spanOf(c, LEFT));
-    const total = spans.reduce((a, b) => a + b, 0) + GAP_Y * Math.max(0, explore.length - 1);
-    let cursor = rootBox.y - total / 2;
-    explore.forEach((chapter, i) => {
-      const s = spans[i];
-      const cy = cursor + s / 2;
-      cursor += s + GAP_Y;
-      const { w } = sizeOf(chapter);
-      const cx = rootBox.x - rootBox.w / 2 - GAP_X - w / 2;
+  /* LEFT — Personal / Explore. Two compact columns keep the side readable
+     beside Work without flattening the hierarchical SVG board. */
+  if (personal.length > 0) {
+    const maxW = Math.max(...personal.map((c) => sizeOf(c).w));
+    const maxH = Math.max(...personal.map((c) => sizeOf(c).h));
+    const rows = Math.ceil(personal.length / ROOT_COLS);
+    const totalH = rows * maxH + Math.max(0, rows - 1) * PERSONAL_ROW_GAP;
+    const nearX = rootBox.x - rootBox.w / 2 - GAP_X - maxW / 2;
+    const farX = nearX - maxW - ROOT_COL_GAP;
+
+    personal.forEach((chapter, i) => {
+      const row = Math.floor(i / ROOT_COLS);
+      const col = i % ROOT_COLS;
+      /* The outer column is first so visual reading order remains
+         Projects → College → Research & Community → Creative. */
+      const cx = col === 0 ? farX : nearX;
+      const cy = rootBox.y - totalH / 2 + maxH / 2 + row * (maxH + PERSONAL_ROW_GAP);
       setBox(chapter, cx, cy, 1, LEFT, root.id);
       const cb = boxes.get(chapter.id)!;
       link(rootBox, cb, LEFT);
@@ -279,27 +322,60 @@ export function buildLayout(root: BoardNode): Layout {
     });
   }
 
-  // RIGHT — get-made services as a grid block.
-  if (made.length > 0) {
-    placeGrid(root, rootBox, made, 1, RIGHT);
+  /* RIGHT — Work / Get-made services, followed by the Writing container.
+     The whole Work side is centred as one balanced group. */
+  if (services.length > 0 || writingNode) {
+    const maxW = Math.max(...services.map((c) => sizeOf(c).w), writingNode ? sizeOf(writingNode).w : 0);
+    const maxH = Math.max(...services.map((c) => sizeOf(c).h), writingNode ? sizeOf(writingNode).h : 0);
+    const serviceRows = Math.ceil(services.length / ROOT_COLS);
+    const serviceH = serviceRows * maxH + Math.max(0, serviceRows - 1) * SERVICE_ROW_GAP;
+    const writingH = writingNode ? sizeOf(writingNode).h : 0;
+    const groupH = serviceH + (writingNode ? WRITING_GAP + writingH : 0);
+    const groupTop = rootBox.y - groupH / 2;
+    const nearX = rootBox.x + rootBox.w / 2 + GAP_X + maxW / 2;
+    const farX = nearX + maxW + ROOT_COL_GAP;
+
+    services.forEach((service, i) => {
+      const row = Math.floor(i / ROOT_COLS);
+      const col = i % ROOT_COLS;
+      const cx = col === 0 ? nearX : farX;
+      const cy = groupTop + maxH / 2 + row * (maxH + SERVICE_ROW_GAP);
+      setBox(service, cx, cy, 1, RIGHT, root.id);
+      const cb = boxes.get(service.id)!;
+      link(rootBox, cb, RIGHT);
+      place(service, cb, 2, RIGHT);
+    });
+
+    if (writingNode) {
+      const { h } = sizeOf(writingNode);
+      const cx = services.length > 0 ? (nearX + farX) / 2 : nearX;
+      const cy = groupTop + serviceH + WRITING_GAP + h / 2;
+      setBox(writingNode, cx, cy, 1, RIGHT, root.id);
+      const wb = boxes.get(writingNode.id)!;
+      link(rootBox, wb, RIGHT);
+      place(writingNode, wb, 2, RIGHT);
+    }
   }
 
-  // TOP — shared boxes (Writing).
-  if (shared.length > 0) {
-    const spans = shared.map((c) => spanOf(c, TOP));
-    const total = spans.reduce((a, b) => a + b, 0) + GAP_Y * Math.max(0, shared.length - 1);
-    let cursor = rootBox.x - total / 2;
-    shared.forEach((node, i) => {
-      const s = spans[i];
-      const cx = cursor + s / 2;
-      cursor += s + GAP_Y;
-      const { h } = sizeOf(node);
-      const cy = rootBox.y - rootBox.h / 2 - GAP_X - h / 2;
-      setBox(node, cx, cy, 1, TOP, root.id);
-      const cb = boxes.get(node.id)!;
-      link(rootBox, cb, TOP);
-      place(node, cb, 2, TOP);
-    });
+  /* Personal is every Explore branch outside Writing. Work is every
+     Get-made branch plus the complete Writing subtree. */
+  for (const [id, box] of boxes) {
+    if (id === root.id) {
+      box.side = "root";
+      continue;
+    }
+    const chain: string[] = [];
+    let cursor: string | null = id;
+    while (cursor) {
+      chain.push(cursor);
+      cursor = parents.get(cursor) ?? null;
+    }
+    if (chain.includes("writing")) {
+      box.side = "work";
+      continue;
+    }
+    const node = nodeIndex.get(id);
+    box.side = node?.lens === "getmade" ? "work" : node?.lens === "explore" ? "personal" : "work";
   }
 
   let minX = Infinity;
@@ -322,7 +398,9 @@ export function buildLayout(root: BoardNode): Layout {
   };
 }
 
-/** Visible set: the focus path, plus each path node's children. */
+/** Visible set: the focus path plus the focused node's children.
+    Siblings stay out of a focused view so the two sides can be compact
+    without their deeper trees competing for the same space. */
 export function visibleSet(layout: Layout, focusId: string): Set<string> {
   const visible = new Set<string>();
   const chain: string[] = [];
@@ -331,11 +409,9 @@ export function visibleSet(layout: Layout, focusId: string): Set<string> {
     chain.push(cursor);
     cursor = layout.parents.get(cursor) ?? null;
   }
-  for (const id of chain) {
-    visible.add(id);
-    for (const [childId, parent] of layout.parents) {
-      if (parent === id) visible.add(childId);
-    }
+  for (const id of chain) visible.add(id);
+  for (const [childId, parent] of layout.parents) {
+    if (parent === focusId) visible.add(childId);
   }
   return visible;
 }

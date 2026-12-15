@@ -26,7 +26,7 @@ export function useRoute(): string {
 const clean = (p: string) => p.replace(/\/+$/, "") || "/";
 
 /** Minimal history-API router — no external dependency, real URLs, real back button.
-    `initialPath` lets the Shell hand the editorial mode a route derived from the
+    `initialPath` lets the Shell hand the Biodata mode a route derived from the
     shared selection at mount (consume-on-mount; the Router owns it afterwards). */
 export function Router({ children, initialPath }: { children: ReactNode; initialPath?: string }) {
   const [path, setPath] = useState(() => clean(initialPath ?? stripBase(window.location.pathname)));
@@ -37,8 +37,8 @@ export function Router({ children, initialPath }: { children: ReactNode; initial
       window.scrollTo(0, 0);
     };
     window.addEventListener("popstate", onPop);
-    /* Shell navigation (mode-selector taps, cross-mode chips/bridge) while
-       Editorial stays mounted — e.g. tapping Editorial from a deep page —
+    /* Shell navigation (mode-pill taps, cross-mode chips/bridge) while
+       Biodata stays mounted — e.g. tapping Biodata from a deep page —
        must sync the view to the URL, not just the address bar. */
     const offShell = onShellNavigate(onPop);
     return () => {
@@ -97,9 +97,10 @@ export function Link({ to, children, onClick, ...rest }: LinkProps) {
 }
 
 export function matchRoute(path: string): { name: string; param?: string } {
-  // "/" is the editorial home; "/portfolio" is an alias for the same page.
-  if (path === "/" || path === "") return { name: "home" };
+  // "/biodata" is the Biodata home; "/portfolio" and "/" are legacy aliases.
+  if (path === "/biodata" || path === "/" || path === "") return { name: "home" };
   const parts = path.split("/").filter(Boolean);
+  if (parts[0] === "biodata" && !parts[1]) return { name: "home" };
   if (parts[0] === "portfolio") return { name: "home" };
   if (parts[0] === "work") return parts[1] ? { name: "project", param: parts[1] } : { name: "work" };
   if (parts[0] === "writing") return parts[1] ? { name: "piece", param: parts[1] } : { name: "writing" };

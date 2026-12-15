@@ -44,8 +44,11 @@ export function Timeline() {
         ref={trackRef}
         className="u-timeline__track"
         onPointerDown={(e) => {
+          /* the native range keeps keyboard control but never receives the
+             pointer — the track itself routes every click and drag */
+          e.preventDefault();
           dragging.current = true;
-          (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+          e.currentTarget.setPointerCapture(e.pointerId);
           apply(e.clientX, e.clientY);
         }}
         onPointerMove={(e) => {
@@ -86,8 +89,10 @@ export function Timeline() {
           aria-label={`Timeline year: ${year}. ${ms?.label ?? ""}`}
           aria-valuetext={`${year}, ${ms?.label ?? ""}`}
         />
+        {/* NOW marks the far end of the range: top of the vertical track
+            (desktop), right end of the horizontal track (mobile). */}
+        <span className="u-timeline__cap">NOW</span>
       </div>
-      <span className="u-timeline__cap">NOW</span>
     </div>
   );
 }

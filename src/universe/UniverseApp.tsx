@@ -10,12 +10,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { buildScene, chainForEntity } from "./scene";
 import { drawUniverse, ensureNebulae, ensureScatter, hitTest, type Camera } from "./draw";
 import type { Body, Scene } from "./scene";
-import { ALL_ENTITIES, entity, timelineAlpha } from "../model/registry";
+import { ALL_ENTITIES, entity, entityCrossLinks, timelineAlpha } from "../model/registry";
 import { getSelection, setSelection, useSelection, useTimelineYear } from "../model/store";
 import { EntityWindow, type WinState } from "./Sheet";
 import { Timeline } from "./Timeline";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const MAX_WINDOWS = 3;
+const pickTop = (ws: WinState[]): WinState | undefined =>
+  ws.reduce<WinState | undefined>((top, w) => (!top || w.z > top.z ? w : top), undefined);
 
 const KIND_LABEL: Record<string, string> = {
   core: "the centre",
@@ -65,7 +68,26 @@ export function UniverseApp() {
   const selRef = useRef(selection);
   selRef.current = selection;
 
+  /* Every entity related to the selection, from CROSS_LINKS/entityCrossLinks
+     plus the scene's planet-level links. Precomputed once per selection so
+     the render loop stays allocation-free. */
+  const relatedSet = useMemo(() => {
+    const s = new Set<string>();
+    if (selection) {
+      for (const r of entityCrossLinks(selection)) s.add(r.id);
+      for (const l of scene.bodyLinks) {
+        if (l.a === selection) s.add(l.b);
+        if (l.b === selection) s.add(l.a);
+      }
+    }
+    return s;
+  }, [selection, scene]);
+  const relatedSetRef = useRef(relatedSet);
+  relatedSetRef.current = relatedSet;
+
   const [wins, setWins] = useState<WinState[]>([]);
+  const winsRef = useRef(wins);
+  winsRef.current = wins;
   const zRef = useRef(1);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -119,26 +141,64 @@ export function UniverseApp() {
 
   const openWindow = useCallback((id: string) => {
     if (!entity(id)) return;
-    setWins((ws) => {
-      zRef.current += 1;
-      const z = zRef.current;
-      const existing = ws.find((w) => w.id === id);
-      if (existing) return ws.map((w) => (w.id === id ? { ...w, z } : w));
-      const n = ws.length;
-      const { w: vw, h: vh } = sizeRef.current;
-      const x = clamp(vw - 392 - (n % 3) * 26, 12, Math.max(12, vw - 392));
-      const y = clamp(76 + (n % 4) * 30, 12, Math.max(12, vh - 240));
-      return [...ws, { id, x, y, z }];
-    });
+    zRef.current += 1;
+    const z = zRef.current;
+    const ws = winsRef.current;
+    const existing = ws.find((w) => w.id === id);
+    if (existing) {
+      setWins(ws.map((w) => (w.id === id ? { ...w, z } : w)));
+      return;
+    }
+    /* cap at three: the fourth opening replaces the oldest (lowest z) */
+    let next = ws;
+    if (ws.length >= MAX_WINDOWS) {
+      const oldest = ws.reduce((a, b) => (b.z < a.z ? b : a));
+      next = ws.filter((w) => w.id !== oldest.id);
+    }
+    const n = next.length;
+    const { w: vw, h: vh } = sizeRef.current;
+    /* the desktop timeline owns the right edge (track + tick labels);
+       windows open to its left so the year readout stays readable */
+    const WIN_W = 372;
+    const RIGHT_KEEPOUT = 200;
+    const x = clamp(
+      vw - WIN_W - RIGHT_KEEPOUT - (n % 3) * 26,
+      12,
+      Math.max(12, vw - WIN_W - RIGHT_KEEPOUT),
+    );
+    const y = clamp(76 + (n % 4) * 30, 12, Math.max(12, vh - 240));
+    setWins([...next, { id, x, y, z }]);
   }, []);
+
+  /* With windows left, promote the top one to selection (and camera, via
+     the chain effect). `collapse` also clears selection when the last one
+     goes — used by click-to-toggle. */
+  const closeWin = useCallback((id: string, collapse = false) => {
+    const remaining = winsRef.current.filter((w) => w.id !== id);
+    setWins(remaining);
+    const top = pickTop(remaining);
+    if (top) setSelection(top.id);
+    else if (collapse) setSelection(null);
+  }, []);
+
+  const closeTopWin = useCallback(() => {
+    const top = pickTop(winsRef.current);
+    if (top) closeWin(top.id);
+    return Boolean(top);
+  }, [closeWin]);
 
   const select = useCallback(
     (id: string | null, open = true) => {
+      /* clicking the already-selected object toggles its window shut */
+      if (id && open && selRef.current === id && winsRef.current.some((w) => w.id === id)) {
+        closeWin(id, true);
+        return;
+      }
+      if (id && open) openWindow(id);
       setSelection(id);
       targetRef.current = targetFor(chainForEntity(id));
-      if (id && open) openWindow(id);
     },
-    [openWindow, targetFor],
+    [closeWin, openWindow, targetFor],
   );
 
   const moveWin = useCallback((id: string, x: number, y: number) => {
@@ -146,16 +206,12 @@ export function UniverseApp() {
   }, []);
 
   const focusWin = useCallback((id: string) => {
-    setWins((ws) => {
-      if (!ws.some((w) => w.id === id)) return ws;
-      zRef.current += 1;
-      const z = zRef.current;
-      return ws.map((w) => (w.id === id ? { ...w, z } : w));
-    });
-  }, []);
-
-  const closeWin = useCallback((id: string) => {
-    setWins((ws) => ws.filter((w) => w.id !== id));
+    const ws = winsRef.current;
+    if (!ws.some((w) => w.id === id)) return;
+    zRef.current += 1;
+    const z = zRef.current;
+    setWins(ws.map((w) => (w.id === id ? { ...w, z } : w)));
+    setSelection(id);
   }, []);
 
   /* focus the camera whenever the focus chain changes */
@@ -282,11 +338,37 @@ export function UniverseApp() {
     select(parent === "universe" ? null : parent, false);
   }, [select]);
 
+  /* A text-entry field owns its own keys. The invisible timeline range is
+     an input but not a text field: it keeps the native arrow-key year
+     control, and Escape must still fall through the layer order. */
+  const isTextEntry = (t: HTMLElement | null): boolean => {
+    if (!t) return false;
+    if (t.tagName === "TEXTAREA" || t.isContentEditable) return true;
+    if (t.tagName === "INPUT") {
+      const type = (t as HTMLInputElement).type;
+      return !["range", "checkbox", "radio", "button", "submit", "reset", "file"].includes(type);
+    }
+    return false;
+  };
+  const inField = (t: HTMLElement | null): boolean =>
+    Boolean(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable));
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tgt = e.target as HTMLElement | null;
-      const typing = Boolean(tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable));
+      const typing = isTextEntry(tgt);
       if (e.key === "Escape") {
+        /* typing never triggers a global Escape action — only the search
+           panel itself may close while an input owns the key */
+        if (typing) {
+          if (searchOpen) {
+            setSearchOpen(false);
+            setQuery("");
+          }
+          return;
+        }
+        /* topmost-first: search panel, then help panel, then the top
+           window; only then does Escape navigate up a level */
         if (searchOpen) {
           setSearchOpen(false);
           setQuery("");
@@ -296,10 +378,11 @@ export function UniverseApp() {
           setHelpOpen(false);
           return;
         }
-        if (!typing) upOneLevel();
+        if (closeTopWin()) return;
+        upOneLevel();
         return;
       }
-      if (typing) return;
+      if (inField(tgt)) return;
       const { w, h } = sizeRef.current;
       switch (e.key) {
         case "Backspace":
@@ -344,7 +427,7 @@ export function UniverseApp() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [searchOpen, helpOpen, upOneLevel, zoomAbs, select, targetFor, panBy]);
+  }, [searchOpen, helpOpen, upOneLevel, closeTopWin, zoomAbs, select, targetFor, panBy]);
 
   /* ── search ─────────────────────────────────────────────────────────── */
 
@@ -419,7 +502,7 @@ export function UniverseApp() {
       });
       c.fillStyle = "rgba(255, 224, 168, 0.95)";
       c.fillRect(mx(0) - 2, my(0) - 2, 4, 4);
-      c.fillStyle = "rgba(232, 196, 122, 0.85)";
+      c.fillStyle = "rgba(228, 87, 46, 0.85)";
       for (const b of scene.beacons) c.fillRect(mx(b.x) - 1.5, my(b.y) - 1.5, 3, 3);
       const cam = camRef.current;
       const { w, h } = sizeRef.current;
@@ -459,6 +542,7 @@ export function UniverseApp() {
         hoverId: hoverRef.current,
         selectedId: selRef.current,
         chainSet: chainSetRef.current,
+        relatedSet: relatedSetRef.current,
         alphaOf,
         reducedMotion: reducedRef.current,
       });
@@ -573,7 +657,7 @@ export function UniverseApp() {
       <canvas ref={miniRef} className="u-minimap" width={296} height={216} aria-hidden="true" onClick={onMiniClick} />
 
       <button className="u-help-btn" onClick={() => setHelpOpen(!helpOpen)} aria-expanded={helpOpen} aria-label="Controls and keyboard help">
-        ?
+        CONTROLS
       </button>
       {helpOpen && (
         <div className="u-help" role="note" aria-label="Controls">
@@ -595,7 +679,7 @@ export function UniverseApp() {
           isTop={w.z === maxZ}
           onMove={moveWin}
           onFocusWin={focusWin}
-          onClose={closeWin}
+          onClose={(id) => closeWin(id)}
           onOpen={(id) => select(id)}
           onZoom={(id) => select(id, false)}
         />

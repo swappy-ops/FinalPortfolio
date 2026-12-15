@@ -3,7 +3,8 @@
    Nothing is invented. Rarity is the archive's own status field; tiers
    reflect how much real source material exists, never invented importance. */
 
-import { PROJECTS, TIMELINE, SKILLS, type Project } from "../site/data";
+import { PROJECTS, PROJECT_IDS, TIMELINE, SKILLS, timelineInDisplayOrder, type Project } from "../site/data";
+import { CROSS_LINKS } from "../data/links";
 import { findNode } from "../data/nodes";
 import { PIECE_INDEX } from "../data/pieceIndex";
 import { PROFILES } from "../data/contact";
@@ -22,10 +23,13 @@ export interface InvItem {
   tier: Tier;
   year?: string;
   desc: string; // one honest line
+  shortName?: string; // compact label for dense grids; the full name stays intact
   detail?: string[]; // paragraphs for the inspection panel
   facts?: { label: string; value: string }[];
   links?: { label: string; url: string }[];
-  href?: string; // route into the editorial portfolio
+  href?: string; // route into the biodata portfolio
+  parentId?: string; // parent project for grouped artefacts
+  relatedIds?: string[]; // source-backed related project ids
   skill?: string; // skill-tree node this item evidences
 }
 
@@ -93,6 +97,20 @@ const PROJECT_ICON: Record<string, IconName> = {
   bdes: "school",
 };
 
+/** Source-backed project relationships. Direct node links and explicit
+    cross-links are both used; nothing is inferred from name similarity. */
+function relatedProjectIds(id: string): string[] {
+  const ids = new Set<string>();
+  for (const related of findNode(id)?.related ?? []) {
+    if (PROJECT_IDS.has(related)) ids.add(related);
+  }
+  for (const link of CROSS_LINKS) {
+    if (link.from === id && PROJECT_IDS.has(link.to)) ids.add(link.to);
+    if (link.to === id && PROJECT_IDS.has(link.from)) ids.add(link.from);
+  }
+  return [...ids];
+}
+
 /* ── PROJECTS ──────────────────────────────────────────────────────────── */
 
 export const PROJECT_ITEMS: InvItem[] = PROJECTS.map((p) => ({
@@ -109,6 +127,7 @@ export const PROJECT_ITEMS: InvItem[] = PROJECTS.map((p) => ({
   facts: p.facts,
   links: p.links,
   href: `/work/${p.slug}`,
+  relatedIds: relatedProjectIds(p.slug),
 }));
 
 /* ── EXPERIENCES — roles, education, clubs (never given project gloss) ─── */
@@ -370,8 +389,12 @@ export const ARTEFACT_ITEMS: InvItem[] = [
       tier: (p.featured ? "rich" : "standard") as Tier,
       year: p.year !== "n.d." ? p.year : undefined,
       desc: `${l.label} for ${p.title}, recorded in the archive.`,
+      shortName: l.label,
+      detail: p.paragraphs.slice(1),
+      facts: p.facts,
       links: [l],
       href: `/work/${p.slug}`,
+      parentId: `p:${p.slug}`,
     })),
   ),
   {
@@ -382,7 +405,7 @@ export const ARTEFACT_ITEMS: InvItem[] = [
     icon: "book",
     rarity: "CONFIRMED",
     tier: "featured",
-    desc: "All 66 titled Daybook pieces, 2023-08-27 → 2026-11-22 — poems, lyrics and spoken-word texts. Readable in the JOURNAL.",
+    desc: "All 66 titled Daybook pieces, 2023-08-27 → 2026-11-22 — poems, lyrics and spoken-word texts. Readable in WRITING.",
     href: "/writing",
     skill: "storytelling",
   },
@@ -436,13 +459,67 @@ export const ABILITY_ITEMS: InvItem[] = SKILLS.flatMap((group) =>
 
 export const ALL_ITEMS: InvItem[] = [
   ...PROJECT_ITEMS,
-  ...EQUIPMENT_ITEMS,
-  ...ARTEFACT_ITEMS,
   ...EXPERIENCE_ITEMS,
   ...ABILITY_ITEMS,
+  ...EQUIPMENT_ITEMS,
+  ...ARTEFACT_ITEMS,
 ];
 
 export const ITEM_MAP = new Map(ALL_ITEMS.map((i) => [i.id, i]));
+
+/* ── PROJECT GROUPS ─────────────────────────────────────────────────────── */
+
+/** A project cluster follows explicit archive relationships. The first
+    project in source order is the anchor; related projects sit inside the
+    same cluster instead of appearing as unrelated inventory rows. */
+export interface ProjectCluster {
+  anchorId: string;
+  memberIds: string[];
+}
+
+const PROJECT_ORDER = new Map(PROJECTS.map((project, index) => [project.id, index]));
+const PROJECT_ADJACENCY = new Map<string, Set<string>>(
+  PROJECTS.map((project) => [project.id, new Set<string>()]),
+);
+
+for (const project of PROJECTS) {
+  for (const related of relatedProjectIds(project.id)) {
+    PROJECT_ADJACENCY.get(project.id)?.add(related);
+    PROJECT_ADJACENCY.get(related)?.add(project.id);
+  }
+}
+
+export const PROJECT_CLUSTERS: ProjectCluster[] = (() => {
+  const visited = new Set<string>();
+  const clusters: ProjectCluster[] = [];
+
+  for (const project of PROJECTS) {
+    if (visited.has(project.id)) continue;
+    const members: string[] = [];
+    const stack = [project.id];
+    while (stack.length) {
+      const current = stack.pop()!;
+      if (visited.has(current)) continue;
+      visited.add(current);
+      members.push(current);
+      for (const related of PROJECT_ADJACENCY.get(current) ?? []) {
+        if (!visited.has(related)) stack.push(related);
+      }
+    }
+    members.sort((a, b) => (PROJECT_ORDER.get(a) ?? 0) - (PROJECT_ORDER.get(b) ?? 0));
+    clusters.push({ anchorId: members[0], memberIds: members });
+  }
+
+  return clusters;
+})();
+
+/** Every `a:slug:i` artefact stays attached to its `p:slug` parent. */
+export function artefactsForProject(projectItemId: string): InvItem[] {
+  return ARTEFACT_ITEMS.filter((item) => item.parentId === projectItemId);
+}
+
+/** Archive-wide artefacts with no project parent remain in one honest group. */
+export const ORPHAN_ARTEFACTS = ARTEFACT_ITEMS.filter((item) => !item.parentId);
 
 /** True when the RPG inventory actually holds this id (cross-mode guards). */
 export function hasRpgItem(id: string): boolean {
@@ -482,7 +559,7 @@ export const SKILL_NODES: SkillNode[] = [
   {
     id: "ux-research",
     name: "UX Research",
-    icon: "eye",
+    icon: "compass",
     col: 2,
     row: 0,
     desc: "Hostel UX research and competitor analysis at BEIYO; information hierarchy and navigation studies. Research is treated as evidence for design decisions, not decoration.",
@@ -522,7 +599,7 @@ export const SKILL_NODES: SkillNode[] = [
   {
     id: "creative-coding",
     name: "Creative Coding",
-    icon: "spark",
+    icon: "terminal",
     col: 0,
     row: 1,
     desc: "Local LLMs kept on the machine; Godot experiments; interactive frontend work in the verified repositories. Code treated as a creative medium.",
@@ -542,7 +619,7 @@ export const SKILL_NODES: SkillNode[] = [
   {
     id: "systems-thinking",
     name: "Systems Thinking",
-    icon: "branch",
+    icon: "layers",
     col: 2,
     row: 2,
     desc: "Seven already-built systems inside the Experience Design Club — onboarding, SOPs, elections, documentation, archives, discourse, culture. LifeOS and WorkGraph apply the same thinking to personal and campus workflows.",
@@ -599,15 +676,19 @@ function statusOf(entry: (typeof TIMELINE)[number]): QuestStatus {
   return "COMPLETED";
 }
 
-export const QUESTS: Quest[] = TIMELINE.map((t, i) => ({
-  id: `q:${i}`,
-  title: t.title,
-  date: t.date,
-  detail: t.detail,
-  cls: classify(t.kind),
-  status: statusOf(t),
-  certainty: t.certainty,
-  href: t.href,
+/* Display order is Present → newest → 2020. Quest ids remain attached to
+   the original TIMELINE positions so no record changes identity. */
+const TIMELINE_INDEX = new Map(TIMELINE.map((entry, index) => [entry, index]));
+
+export const QUESTS: Quest[] = timelineInDisplayOrder().map((entry) => ({
+  id: `q:${TIMELINE_INDEX.get(entry) ?? 0}`,
+  title: entry.title,
+  date: entry.date,
+  detail: entry.detail,
+  cls: classify(entry.kind),
+  status: statusOf(entry),
+  certainty: entry.certainty,
+  href: entry.href,
 }));
 
 /* Ongoing entries whose date ends in "present" — the statusOf above checks that. */

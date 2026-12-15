@@ -1,11 +1,26 @@
 import { Link } from "../router";
-import { Arrow, Eyebrow, SectionHead } from "../components";
-import { CERTIFICATIONS, SKILLS } from "../data";
+import { Arrow, Eyebrow, ProjectLedger, SectionHead } from "../components";
+import {
+  CATEGORIES,
+  CATEGORY_NOTE,
+  CERTIFICATIONS,
+  PROJECTS,
+  SKILLS,
+  categoryKey,
+  categoryLabel,
+} from "../data";
 import { findNode } from "../../data/nodes";
 import { PROFILES } from "../../data/contact";
 
 const roles = findNode("experience")?.children ?? [];
 const education = findNode("education")?.children ?? [];
+
+const CATEGORY_TITLE: Record<string, string> = {
+  "Products & Systems": "Things made and kept.",
+  "College & Community": "School, and what followed.",
+  "Research & Community": "Field research, kept in context.",
+  "Creative Practice": "Words, made to inhabit.",
+};
 
 export default function About() {
   return (
@@ -60,23 +75,66 @@ export default function About() {
           />
           <div className="skills">
             {SKILLS.map((s) => (
-              <div className="skill" key={s.label} data-reveal>
-                <h3>{s.label}</h3>
-                <ul>
-                  {s.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
+              <p className="skill" key={s.label} data-reveal>
+                <span className="skill__label">{s.label}</span>{" "}
+                {s.items.map((item, i) => (
+                  <span key={item}>{i > 0 ? ", " : ""}{item}</span>
+                ))}
+                .
+              </p>
             ))}
           </div>
         </div>
       </section>
 
+      {CATEGORIES.map((category, index) => {
+        const items = PROJECTS.filter((project) => project.category === category);
+        const isCollege = category === "College & Community";
+        return (
+          <section
+            className={`section section--about-${categoryKey(category)}`}
+            key={category}
+            data-biodata-section={categoryKey(category)}
+          >
+            <div className="wrap">
+              <SectionHead
+                no={String(index + 3).padStart(2, "0")}
+                label={categoryLabel(category)}
+                title={CATEGORY_TITLE[category]}
+                aside={<span className="mono">{CATEGORY_NOTE[category]}</span>}
+              />
+              <ProjectLedger projects={items} />
+
+              {isCollege && (
+                <div className="about-education">
+                  <h3 className="about-subhead">Education</h3>
+                  <ul className="record-list record-list--edu">
+                    {education.map((e) => (
+                      <li key={e.id} data-reveal>
+                        <span className="record-list__date mono">{e.date ?? "—"}</span>
+                        <span className="record-list__title">{e.title}</span>
+                        <span className="record-list__peek">{e.peek}</span>
+                        <span className="record-list__badge mono">{e.badge}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="about-note mono">
+                    {CERTIFICATIONS.map((c) => (
+                      <span key={c.label}>{c.label} — {c.note}</span>
+                    ))}
+                    <span>Computers: self-built machines and repairs, kept as skill rather than service.</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
+
       <section className="section section--roles">
         <div className="wrap">
           <SectionHead
-            no="03"
+            no="07"
             label="Roles"
             title={<>Where the work <em>happened.</em></>}
             aside={<span className="mono">Online roles marked as such.</span>}
@@ -94,35 +152,9 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section section--education">
-        <div className="wrap">
-          <SectionHead
-            no="04"
-            label="Education"
-            title={<>School, <em>and what followed.</em></>}
-          />
-          <ul className="record-list record-list--edu">
-            {education.map((e) => (
-              <li key={e.id} data-reveal>
-                <span className="record-list__date mono">{e.date ?? "—"}</span>
-                <span className="record-list__title">{e.title}</span>
-                <span className="record-list__peek">{e.peek}</span>
-                <span className="record-list__badge mono">{e.badge}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="about-note mono">
-            {CERTIFICATIONS.map((c) => (
-              <span key={c.label}>{c.label} — {c.note}</span>
-            ))}
-            <span>Computers: self-built machines and repairs, kept as skill rather than service.</span>
-          </div>
-        </div>
-      </section>
-
       <section className="section section--elsewhere">
         <div className="wrap">
-          <SectionHead no="05" label="Elsewhere" title={<>Find the <em>working notes.</em></>} />
+          <SectionHead no="08" label="Elsewhere" title={<>Find the <em>working notes.</em></>} />
           <div className="profiles">
             {PROFILES.map((p, i) => (
               <a key={i} href={p.url} target="_blank" rel="noreferrer noopener" data-reveal>

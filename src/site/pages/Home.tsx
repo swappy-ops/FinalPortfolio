@@ -1,10 +1,18 @@
 import { Link } from "../router";
-import { Arrow, Eyebrow, Plate, SectionHead, StatusChip } from "../components";
-import { DISCIPLINES, PROJECTS, isOngoing, timelineInDisplayOrder } from "../data";
+import { Arrow, Eyebrow, Plate, ProjectLedger, SectionHead, StatusChip } from "../components";
+import {
+  CATEGORY_NOTE,
+  DISCIPLINES,
+  PROJECTS,
+  categoryLabel,
+  isOngoing,
+  timelineInDisplayOrder,
+} from "../data";
 import { PROFILES } from "../../data/contact";
 
-/* Two shelves, never one: product/UX case studies and creative work.
-   Released music lives on its own Sound page, not in this index. */
+/* Four ordered shelves: Projects → College → Research & Community →
+   Creative. Product/UX case studies and creative work keep their distinct
+   visual treatments inside that shared hierarchy. */
 const UX_WORK = ["workgraph", "projskep", "lifeos", "stars-pines"];
 const UX_VARIANTS = ["lead", "half", "half", "wide"];
 const CREATIVE_WORK = ["auditorium", "psytrance", "musicprod"];
@@ -14,6 +22,7 @@ export default function Home() {
   const pick = (ids: string[]) => ids.map((id) => PROJECTS.find((p) => p.id === id)!).filter(Boolean);
   const ux = pick(UX_WORK);
   const creative = pick(CREATIVE_WORK);
+  const projectsIn = (category: string) => PROJECTS.filter((project) => project.category === category);
 
   return (
     <>
@@ -107,12 +116,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 02 — product and UX case studies */}
-      <section className="section section--work" id="product-work">
+      {/* 02 — projects */}
+      <section className="section section--work" id="product-work" data-biodata-section="projects">
         <div className="wrap">
           <SectionHead
             no="02"
-            label="Product & UX"
+            label={categoryLabel("Products & Systems")}
             title={<>Things made <em>and kept.</em></>}
             aside={<span className="mono">Interfaces, systems and field tools.</span>}
           />
@@ -125,7 +134,7 @@ export default function Home() {
                 data-reveal
               >
                 <div className="feature__top mono">
-                  <span>{p.no} / {p.category}</span>
+                  <span>{p.no} / {categoryLabel(p.category)}</span>
                   <StatusChip text={p.badge} />
                 </div>
                 <div className="feature__body">
@@ -140,13 +149,38 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 03 — creative practice: poems, sound, spoken word. Kept separate
-          from the UX shelf so neither reads as the other. */}
-      <section className="section section--creative" id="creative-work">
+      {/* 03 — college */}
+      <section className="section section--college" data-biodata-section="college">
         <div className="wrap">
           <SectionHead
             no="03"
-            label="Creative practice"
+            label={categoryLabel("College & Community")}
+            title={<>School, <em>and what followed.</em></>}
+            aside={<span className="mono">{CATEGORY_NOTE["College & Community"]}</span>}
+          />
+          <ProjectLedger projects={projectsIn("College & Community")} />
+        </div>
+      </section>
+
+      {/* 04 — research and community */}
+      <section className="section section--research" data-biodata-section="research-community">
+        <div className="wrap">
+          <SectionHead
+            no="04"
+            label={categoryLabel("Research & Community")}
+            title={<>Field research, <em>kept in context.</em></>}
+            aside={<span className="mono">{CATEGORY_NOTE["Research & Community"]}</span>}
+          />
+          <ProjectLedger projects={projectsIn("Research & Community")} />
+        </div>
+      </section>
+
+      {/* 05 — creative practice: poems, sound, spoken word */}
+      <section className="section section--creative" id="creative-work" data-biodata-section="creative">
+        <div className="wrap">
+          <SectionHead
+            no="05"
+            label={categoryLabel("Creative Practice")}
             title={<>Words, <em>made to inhabit.</em></>}
             aside={<span className="mono">Poems, sound and spoken word.</span>}
           />
@@ -159,7 +193,7 @@ export default function Home() {
                 data-reveal
               >
                 <div className="feature__top mono">
-                  <span>{p.no} / {p.category}</span>
+                  <span>{p.no} / {categoryLabel(p.category)}</span>
                   <StatusChip text={p.badge} />
                 </div>
                 <div className="feature__body">
@@ -182,7 +216,7 @@ export default function Home() {
       <section className="section section--disciplines">
         <div className="wrap">
           <SectionHead
-            no="04"
+            no="06"
             label="Disciplines"
             title={<>One practice, <em>several doors.</em></>}
             aside={<span className="mono">Counts from the source archive.</span>}
@@ -205,7 +239,7 @@ export default function Home() {
       <section className="section section--chronology">
         <div className="wrap">
           <SectionHead
-            no="05"
+            no="07"
             label="Chronology"
             title={<>A record, <em>not a résumé.</em></>}
             aside={<Link to="/timeline" className="textlink">Complete timeline <Arrow /></Link>}
@@ -223,10 +257,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 05 — contact */}
+      {/* 08 — contact */}
       <section className="section section--contact">
         <div className="wrap contact-band">
-          <Eyebrow no="06">Contact</Eyebrow>
+          <Eyebrow no="08">Contact</Eyebrow>
           <h2 data-reveal>Let’s make <em>something.</em></h2>
           <div className="contact-band__grid">
             <p>

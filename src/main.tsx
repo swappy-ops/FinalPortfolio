@@ -12,9 +12,8 @@ import "./universe/universe.css";
 import "./mode/mode.css";
 
 /* The Shell derives the mode from the URL:
-   / (alias /portfolio) and /work/*, /about, … — the editorial portfolio
-                     (the default entry point)
-   /universe       — THE UNIVERSE (the wide perspective)
+   / (alias /universe) — THE UNIVERSE (the wide perspective; default entry)
+   /biodata (alias /portfolio) and /work/*, /about, … — the Biodata portfolio
    /map, /board    — the explorable board, embedded (the information structure)
    /rpg/*          — the RPG character screen (character sheet at /rpg) */
 

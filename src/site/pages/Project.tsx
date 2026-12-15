@@ -1,6 +1,6 @@
 import { Link } from "../router";
 import { Arrow, Eyebrow, Meta, MusicProdReleases, Paragraphs, Plate, ProcessBoard, SourceTexts, SoundCloudEmbed, StatusChip } from "../components";
-import { PROJECTS, PROJECT_MAP, sectionsFor } from "../data";
+import { PROJECTS, PROJECT_MAP, categoryLabel, sectionsFor } from "../data";
 
 export default function Project({ slug }: { slug: string }) {
   const p = PROJECT_MAP.get(slug);
@@ -27,7 +27,7 @@ export default function Project({ slug }: { slug: string }) {
         <div className="crumbs mono">
           <Link to="/work">Work</Link>
           <span>/</span>
-          <span>{p.category}</span>
+          <span>{categoryLabel(p.category)}</span>
           <span>/</span>
           <span>{p.no}</span>
         </div>
@@ -35,7 +35,7 @@ export default function Project({ slug }: { slug: string }) {
         <h1 data-reveal>{p.title}</h1>
         <p className="case-head__desc">{p.description}</p>
         <dl className="case-meta">
-          <Meta label="Discipline" value={p.category} />
+          <Meta label="Discipline" value={categoryLabel(p.category)} />
           <Meta label="Period" value={p.year} />
           {p.note && <Meta label="Archive note" value={p.note} />}
           <Meta label="Status" value={<StatusChip text={p.badge} />} />

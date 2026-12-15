@@ -1,9 +1,8 @@
 /* The persistent mode selector — the one piece of chrome shared by all
-   four modes. Vertical rail on desktop, expanding FAB on mobile.
-   A dot marks modes where the currently selected entity can also be
-   inspected, so context is never lost when switching perspectives. */
+   four modes. One sticky bottom-right pill at every viewport width, with
+   visible labels. A dot marks modes where the currently selected entity
+   can also be inspected, so context is never lost when switching views. */
 
-import { useState } from "react";
 import { MODE_ROUTES, shellNavigate, useSelection, type Mode } from "../model/store";
 import { boardNodeIdFor, entity } from "../model/registry";
 import { openEntityIn } from "../model/bridge";
@@ -11,14 +10,13 @@ import { hasRpgItem } from "../rpg/rpg-data";
 
 export const MODE_META: { id: Mode; label: string; glyph: string; hint: string }[] = [
   { id: "universe", label: "Universe", glyph: "✦", hint: "Interconnected systems" },
-  { id: "map", label: "Map", glyph: "▦", hint: "The underlying information" },
+  { id: "biodata", label: "Biodata", glyph: "Aa", hint: "The human story" },
   { id: "rpg", label: "RPG", glyph: "★", hint: "A constructed identity" },
-  { id: "editorial", label: "Editorial", glyph: "Aa", hint: "Start here — the human story" },
+  { id: "map", label: "Map", glyph: "▦", hint: "The underlying information" },
 ];
 
 export function ModeSelector({ mode }: { mode: Mode }) {
   const selection = useSelection();
-  const [open, setOpen] = useState(false);
   const sel = entity(selection);
 
   const visibleIn = (m: Mode): boolean => {
@@ -29,67 +27,28 @@ export function ModeSelector({ mode }: { mode: Mode }) {
     return Boolean(sel.editorialRoute);
   };
 
-  const go = (m: Mode) => {
-    setOpen(false);
-    shellNavigate(MODE_ROUTES[m]);
-  };
+  const go = (m: Mode) => shellNavigate(MODE_ROUTES[m]);
 
   return (
-    <>
-      <nav className="mode-rail" aria-label="Views of the same archive">
-        <span className="mode-rail__views mono" aria-hidden="true">VIEWS</span>
-        <span className="mode-rail__cap" aria-hidden="true" />
-        {MODE_META.map((m) => (
-          <button
-            key={m.id}
-            className={`mode-rail__btn${m.id === mode ? " is-current" : ""}`}
-            onClick={() => go(m.id)}
-            aria-current={m.id === mode ? "true" : undefined}
-            title={`${m.label} — ${m.hint}`}
-          >
-            <span className="mode-rail__glyph" aria-hidden="true">
-              {m.glyph}
-            </span>
-            <span className="mode-rail__label">{m.label}</span>
-            {m.id !== mode && visibleIn(m.id) && <span className="mode-rail__dot" aria-label="Selection also viewable here" />}
-          </button>
-        ))}
-        <span className="mode-rail__cap mode-rail__cap--end" aria-hidden="true" />
-      </nav>
-
-      <div className={`mode-fab${open ? " is-open" : ""}`}>
+    <nav className="mode-pill" aria-label="Views of the same archive">
+      {MODE_META.map((m) => (
         <button
-          className="mode-fab__btn"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-label={`Perspective: ${MODE_META.find((m) => m.id === mode)?.label}. Switch perspective.`}
+          key={m.id}
+          className={`mode-pill__btn${m.id === mode ? " is-current" : ""}`}
+          onClick={() => go(m.id)}
+          aria-current={m.id === mode ? "true" : undefined}
+          title={`${m.label} — ${m.hint}`}
         >
-          {MODE_META.find((m) => m.id === mode)?.glyph ?? "✦"}
+          <span className="mode-pill__glyph" aria-hidden="true">
+            {m.glyph}
+          </span>
+          <span className="mode-pill__label">{m.label}</span>
+          {m.id !== mode && visibleIn(m.id) && (
+            <span className="mode-pill__dot" aria-label="Selection also viewable here" />
+          )}
         </button>
-        {open && (
-          <div className="mode-fab__menu" role="menu">
-            {MODE_META.map((m) => (
-              <button
-                key={m.id}
-                role="menuitem"
-                aria-current={m.id === mode ? "true" : undefined}
-                className={`mode-fab__item${m.id === mode ? " is-current" : ""}`}
-                onClick={() => go(m.id)}
-              >
-                <span className="mode-fab__glyph" aria-hidden="true">
-                  {m.glyph}
-                </span>
-                <span>
-                  <span className="mode-fab__label">{m.label}</span>
-                  <span className="mode-fab__hint">{m.hint}</span>
-                </span>
-                {m.id !== mode && visibleIn(m.id) && <span className="mode-rail__dot" />}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </>
+      ))}
+    </nav>
   );
 }
 
@@ -102,7 +61,7 @@ export function ModeChips({ entityId, current }: { entityId: string | null; curr
     disabled:
       (m.id === "map" && !boardNodeIdFor(e.id)) ||
       (m.id === "rpg" && !e.rpgItemId) ||
-      (m.id === "editorial" && !e.editorialRoute),
+      (m.id === "biodata" && !e.editorialRoute),
   }));
   const usable = chips.filter(
     (c) => !c.disabled && (c.id !== "rpg" || hasRpgItem(e.rpgItemId ?? "")),

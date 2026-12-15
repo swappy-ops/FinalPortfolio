@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import "./board/board.css";
 
 function render() {
   ReactDOM.createRoot(document.getElementById("root")!).render(

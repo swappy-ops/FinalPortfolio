@@ -6,9 +6,12 @@ import {
   ITEM_MAP,
   JOURNAL_ENTRIES,
   JOURNAL_RANGE,
+  ORPHAN_ARTEFACTS,
+  PROJECT_CLUSTERS,
   QUESTS,
   SKILL_EDGES,
   SKILL_NODES,
+  artefactsForProject,
   itemsByCategory,
   type InvCategory,
   type InvItem,
@@ -47,7 +50,7 @@ function gridArrowNav(e: React.KeyboardEvent) {
 
 /* ── INVENTORY ────────────────────────────────────────────────────────── */
 
-const CATS: InvCategory[] = ["projects", "equipment", "artefacts", "experiences", "abilities"];
+const CATS: InvCategory[] = ["projects", "experiences", "abilities", "equipment"];
 
 export function InventoryScreen({ inspect, setInspect }: ScreenProps) {
   const [cat, setCat] = useState<InvCategory>("projects");
@@ -57,11 +60,16 @@ export function InventoryScreen({ inspect, setInspect }: ScreenProps) {
   );
   const selId = inspect?.kind === "item" ? inspect.id : null;
   const sel = selId ? ITEM_MAP.get(selId) : undefined;
+  const isProjects = cat === "projects";
+
+  const selectItem = (id: string) => {
+    setInspect(selId === id ? null : { kind: "item", id });
+  };
 
   return (
     <div className="rpg-screen" style={{ maxWidth: 1440, margin: "0 auto", width: "100%", padding: "clamp(10px,2vw,20px)" }}>
       <div className="r-cats" role="tablist" aria-label="Inventory categories">
-        {CATS.map((c, i) => (
+        {CATS.map((c) => (
           <button
             key={c}
             className="r-cat"
@@ -73,24 +81,87 @@ export function InventoryScreen({ inspect, setInspect }: ScreenProps) {
               setInspect(null);
             }}
           >
-            {i + 1}·{CATEGORY_LABEL[c]}
+            {CATEGORY_LABEL[c]}
             <span className="r-cat__n">{itemsByCategory(c).length}</span>
           </button>
         ))}
       </div>
 
       <div className="r-inv">
-        <Panel title={`${CATEGORY_LABEL[cat]} — ${items.length} SLOTS`} hint="featured entries carry the most recorded material">
-          <div className="r-grid" onKeyDown={gridArrowNav}>
-            {items.map((item) => (
-              <InventorySlot
-                key={item.id}
-                item={item}
-                selected={selId === item.id}
-                onSelect={() => setInspect(selId === item.id ? null : { kind: "item", id: item.id })}
-              />
-            ))}
-          </div>
+        <Panel
+          title={isProjects ? `PROJECTS — ${PROJECT_CLUSTERS.length} GROUPS` : `${CATEGORY_LABEL[cat]} — ${items.length} SLOTS`}
+          hint={isProjects ? "artefacts stay with their parent project" : "featured entries carry the most recorded material"}
+        >
+          {isProjects ? (
+            <div className="r-inv-groups" onKeyDown={gridArrowNav}>
+              {PROJECT_CLUSTERS.map((cluster) => {
+                const anchor = ITEM_MAP.get(`p:${cluster.anchorId}`);
+                if (!anchor) return null;
+                return (
+                  <section className="r-inv-group" key={cluster.anchorId} data-cluster-id={anchor.id}>
+                    {cluster.memberIds.map((memberId, index) => {
+                      const project = ITEM_MAP.get(`p:${memberId}`);
+                      if (!project) return null;
+                      const artefacts = artefactsForProject(project.id);
+                      return (
+                        <div className={`r-inv-project${index > 0 ? " r-inv-project--related" : ""}`} key={project.id}>
+                          {index > 0 && <div className="r-inv-relation">RELATED PROJECT</div>}
+                          <InventorySlot
+                            item={project}
+                            selected={selId === project.id}
+                            onSelect={() => selectItem(project.id)}
+                          />
+                          {artefacts.length > 0 && (
+                            <div className="r-inv-artefacts" aria-label={`Artefacts of ${project.name}`}>
+                              <div className="r-inv-relation">ARTEFACTS · {String(artefacts.length).padStart(2, "0")}</div>
+                              <div className="r-grid r-grid--artefacts">
+                                {artefacts.map((artefact) => (
+                                  <InventorySlot
+                                    key={artefact.id}
+                                    item={artefact}
+                                    selected={selId === artefact.id}
+                                    onSelect={() => selectItem(artefact.id)}
+                                    variant="artefact"
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </section>
+                );
+              })}
+              {ORPHAN_ARTEFACTS.length > 0 && (
+                <section className="r-inv-group r-inv-group--archive" data-cluster-id="archive">
+                  <div className="r-inv-relation">ARCHIVE ARTEFACTS</div>
+                  <div className="r-grid r-grid--artefacts">
+                    {ORPHAN_ARTEFACTS.map((artefact) => (
+                      <InventorySlot
+                        key={artefact.id}
+                        item={artefact}
+                        selected={selId === artefact.id}
+                        onSelect={() => selectItem(artefact.id)}
+                        variant="artefact"
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          ) : (
+            <div className="r-grid" onKeyDown={gridArrowNav}>
+              {items.map((item) => (
+                <InventorySlot
+                  key={item.id}
+                  item={item}
+                  selected={selId === item.id}
+                  onSelect={() => selectItem(item.id)}
+                />
+              ))}
+            </div>
+          )}
         </Panel>
         {sel ? (
           <ItemInspector item={sel} onClose={() => setInspect(null)} />
@@ -99,13 +170,13 @@ export function InventoryScreen({ inspect, setInspect }: ScreenProps) {
             <Panel title="INSPECTION" hint="no item selected">
               <p style={{ color: "var(--r-dim)" }}>
                 Select a slot to inspect the item — description, recorded facts, links and its place in the
-                editorial portfolio.
+                biodata portfolio.
               </p>
               <div className="r-div" />
               <p style={{ color: "var(--r-dim)", fontSize: 11 }}>
                 Tiers reflect how much material the archive holds: large slots are featured work with full case
                 material; small slots are recorded in brief. Keyboard: arrows move · Enter inspects · Esc closes ·
-                1–5 switch categories.
+                number keys switch screens.
               </p>
             </Panel>
           </div>
@@ -115,21 +186,33 @@ export function InventoryScreen({ inspect, setInspect }: ScreenProps) {
   );
 }
 
-function InventorySlot({ item, selected, onSelect }: { item: InvItem; selected: boolean; onSelect: () => void }) {
+function InventorySlot({
+  item,
+  selected,
+  onSelect,
+  variant = "item",
+}: {
+  item: InvItem;
+  selected: boolean;
+  onSelect: () => void;
+  variant?: "item" | "artefact";
+}) {
   const big = item.tier === "featured" || item.tier === "rich";
   return (
     <button
-      className={`r-slot${big ? " r-slot--big" : ""}`}
+      className={`r-slot${big ? " r-slot--big" : ""}${variant === "artefact" ? " r-slot--artefact" : ""}`}
+      data-item-id={item.id}
       aria-selected={selected}
       tabIndex={selected ? 0 : -1}
       onClick={onSelect}
       title={`${item.name} — ${item.desc}`}
+      aria-label={`${item.name} — ${item.desc}`}
     >
       <span className="r-slot__icon">
         <Icon name={item.icon} title={item.name} />
       </span>
       <span className="r-slot__meta">
-        <span className="r-slot__name">{item.name}</span>
+        <span className="r-slot__name">{item.shortName ?? item.name}</span>
         {big && <span className="r-slot__sub">{item.sub}</span>}
         {big && <Chip value={item.rarity} />}
       </span>
@@ -238,6 +321,7 @@ export function QuestsScreen({ inspect, setInspect }: ScreenProps) {
             <button
               key={q.id}
               className="r-quest"
+              data-quest-id={q.id}
               aria-selected={inspect?.kind === "quest" && inspect.id === q.id}
               onClick={() => setInspect(inspect?.kind === "quest" && inspect.id === q.id ? null : { kind: "quest", id: q.id })}
             >
@@ -390,15 +474,6 @@ export function SettingsScreen({
           <button className="r-switch r-setrow__ctl" aria-pressed={settings.motion} onClick={() => toggle("motion")}>
             {settings.motion ? "ON" : "OFF"}
           </button>
-        </div>
-        <div className="r-setrow">
-          <div>
-            <div className="r-setrow__label">EDITORIAL PORTFOLIO</div>
-            <div className="r-setrow__note">The clean, non-game portfolio — same content, editorial layout.</div>
-          </div>
-          <a className="r-btn r-btn--gold r-setrow__ctl" href={withBase("/")} style={{ textDecoration: "none" }}>
-            EXIT
-          </a>
         </div>
         <div className="r-setrow">
           <div>

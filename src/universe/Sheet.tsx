@@ -121,7 +121,7 @@ export function EntityWindow(props: {
             </span>
             <div className="uwin__chips">
               {e.kind === "star" && inside.length === 0 && (
-                <span className="uwin__chipnote">See the pieces of the Daybook in Editorial.</span>
+                <span className="uwin__chipnote">See the pieces of the Daybook in Biodata.</span>
               )}
               {inside.map((c) => (
                 <button key={c.id} className="uwin__chip" onClick={() => props.onOpen(c.id)} title={c.blurb}>

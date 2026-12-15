@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "../router";
 import { Arrow, Eyebrow, Plate, StatusChip } from "../components";
-import { CATEGORIES, CATEGORY_NOTE, PROJECTS, type Project } from "../data";
+import { CATEGORIES, CATEGORY_NOTE, PROJECTS, categoryKey, categoryLabel, type Project } from "../data";
 
 export default function Work() {
   const [filter, setFilter] = useState("All");
@@ -48,7 +48,7 @@ export default function Work() {
                     setActive(null);
                   }}
                 >
-                  {c} <span>{String(count).padStart(2, "0")}</span>
+                  {c === "All" ? c : categoryLabel(c)} <span>{String(count).padStart(2, "0")}</span>
                 </button>
               );
             })}
@@ -57,9 +57,14 @@ export default function Work() {
           <div className="work__layout">
             <div className="work-shelves">
               {groups.map((g) => (
-                <section className="work-group" key={g.category} aria-labelledby={`shelf-${g.category.replace(/\W+/g, "-")}`}>
+                <section
+                  className="work-group"
+                  key={g.category}
+                  aria-labelledby={`shelf-${g.category.replace(/\W+/g, "-")}`}
+                  data-biodata-section={categoryKey(g.category)}
+                >
                   <header className="work-group__head">
-                    <h2 id={`shelf-${g.category.replace(/\W+/g, "-")}`}>{g.category} <span className="mono">{String(g.items.length).padStart(2, "0")}</span></h2>
+                    <h2 id={`shelf-${g.category.replace(/\W+/g, "-")}`}>{categoryLabel(g.category)} <span className="mono">{String(g.items.length).padStart(2, "0")}</span></h2>
                     <p className="mono">{CATEGORY_NOTE[g.category]}</p>
                   </header>
                   <ol className="work-list">

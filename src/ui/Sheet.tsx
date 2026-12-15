@@ -15,9 +15,9 @@ interface Props {
 }
 
 const LANE_LABEL: Record<string, string> = {
-  explore: "Explore",
-  getmade: "Get made",
-  shared: "Shared",
+  explore: "Personal",
+  getmade: "Work",
+  shared: "Work",
 };
 
 const KIND_LABEL: Record<string, string> = {
@@ -33,7 +33,8 @@ const KIND_LABEL: Record<string, string> = {
 function badgeTone(node: BoardNode): string {
   if (node.status === "proposal" || node.proposed) return "warn";
   if (node.status === "tbd" || node.status === "ended") return "warn";
-  return node.lens === "explore" ? "explore" : node.lens === "getmade" ? "made" : "shared";
+  if (node.id === "writing" || node.id === "door-read" || node.id.startsWith("p-")) return "made";
+  return node.lens === "explore" ? "explore" : "made";
 }
 
 export default function DetailPanel({
@@ -50,13 +51,17 @@ export default function DetailPanel({
     (id) => id !== node.id && index.has(id),
   );
   const isArchive = node.layout === "grid" && node.kind === "door";
+  const laneLabel =
+    node.id === "writing" || node.id === "door-read" || node.id.startsWith("p-")
+      ? "Work"
+      : LANE_LABEL[node.lens];
 
   return (
     <aside className="sheet" aria-label={`${node.title} details`}>
       <div className="sheet-head">
         <div className="grow">
           <div className="kicker">
-            <span>{LANE_LABEL[node.lens]}</span>
+            <span>{laneLabel}</span>
             <span aria-hidden>·</span>
             <span>{KIND_LABEL[node.kind]}</span>
             {node.date && (

@@ -130,7 +130,7 @@ export function ItemInspector({
         {item.href && (
           <div className="r-links">
             <a className="r-link" href={localHref(item.href)}>
-              Open in the editorial portfolio →
+              Open in the biodata portfolio →
             </a>
           </div>
         )}
@@ -231,7 +231,7 @@ export function QuestInspector({ quest, onClose }: { quest: Quest; onClose: () =
         {quest.href && (
           <div className="r-links">
             <a className="r-link" href={localHref(quest.href)}>
-              Open in the editorial portfolio →
+              Open in the biodata portfolio →
             </a>
           </div>
         )}
