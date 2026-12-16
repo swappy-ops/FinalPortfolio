@@ -174,10 +174,30 @@ Order of execution if all approved: A1 → C1 → B1 → B2 → A2 → B4 → D4
 
 - **Branch/HEAD:** `main` @ `740fda9` — "Redesign all four views: Universe, Biodata, RPG, Map" — working tree **clean** (only this new file added).
 
-## Addendum — 16 Dec 2026
-
-Papa decided 'merge into 1 everywhere'; Q3 resolved. The three Work entries (#13/#14/#19) became one Cott/Apon entry across Work, Universe, RPG, Map and services. Commit `740fda9` → `abc1234`.
 - **Files inspected (source):** `src/Shell.tsx`, `src/App.tsx`, `src/mode/ModeSelector.tsx`, `src/mode/mode.css`, `src/site/site.css`, `src/site/router.tsx`, `src/site/pages/About.tsx`, `src/site/pages/Work.tsx`, `src/site/data.ts`, `src/data/nodes.ts`, `src/data/links.ts`, `src/data/pieces.ts`, `src/data/services.ts`, `src/rpg/RpgApp.tsx`, `src/rpg/rpg.css`, `src/rpg/rpg-data.ts`, `src/universe/UniverseApp.tsx`, `src/universe/Timeline.tsx`, `src/universe/universe.css`, `src/universe/draw.ts`, `src/model/store.ts`, `src/ui/Chrome.tsx`, `src/board/Board.tsx`, `src/styles.css`, `src/board/board.css`.
 - **Runtime tests performed:** route probes on all four modes (desktop + mobile); pill geometry/glyphs; masthead stickiness (desktop + mobile, scrolled); Education alignment at six widths; RPG sticky header/scroll/Esc/keys/Back/pill-desync (desktop) and pill/tabs/status (mobile); Universe timeline/ticks/help/search/window/Esc-layering/track-scrub (desktop), layout (390, 360), idle-exit timing; cross-mode selection persistence + Back; Map selection/Esc/history/overlay rects. **Console: 0 errors, 0 failed requests.** Screenshots: 20 files in `%TEMP%\opencode\papa-audit\`.
 - **Environment:** dev server running at `http://localhost:5199` (log `%TEMP%\opencode\fp-dev.log`); harness at `D:\aiwork\_audit_finalportfolio\papa-audit.mjs`.
 - **Untested / not claimed:** touch gestures, real mobile devices, cross-browser (Chromium only), Papa's original handwritten note (no scan exists in the workspace — feedback interpreted from the task text and the 16 Dec screenshot).
+
+## Addendum — 16 Dec 2026
+
+Papa answered the six questions and added further notes. The approved fixes were implemented on `main` in **`740fda9..595798a`** (14 commits):
+
+| Change | Commit |
+|---|---|
+| Merge Cott/Apon, Supriyo pilot and Textile Archive into one entry everywhere | `f2f8b99` |
+| Remove the Biodata marquee band and the `cott → cott` self-link | `637a44a` |
+| Universe: timeline to the left, even ticks, open on today, idle exit removed | `6b410f3` |
+| Spell out AUD and DPS | `2d041f8` |
+| Fix stale `inspect` state in the RPG Escape handler | `589bc90` |
+| Mode selector: text-only labels with separators | `ff1dcde` |
+| Publish `swapnil.karki@gmail.com` | `9f816cb` |
+| Biodata nav: Work after About | `cbc938d` |
+| RPG: square sprite canvases | `28c5555` |
+| Fix missing React key in the mode selector | `5e3960a` |
+| Hide the mode selector when idle | `f866ebb` |
+| Fix the mode pill idle timer | `356de41` |
+| Keep the mode pill visible while the pointer is over it | `32ba7c7` |
+| RPG: one icon size scale across menus | `595798a` |
+
+Verified after implementation: `/work` shows 33 entries with one saree row at #13; the marquee is gone; the Universe timeline sits at `left: 48px` with year 2026 and ticks 20/22/24/26; 15 s idle no longer leaves `/`; the pill reads `Universe·Biodata·RPG·Map`, hides after 3 s idle and stays visible while hovered; RPG icons render only at 24/32/64/160; console errors 0 on all four modes.
