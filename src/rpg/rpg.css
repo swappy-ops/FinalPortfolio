@@ -109,9 +109,19 @@
 }
 .rpg-brand__crest {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   background: var(--r-panel2);
   padding: 5px;
   box-shadow: inset 0 0 0 2px var(--r-bg), inset 0 0 0 4px var(--r-steel);
+}
+/* the crest glyph has no intrinsic size; the global `svg { max-width: 100% }`
+   would otherwise collapse it to 0×0 inside the padded box */
+.rpg-brand__crest svg {
+  width: 24px;
+  height: 24px;
 }
 .rpg-brand__text {
   font-family: var(--r-px);
@@ -1082,6 +1092,9 @@
   .r-slot--big { grid-column: span 1; flex-direction: column; text-align: center; }
   .r-slot--big .r-slot__meta { align-items: center; }
   .r-brand__textwrap { display: none; }
+  /* keep the crest inside the short mobile header row */
+  .rpg-brand__crest { width: 28px; height: 28px; }
+  .rpg-brand__crest svg { width: 18px; height: 18px; }
   .r-status { gap: 8px; }
   .r-jlist { max-height: 52vh; }
 }
