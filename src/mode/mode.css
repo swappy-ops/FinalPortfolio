@@ -28,6 +28,21 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+/* Reduced motion: disable transition animation */
+@media (prefers-reduced-motion: reduce) {
+  .mode-pill {
+    transition: none;
+  }
+}
+
+/* Hidden state: fade out and shift down */
+.mode-pill.is-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
 }
 
 .mode-pill__btn {

@@ -3,6 +3,7 @@
    visible labels. A dot marks modes where the currently selected entity
    can also be inspected, so context is never lost when switching views. */
 
+import * as React from "react";
 import { Fragment } from "react";
 import { MODE_ROUTES, shellNavigate, useSelection, type Mode } from "../model/store";
 import { boardNodeIdFor, entity } from "../model/registry";
@@ -28,13 +29,112 @@ export function ModeSelector({ mode }: { mode: Mode }) {
     return Boolean(sel.editorialRoute);
   };
 
-  const go = (m: Mode) => shellNavigate(MODE_ROUTES[m]);
+  const go = (m: Mode) => {
+    setModeSwitchInFlight(true);
+    shellNavigate(MODE_ROUTES[m]);
+    setModeSwitchInFlight(false);
+  };
+
+  const [hidden, setHidden] = React.useState(false);
+  const [modeSwitchInFlight, setModeSwitchInFlight] = React.useState(false);
+  const pillRef = React.useRef<HTMLDivElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+
+  // Hide pill after 2.5s of genuine idle (no interaction, pointer not over, focus not inside)
+  React.useEffect(() => {
+    const nav = pillRef.current;
+    if (!nav) return;
+
+    let idleTimer: number;
+
+    // Named handler functions so removeEventListener can reference them
+    const onShow = () => {
+      setHidden(false);
+      stopIdleTimer();
+    };
+
+    const onHover = () => {
+      setHidden(false);
+      stopIdleTimer();
+    };
+
+    const onIdle = () => {
+      setHidden(true);
+    };
+
+    const startIdleTimer = () => {
+      // If already hidden or a mode switch is in flight, don't restart
+      if (hidden || modeSwitchInFlight) return;
+      idleTimer = setTimeout(onIdle, 2500);
+    };
+
+    const stopIdleTimer = () => {
+      clearTimeout(idleTimer);
+    };
+
+    // Interaction events that show the pill and reset the idle timer
+    const showEvents = ["pointermove", "pointerdown", "keydown", "touchstart", "focusin"];
+    for (const evt of showEvents) {
+      nav.addEventListener(evt, onShow);
+    }
+
+    // Hover/focus keep it visible
+    nav.addEventListener("pointerenter", onHover);
+    nav.addEventListener("focusin", onHover);
+
+    // When pointer leaves or focus leaves, start the idle timer
+    nav.addEventListener("pointerleave", startIdleTimer);
+    nav.addEventListener("focusout", startIdleTimer);
+
+    return () => {
+      for (const evt of showEvents) {
+        nav.removeEventListener(evt, onShow);
+      }
+      nav.removeEventListener("pointerenter", onHover);
+      nav.removeEventListener("focusin", onHover);
+      nav.removeEventListener("pointerleave", startIdleTimer);
+      nav.removeEventListener("focusout", startIdleTimer);
+      clearTimeout(idleTimer);
+    };
+  }, [hidden, modeSwitchInFlight]);
+
+// Prevent hiding while a mode switch is in flight
+  // (mode switching is handled via the go function above)
+
+  // Show pill when button receives focus (for keyboard navigation)
+  React.useEffect(() => {
+    const button = buttonRef.current;
+    if (!button) return;
+
+    const onFocus = () => {
+      setHidden(false);
+    };
+
+    const onBlur = () => {
+      // The pointerleave/focusout on the nav handles the idle timer;
+      // just ensure the pill stays visible on focus for keyboard nav
+      setHidden(false);
+    };
+
+    button.addEventListener("focus", onFocus);
+    button.addEventListener("blur", onBlur);
+
+    return () => {
+      button.removeEventListener("focus", onFocus);
+      button.removeEventListener("blur", onBlur);
+    };
+  }, []);
 
   return (
-    <nav className="mode-pill" aria-label="Views of the same archive">
+    <nav
+      className={`mode-pill${hidden ? " is-hidden" : ""}`}
+      aria-label="Views of the same archive"
+      ref={pillRef}
+    >
       {MODE_META.map((m, i) => (
         <Fragment key={m.id}>
           <button
+            ref={buttonRef}
             key={m.id}
             className={`mode-pill__btn${m.id === mode ? " is-current" : ""}`}
             onClick={() => go(m.id)}
@@ -51,7 +151,6 @@ export function ModeSelector({ mode }: { mode: Mode }) {
           )}
         </Fragment>
       ))}
-
     </nav>
   );
 }
