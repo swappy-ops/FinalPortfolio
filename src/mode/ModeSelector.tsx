@@ -39,14 +39,32 @@ export function ModeSelector({ mode }: { mode: Mode }) {
   const hoveringRef = React.useRef<boolean>(false);
   const focusedRef = React.useRef<boolean>(false);
 
+  // Last known pointer position. The pill can fade in underneath a pointer
+  // that never moved, in which case pointerenter never fires — so the idle
+  // timer has to check the position itself rather than trust hoveringRef.
+  const pointerRef = React.useRef<{ x: number; y: number } | null>(null);
+
   const pillRef = React.useRef<HTMLDivElement>(null);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
 
+  const pointerInsidePill = () => {
+    const p = pointerRef.current;
+    const pill = pillRef.current;
+    if (!p || !pill) return false;
+    const r = pill.getBoundingClientRect();
+    return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+  };
+
   // Hide pill after 2.5s of genuine idle (no interaction, pointer not over, focus not inside)
   const onIdle = () => {
-    if (!hoveringRef.current && !focusedRef.current) {
-      setHidden(true);
+    if (hoveringRef.current || focusedRef.current) return;
+    // Pointer resting on the pill without ever entering it: keep it up and
+    // re-arm, so it only hides once the pointer has actually moved away.
+    if (pointerInsidePill()) {
+      startIdleTimer();
+      return;
     }
+    setHidden(true);
   };
 
   // Start the idle timer (2.5s)
@@ -100,6 +118,13 @@ export function ModeSelector({ mode }: { mode: Mode }) {
       window.addEventListener(evt, onShow);
     }
 
+    // Track where the pointer is, so the idle timer can tell whether the pill
+    // is sitting under a stationary cursor.
+    const onPointerMove = (e: PointerEvent) => {
+      pointerRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener("pointermove", onPointerMove);
+
     // Hover/focus keep it visible
     nav.addEventListener("pointerenter", onEnter);
     nav.addEventListener("focusin", onFocusIn);
@@ -120,6 +145,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
       for (const evt of showEvents) {
         window.removeEventListener(evt, onShow);
       }
+      window.removeEventListener("pointermove", onPointerMove);
       nav.removeEventListener("pointerenter", onEnter);
       nav.removeEventListener("focusin", onFocusIn);
       nav.removeEventListener("pointerleave", () => {
