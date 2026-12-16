@@ -51,7 +51,11 @@ export default function Contact() {
             and a plan.
           </p>
           <div className="page-head__side mono">
-            <span>No email address is published</span>
+            <span>
+<a href="mailto:swapnil.karki@gmail.com" target="_blank" rel="noreferrer noopener" className="mono">
+  swapnil.karki@gmail.com
+</a>
+</span>
             <span>Use any channel below</span>
           </div>
         </div>

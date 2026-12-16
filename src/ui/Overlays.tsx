@@ -325,7 +325,9 @@ export function Contact({
             ))}
           </div>
           <div className="formnote">
-            No email address is published here — none was supplied. LinkedIn is the direct route.
+            <a href="mailto:swapnil.karki@gmail.com" target="_blank" rel="noreferrer noopener" className="mono">
+              swapnil.karki@gmail.com
+            </a>. LinkedIn is the direct route.
           </div>
         </div>
       </aside>

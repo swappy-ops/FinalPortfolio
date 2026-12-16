@@ -1,4 +1,4 @@
-/** Exact links from the source spec. No email address exists — none is invented. */
+/** Exact links from the source spec. Email: swapnil.karki@gmail.com */
 
 export interface ProfileLink {
   label: string;
@@ -6,7 +6,10 @@ export interface ProfileLink {
   url: string;
 }
 
+export const EMAIL = "swapnil.karki@gmail.com";
+
 export const PROFILES: ProfileLink[] = [
+  { label: "Email", handle: "swapnil.karki@gmail.com", url: "mailto:swapnil.karki@gmail.com" },
   { label: "LinkedIn", handle: "swapnil-karki-ab1159196", url: "https://www.linkedin.com/in/swapnil-karki-ab1159196" },
   { label: "GitHub", handle: "swappy-ops", url: "https://github.com/swappy-ops" },
   { label: "Instagram", handle: "@swappysin", url: "https://www.instagram.com/swappysin/" },
