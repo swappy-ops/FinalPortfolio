@@ -199,3 +199,11 @@ body[data-mode="rpg"] {
 body[data-mode="biodata"] {
   overflow-x: hidden;
 }
+
+/* Biodata scrolls the document, so its root must own the document height.
+   With the shared `height: 100%` the root stayed one viewport tall and the
+   sticky masthead (site.css) scrolled away after the first screen. */
+body[data-mode="biodata"] .mode-root {
+  height: auto;
+  min-height: 100%;
+}
