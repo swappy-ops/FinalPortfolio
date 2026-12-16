@@ -749,14 +749,14 @@ const education: BoardNode[] = [
     title: "Dr. B. R. Ambedkar University Delhi",
     kind: "item",
     lens: "explore",
-    date: "2020–2023 · discontinued",
+    date: "2020–2023",
     peek: "Attended B.Sc. Mathematics (Honours) — left in 2023, no degree awarded.",
     badge: "NO DEGREE",
     status: "tbd",
     summary: [
       "Attended the B.Sc. Mathematics (Honours) programme from 2020–2023; quit in 2023 before completion. No degree awarded (user-confirmed 2026-12-10).",
     ],
-    facts: [{ label: "Attended", value: "2020–2023, discontinued" }],
+    facts: [{ label: "Attended", value: "2020–2023" }],
   },
   {
     id: "dps",
@@ -996,7 +996,7 @@ export const ROOT: BoardNode = {
       date: "2020–Present",
       peek: "Amity B.Des in progress · Ambedkar University attended, no degree · Delhi Public School, Noida.",
       summary: [
-        "Academic history as recorded: Amity University B.Des (2023–Present); Dr. B. R. Ambedkar University Delhi B.Sc. Mathematics (Honours), attended 2020–2023 and discontinued without a degree; Delhi Public School, Noida Senior Secondary (Commerce), 2020, 88.75%.",
+        "Academic history as recorded: Amity University B.Des (2023–Present); Dr. B. R. Ambedkar University Delhi B.Sc. Mathematics (Honours), attended 2020–2023 and left without a degree; Delhi Public School, Noida Senior Secondary (Commerce), 2020, 88.75%.",
       ],
       children: education,
       related: ["college"],
