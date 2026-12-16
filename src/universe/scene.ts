@@ -5,6 +5,7 @@
 
 import { BEACON_IDS, GALAXIES, GALAXY_LINKS, type EntityKind } from "../model/entities";
 import { ALL_ENTITIES, CROSS_LINKS_SAFE, entity, type Entity } from "../model/registry";
+import { BEACON_RING, GALAXY_RING, GALAXY_SLOTS, GALAXY_Y_SQUASH } from "./layout";
 
 export interface Body {
   id: string;
@@ -52,29 +53,6 @@ function mulberry32(seed: number): () => number {
 }
 
 const TAU = Math.PI * 2;
-const GALAXY_RING = 1280;
-const BEACON_RING = 1820;
-
-/* Explicit, deterministic galaxy slots replace the old seeded ring jitter.
-   The ring is split the way the Map board is split, so switching views keeps
-   the same geography: WORK domains sit on the RIGHT half (angles -90…90),
-   PERSONAL domains on the LEFT half (90…270), and the Daybook sits at the
-   bottom-right where the Map puts Writing. Angles are degrees on the galaxy
-   ring; the beacons keep their own outer ring and are untouched. The slots
-   are also spread far enough apart that no galaxy label is swallowed by a
-   neighbour's label (the renderer drops a label it cannot place). */
-const GALAXY_SLOTS: Record<string, number> = {
-  // work — right half
-  "galaxy-amity": -70,
-  "galaxy-edc": -25,
-  "galaxy-work": 20,
-  // writing — bottom-right, below the work side (as on the Map)
-  "galaxy-writing": 65,
-  // personal — left half
-  "galaxy-products": 115,
-  "galaxy-research": 160,
-  "galaxy-creative": 205,
-};
 
 export function buildScene(): Scene {
   const rand = mulberry32(20261210);
@@ -107,10 +85,10 @@ export function buildScene(): Scene {
   });
 
   GALAXIES.forEach((g) => {
-    const slot = GALAXY_SLOTS[g.id];
-    const angle = (slot ?? -90) * (Math.PI / 180);
+    const slot = GALAXY_SLOTS.find((s) => s.id === g.id)?.angle ?? -90;
+    const angle = slot * (Math.PI / 180);
     const gx = Math.cos(angle) * GALAXY_RING;
-    const gy = Math.sin(angle) * GALAXY_RING * 0.92; // slight ellipse
+    const gy = Math.sin(angle) * GALAXY_RING * GALAXY_Y_SQUASH; // slight ellipse
     const galaxy = put({
       id: g.id,
       kind: "galaxy",

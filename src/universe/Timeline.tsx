@@ -1,16 +1,16 @@
 /* The shared timeline — one slider that drives the visible historical
    state of the Universe (and dims the Map's records). Vertical on
    desktop, horizontal on mobile. Ticks are evenly spaced across the
-   track's range; milestones dim entities but do not dictate tick density. */
+   track's range and carry no numbers: the active year in the head is the
+   only figure, so the track stays a clean editorial scale. */
 
 import React, { useCallback, useRef } from "react";
 import { TIMELINE_MAX, TIMELINE_MIN, setTimelineYear, useTimelineYear } from "../model/store";
 import { TIMELINE_MILESTONES } from "../model/registry";
 
 export function Timeline() {
-  // Evenly spaced tick years: every second year from MIN to MAX-1 for legibility
-  // at 1440px (44px track). Chosen over "every year" which would crowd 8 labels
-  // into ~44px (~5.5px per label — illegible at normal reading distance).
+  // Evenly spaced tick marks: every second year from MIN to MAX-1. The
+  // marks are unlabelled, so they read as a scale rather than a table.
   const TICK_STEP = 2; // every second year
   const YEARS: number[] = [];
   for (let y = TIMELINE_MIN; y < TIMELINE_MAX; y += TICK_STEP) {
@@ -81,7 +81,6 @@ export function Timeline() {
               aria-hidden="true"
             >
               <i />
-              <b>{String(y).slice(2)}</b>
             </span>
           );
         })}

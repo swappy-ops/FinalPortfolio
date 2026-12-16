@@ -202,9 +202,9 @@
 /* ── timeline ── */
 .u-timeline {
   position: absolute;
-  /* 48px keeps the milestone ticks and their year labels inside the
-     viewport — the track is 44px wide and the ticks sit to its left */
-  left: 48px;
+  /* 24px keeps the track and its unlabelled tick marks inside the viewport
+     now that no year figures sit beside them */
+  left: 24px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -241,7 +241,7 @@
 
 .u-timeline__track {
   position: relative;
-  inline-size: 44px;
+  inline-size: 30px;
   block-size: min(44vh, 400px);
   cursor: pointer;
   touch-action: none;
@@ -297,12 +297,11 @@
 
 .u-timeline__tick {
   position: absolute;
-  left: 100%;
+  /* unlabelled marks sit just off the rail, reading as a scale */
+  left: calc(50% + 5px);
   bottom: var(--p, 0);
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 8px;
   transform: translateY(50%);
 }
 
@@ -317,23 +316,13 @@
   background: rgba(228, 87, 46, 0.7);
 }
 
-.u-timeline__tick b {
-  font-weight: 400;
-  font-size: 9px;
-  color: rgba(232, 228, 216, 0.4);
-  font-variant-numeric: tabular-nums;
-}
-
-.u-timeline__tick.is-past b {
-  color: rgba(232, 228, 216, 0.75);
-}
-
 .u-timeline__cap {
   position: absolute;
   /* NOW marks the far (latest) end of the range: top of the vertical
-     track on desktop, right end of the horizontal track on mobile */
+     track on desktop, right end of the horizontal track on mobile. It sits
+     clear of the unlabelled tick marks and of the milestone line. */
   top: -9px;
-  left: calc(100% + 10px);
+  left: calc(50% + 14px);
   font-size: 9px;
   letter-spacing: 0.18em;
   color: rgba(232, 228, 216, 0.4);
@@ -720,7 +709,7 @@
 
   .u-timeline__track {
     inline-size: min(58vw, 320px);
-    block-size: 44px;
+    block-size: 30px;
   }
 
   .u-timeline__rail {
@@ -746,16 +735,22 @@
   }
 
   .u-timeline__tick {
+    /* unlabelled marks sit on the rail as notches, not below it */
     left: var(--p, 0);
     bottom: auto;
-    top: 100%;
-    margin-left: 0;
-    transform: translateX(-50%);
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .u-timeline__tick i {
+    width: 1px;
+    height: 7px;
   }
 
   .u-timeline__cap {
     /* NOW is the right end of the horizontal track */
     top: -16px;
+    left: auto;
     right: 0;
     bottom: auto;
   }

@@ -10,6 +10,13 @@
    chain is drawn regardless of zoom, and its relationships animate. */
 
 import type { Body, Scene } from "./scene";
+import {
+  corePlate,
+  nameSizeFor,
+  placeLabel,
+  type LabelBox,
+  type Plate,
+} from "./layout";
 
 export interface Camera {
   x: number;
@@ -37,7 +44,22 @@ const INK = "232, 228, 216";
 /* Selection uses the site's Ember accent; hover stays distinct in Ember-hi. */
 const ACCENT = "228, 87, 46";
 const HOVER = "240, 122, 68";
+/* The centre's light: warm amber, the same family as the core glow it
+   replaces, kept low enough that the name stays the brightest thing. */
+const CORE_WARM = "255, 214, 150";
+const CORE_HOT = "255, 236, 200";
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+const coreNameFont = (size: number) =>
+  `italic 400 ${size}px "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif`;
+
+/* The plate measured on the last frame. Hit testing runs outside the render
+   loop, so it reads this instead of measuring the name again. */
+let lastPlate: Plate | null = null;
+
+export function currentCorePlate(): Plate | null {
+  return lastPlate;
+}
 
 /* layer thresholds — the disclosure schedule. Overview: galaxies only.
    Galaxy focus: systems + planets. System focus: planets in detail.
@@ -226,6 +248,13 @@ export function drawUniverse(d: DrawContext): void {
   drawStars(d, 0.045, 0.55, 512, 130, 11);
   drawStars(d, 0.1, 0.9, 512, 90, 23);
 
+  /* the centre's geometry is screen-space, like the name it holds. It is
+     painted under the world so a galaxy that drifts into the corona at low
+     zoom stays in front of the light. */
+  const plate = measurePlate(d);
+  lastPlate = plate;
+  drawCorePlate(d, plate);
+
   /* world space */
   ctx.translate(w / 2, h / 2);
   ctx.scale(cam.k, cam.k);
@@ -233,24 +262,183 @@ export function drawUniverse(d: DrawContext): void {
   const hair = 1 / cam.k;
 
   drawNebulae(d);
-  drawGalaxyLinks(d, hair);
-  drawBodyLinksStatic(d, hair);
-  drawOrbits(d, hair);
+  /* every line pass is clipped out of the centre, so no constellation line
+     can cross the name at any zoom */
+  withCoreVoid(d, plate, () => {
+    drawGalaxyLinks(d, hair);
+    drawBodyLinksStatic(d, hair);
+    drawOrbits(d, hair);
+  });
   drawGalaxies(d, time);
-  drawCore(d, time);
   drawSystems(d, hair);
   drawPlanets(d, time);
   drawMoons(d);
   drawPieces(d);
   drawBeacons(d, time);
-  drawSelectionRelations(d, hair, time);
+  withCoreVoid(d, plate, () => drawSelectionRelations(d, hair, time));
 
   ctx.restore();
 
-  /* screen space labels + reticles */
-  drawLabels(d);
-  drawCoreName(d);
-  drawReticle(d, time);
+  /* screen space: labels, then the name on top of everything */
+  drawLabels(d, plate);
+  drawCoreName(d, plate);
+  drawReticle(d, time, plate);
+}
+
+/* ── the centre ────────────────────────────────────────────────────────── */
+
+function measurePlate(d: DrawContext): Plate {
+  const { ctx, w } = d;
+  const nameSize = nameSizeFor(w);
+  ctx.save();
+  ctx.font = coreNameFont(nameSize);
+  const nameW = ctx.measureText(d.scene.core.label).width;
+  ctx.restore();
+  return corePlate(w, nameSize, nameW);
+}
+
+/** Clip a world-space pass out of the core's ellipse (even-odd hole). */
+function withCoreVoid(d: DrawContext, plate: Plate, pass: () => void): void {
+  const { ctx, scene, cam } = d;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-1e6, -1e6, 2e6, 2e6);
+  ctx.ellipse(scene.core.x, scene.core.y, (plate.rx * 1.04) / cam.k, (plate.ry * 1.04) / cam.k, 0, 0, TAU);
+  ctx.clip("evenodd");
+  pass();
+  ctx.restore();
+}
+
+/* Deterministic decorations for the centre: a few specks inside the corona
+   and a handful of satellites on the orbital rings. Normalised to the
+   corona, so they scale with the name at every viewport. */
+const CORE_SPECKS = (() => {
+  const rand = mulberry32(4242);
+  const out: Array<{ x: number; y: number; s: number; a: number }> = [];
+  for (let i = 0; i < 16; i++) {
+    const a = rand() * TAU;
+    const r = 0.5 + rand() * 0.66;
+    out.push({
+      x: Math.cos(a) * r,
+      y: Math.sin(a) * r,
+      s: rand() > 0.72 ? 2 : 1,
+      a: 0.16 + rand() * 0.3,
+    });
+  }
+  return out;
+})();
+
+const CORE_SATELLITES: Array<{ ring: number; angle: number; r: number; warm: number }> = [
+  { ring: 0.9, angle: -1.18, r: 2.6, warm: 1 },
+  { ring: 0.9, angle: 1.34, r: 1.9, warm: 0.7 },
+  { ring: 0.9, angle: 2.64, r: 2.2, warm: 0.85 },
+  { ring: 1.18, angle: -2.06, r: 3, warm: 1 },
+  { ring: 1.18, angle: 0.6, r: 2.2, warm: 0.75 },
+  { ring: 1.18, angle: 2.96, r: 2.5, warm: 0.9 },
+];
+
+const CORE_TILT = -0.16;
+
+function drawCorePlate(d: DrawContext, plate: Plate): void {
+  const { ctx, scene } = d;
+  const [sx, sy] = worldToScreen(d, scene.core.x, scene.core.y);
+  const { rx, ry } = plate;
+  if (sx < -rx * 2 || sx > d.w + rx * 2 || sy < -ry * 2 || sy > d.h + ry * 2) return;
+  const pulse = d.reducedMotion ? 0.5 : (Math.sin(d.time / 1500) + 1) / 2;
+  const squash = ry / rx;
+
+  /* the light: an elliptical corona, not a dot under the word. The body is
+     limb-brightened — brightest just inside its edge — so it reads as a
+     luminous sphere with the name held in its darker middle. */
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.scale(1, squash);
+  const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.7);
+  halo.addColorStop(0, `rgba(${CORE_WARM}, 0.16)`);
+  halo.addColorStop(0.38, `rgba(${CORE_WARM}, 0.11)`);
+  halo.addColorStop(0.66, `rgba(${CORE_WARM}, 0.05)`);
+  halo.addColorStop(1, `rgba(${CORE_WARM}, 0)`);
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx * 1.7, 0, TAU);
+  ctx.fill();
+
+  const body = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  body.addColorStop(0, `rgba(${CORE_HOT}, ${0.1 + pulse * 0.02})`);
+  body.addColorStop(0.5, `rgba(${CORE_WARM}, 0.12)`);
+  body.addColorStop(0.82, `rgba(${CORE_WARM}, ${0.2 + pulse * 0.03})`);
+  body.addColorStop(0.95, `rgba(${CORE_HOT}, 0.09)`);
+  body.addColorStop(1, `rgba(${CORE_WARM}, 0)`);
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  /* orbital rings: hairline ellipses, the outer ones tilted so the centre
+     reads as a body with orbits rather than a flat badge */
+  const ring = (scale: number, alpha: number, tilt = 0) => {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = `rgba(${CORE_WARM}, ${alpha})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx * scale, ry * scale, 0, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  };
+  ring(0.9, 0.26);
+  ring(1, 0.12);
+  ring(1.06, 0.07, 0.3);
+  ring(plate.outer, 0.1, CORE_TILT);
+
+  /* a lit limb on the inner ring — the sun has a direction */
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.strokeStyle = `rgba(${CORE_HOT}, ${0.34 + pulse * 0.12})`;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx * 0.9, ry * 0.9, 0, Math.PI * 1.08, Math.PI * 1.92);
+  ctx.stroke();
+  ctx.restore();
+
+  /* spokes from the inner ring to the outer one, at the outer satellites */
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.strokeStyle = `rgba(${CORE_WARM}, 0.07)`;
+  ctx.lineWidth = 1;
+  for (const s of CORE_SATELLITES) {
+    if (s.ring < 1) continue;
+    const a = s.angle + CORE_TILT;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * rx * 0.9, Math.sin(a) * ry * 0.9);
+    ctx.lineTo(Math.cos(a) * rx * plate.outer, Math.sin(a) * ry * plate.outer);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* restrained starfield inside the light */
+  for (const p of CORE_SPECKS) {
+    ctx.fillStyle = `rgba(${CORE_HOT}, ${p.a})`;
+    ctx.fillRect(sx + p.x * rx - p.s / 2, sy + p.y * ry - p.s / 2, p.s, p.s);
+  }
+
+  /* the satellites themselves */
+  for (const s of CORE_SATELLITES) {
+    const tilt = s.ring > 1 ? CORE_TILT : 0;
+    const a = s.angle + tilt;
+    const x = sx + Math.cos(a) * rx * s.ring;
+    const y = sy + Math.sin(a) * ry * s.ring;
+    ctx.fillStyle = `rgba(${CORE_WARM}, ${0.1 * s.warm})`;
+    ctx.beginPath();
+    ctx.arc(x, y, s.r * 2.6, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = `rgba(${CORE_HOT}, ${0.85 * s.warm})`;
+    ctx.beginPath();
+    ctx.arc(x, y, s.r, 0, TAU);
+    ctx.fill();
+  }
 }
 
 /* ── layers ────────────────────────────────────────────────────────────── */
@@ -406,21 +594,6 @@ function drawGalaxies(d: DrawContext, time: number): void {
     ctx.fill();
   });
   void time;
-}
-
-function drawCore(d: DrawContext, time: number): void {
-  const { ctx, scene } = d;
-  const c = scene.core;
-  const pulse = d.reducedMotion ? 0 : Math.sin(time / 900) * 2;
-  const grad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 130 + pulse);
-  grad.addColorStop(0, "rgba(255, 224, 168, 0.5)");
-  grad.addColorStop(0.4, "rgba(255, 210, 150, 0.12)");
-  grad.addColorStop(1, "rgba(255, 210, 150, 0)");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(c.x, c.y, 130 + pulse, 0, TAU);
-  ctx.fill();
-  /* No pixel star: the name itself is the centre (drawCoreName). */
 }
 
 function drawSystems(d: DrawContext, hair: number): void {
@@ -596,7 +769,24 @@ function labelAlphaFor(d: DrawContext, b: Body): number {
   return Math.min(a, d.alphaOf(b) > 0.01 ? 1 : 0) * (d.alphaOf(b) > 0.01 ? 1 : 0);
 }
 
-function drawLabels(d: DrawContext): void {
+/* The DOM chrome sits over the canvas, so labels must not run under it.
+   These rects mirror the stylesheet: the vertical timeline and minimap on
+   desktop, the horizontal timeline on mobile, the help button and the mode
+   pill on both. */
+function chromeKeepOuts(d: DrawContext): LabelBox[] {
+  const out: LabelBox[] = [];
+  if (d.w > 860) {
+    out.push({ x1: 0, y1: d.h / 2 - 240, x2: 196, y2: d.h / 2 + 240 }); // timeline
+    out.push({ x1: 0, y1: 40, x2: 176, y2: 176 }); // minimap
+  } else {
+    out.push({ x1: 0, y1: d.h - 180, x2: Math.min(d.w, 300), y2: d.h - 60 }); // timeline
+  }
+  out.push({ x1: d.w - 64, y1: d.h - 140, x2: d.w, y2: d.h - 56 }); // help
+  out.push({ x1: 0, y1: d.h - 84, x2: d.w, y2: d.h }); // mode pill
+  return out;
+}
+
+function drawLabels(d: DrawContext, plate: Plate): void {
   const { ctx, scene, cam } = d;
   ctx.textBaseline = "middle";
   try {
@@ -604,14 +794,22 @@ function drawLabels(d: DrawContext): void {
   } catch {
     /* older browsers */
   }
-  /* label placement with collision avoidance: right side if it fits,
-     else left side, else omitted at this zoom (hover/selection shows it) */
-  const placed: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+  /* The name owns the middle of the sky: its rect is the keep-out every
+     label is placed around, so no galaxy label can cross it. */
+  const [coreX, coreY] = worldToScreen(d, scene.core.x, scene.core.y);
+  const keepOut: LabelBox = {
+    x1: coreX - plate.nameW / 2 - 12,
+    y1: coreY - plate.nameH / 2 - 10,
+    x2: coreX + plate.nameW / 2 + 12,
+    y2: coreY + plate.nameH / 2 + 10,
+  };
+  const placed: LabelBox[] = chromeKeepOuts(d);
   const draw = (b: Body, size: number, gap: number, dim: number) => {
     const a = labelAlphaFor(d, b);
     if (a <= 0.02) return;
     const [sx, sy] = worldToScreen(d, b.x, b.y);
-    if (sx < -80 || sy < -30 || sx > d.w + 80 || sy > d.h + 30) return;
+    /* a label never appears without its node: the node must be on screen */
+    if (sx < 0 || sy < 0 || sx > d.w || sy > d.h) return;
     const isSel = d.selectedId === b.id;
     const isHover = d.hoverId === b.id;
     const isHot = isHover || isSel;
@@ -620,32 +818,28 @@ function drawLabels(d: DrawContext): void {
     const text = b.label.toUpperCase();
     const tw = ctx.measureText(text).width;
     const hh = size + 5;
-    const trySide = (left: boolean) => {
-      const x1 = left ? sx - gap - tw : sx + gap;
-      const rect = { x1, y1: sy - hh / 2, x2: x1 + tw, y2: sy + hh / 2 };
-      if (rect.x1 < 4 || rect.x2 > d.w - 4) return false;
-      for (const p of placed) {
-        if (rect.x1 < p.x2 + 3 && rect.x2 > p.x1 - 3 && rect.y1 < p.y2 + 2 && rect.y2 > p.y1 - 2) return false;
-      }
-      placed.push(rect);
-      ctx.fillStyle = isHot ? `rgba(${hotColor}, ${a})` : `rgba(${INK}, ${dim * a})`;
-      ctx.textAlign = left ? "right" : "left";
-      ctx.fillText(text, left ? sx - gap : sx + gap, sy);
-      ctx.textAlign = "left";
-      return true;
-    };
-    if (isHot) {
-      /* the hovered/selected label always shows */
-      const flip = sx + gap + tw > d.w - 6;
-      ctx.fillStyle = `rgba(${hotColor}, ${a})`;
-      ctx.textAlign = flip ? "right" : "left";
-      ctx.fillText(text, flip ? sx - gap : sx + gap, sy);
-      ctx.textAlign = "left";
-      return;
-    }
-    if (!trySide(false)) trySide(true);
+    const spot = placeLabel({
+      nodeX: sx,
+      nodeY: sy,
+      textW: tw,
+      textH: hh,
+      gap,
+      coreX,
+      keepOut,
+      viewW: d.w,
+      placed,
+    });
+    if (!spot) return;
+    placed.push(spot.box);
+    ctx.fillStyle = isHot ? `rgba(${hotColor}, ${a})` : `rgba(${INK}, ${dim * a})`;
+    ctx.textAlign = spot.align;
+    ctx.fillText(text, spot.x, spot.y);
+    ctx.textAlign = "left";
   };
-  scene.galaxies.forEach((g) => draw(g, 12, 18, 0.92));
+  /* galaxy labels shrink a little on narrow viewports so the ring keeps its
+     air; the geography, not the type size, carries the hierarchy */
+  const galaxySize = d.w < 700 ? 10.5 : 12;
+  scene.galaxies.forEach((g) => draw(g, galaxySize, d.w < 700 ? 14 : 18, 0.92));
   for (const b of scene.beacons) draw(b, 9.5, 16, 0.75);
   scene.systemsOf.forEach((systems) => {
     for (const s of systems) draw(s, 9.5, 14, 0.62);
@@ -672,7 +866,7 @@ function drawLabels(d: DrawContext): void {
 /* The centre speaks in the editorial display face — the same italic the
    Biodata hero uses for "practices." — so the middle of the universe reads
    as a name, not as another monospace label. */
-function drawCoreName(d: DrawContext): void {
+function drawCoreName(d: DrawContext, plate: Plate): void {
   const { ctx, scene } = d;
   const b = scene.core;
   const a = labelAlphaFor(d, b);
@@ -687,20 +881,40 @@ function drawCoreName(d: DrawContext): void {
   } catch {
     /* older browsers */
   }
-  ctx.font = 'italic 400 30px "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif';
-  ctx.fillStyle = isHot ? `rgba(${HOVER}, ${a})` : `rgba(${INK}, ${0.96 * a})`;
+  ctx.font = coreNameFont(plate.nameSize);
+  /* a dark halo knocks the name out of the corona, so it stays legible over
+     the brightest part of the light */
+  ctx.shadowColor = "rgba(4, 6, 12, 0.85)";
+  ctx.shadowBlur = Math.round(plate.nameSize * 0.45);
+  ctx.fillStyle = isHot ? `rgba(${HOVER}, ${a})` : `rgba(${INK}, ${0.97 * a})`;
   ctx.fillText(b.label, sx, sy);
   ctx.restore();
 }
 
-function drawReticle(d: DrawContext, time: number): void {
+function drawReticle(d: DrawContext, time: number, plate: Plate): void {
   const { ctx, selectedId, cam } = d;
   if (!selectedId) return;
   const b = scene_bodies(d).get(selectedId);
   if (!b) return;
   const [sx, sy] = worldToScreen(d, b.x, b.y);
-  const r = Math.max(14, b.drawR * cam.k + 10);
   const pulse = d.reducedMotion ? 0 : Math.sin(time / 500) * 1.5;
+  /* the centre is an ellipse, not a body: ring it instead of boxing it, so
+     the reticle never cuts through the name */
+  if (b.kind === "core") {
+    ctx.strokeStyle = `rgba(${ACCENT}, 0.95)`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, plate.rx + 10, plate.ry + 10, 0, 0, TAU);
+    ctx.stroke();
+    if (pulse) {
+      ctx.strokeStyle = `rgba(${ACCENT}, 0.3)`;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, plate.rx + 14 + pulse, plate.ry + 14 + pulse, 0, 0, TAU);
+      ctx.stroke();
+    }
+    return;
+  }
+  const r = Math.max(14, b.drawR * cam.k + 10);
   ctx.strokeStyle = `rgba(${ACCENT}, 0.95)`;
   ctx.lineWidth = 1.2;
   const c = 5;
@@ -736,6 +950,8 @@ export interface HitEnv {
   h: number;
   chainSet: Set<string>;
   alphaOf: (b: Body) => number;
+  /** screen-space radius of the centre's corona, so the sun is clickable */
+  coreHitR?: number;
 }
 
 export function hitTest(d: HitEnv, sx: number, sy: number): Body | null {
@@ -744,10 +960,10 @@ export function hitTest(d: HitEnv, sx: number, sy: number): Body | null {
   const wy = (sy - d.h / 2) / cam.k + cam.y;
   let best: Body | null = null;
   let bestDist = Infinity;
-  const consider = (b: Body, visible: boolean) => {
+  const consider = (b: Body, visible: boolean, screenR = 0) => {
     if (!visible) return;
     const dist = Math.hypot(wx - b.x, wy - b.y);
-    const eff = Math.max(b.hitR, 12 / cam.k);
+    const eff = Math.max(b.hitR, 12 / cam.k, screenR / cam.k);
     if (dist <= eff && dist < bestDist) {
       best = b;
       bestDist = dist;
@@ -772,6 +988,6 @@ export function hitTest(d: HitEnv, sx: number, sy: number): Body | null {
   scene.starOf.forEach((s) => consider(s, d.alphaOf(s) > 0.05));
   scene.galaxies.forEach((g) => consider(g, d.alphaOf(g) > 0.05));
   for (const b of scene.beacons) consider(b, true);
-  consider(scene.core, true);
+  consider(scene.core, true, d.coreHitR ?? 0);
   return best;
 }

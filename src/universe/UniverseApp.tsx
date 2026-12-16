@@ -8,7 +8,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildScene, chainForEntity } from "./scene";
-import { drawUniverse, ensureNebulae, ensureScatter, hitTest, type Camera } from "./draw";
+import { currentCorePlate, drawUniverse, ensureNebulae, ensureScatter, hitTest, type Camera } from "./draw";
+import { fitZoom } from "./layout";
 import type { Body, Scene } from "./scene";
 import { ALL_ENTITIES, entity, entityCrossLinks, timelineAlpha } from "../model/registry";
 import { getSelection, setSelection, useSelection, useTimelineYear } from "../model/store";
@@ -164,10 +165,10 @@ export function UniverseApp() {
   const fitUniverse = useCallback((): Camera => {
     const { w, h } = sizeRef.current;
     // Fit each axis separately (with headroom for labels) so nothing clips
-    // on square/portrait viewports, not just wide ones.
-    const kx = w / (2 * scene.radius * 1.3);
-    const ky = h / (2 * scene.radius * 1.04);
-    return { x: 0, y: 0, k: Math.min(kx, ky) };
+    // on square/portrait viewports, not just wide ones. On a portrait phone
+    // the full fit is width-bound and leaves the atlas as a stamp in the
+    // middle of the screen, so fitZoom keeps the galaxy ring legible.
+    return { x: 0, y: 0, k: fitZoom(w, h, scene.radius) };
   }, [scene]);
 
   const targetFor = useCallback(
@@ -185,7 +186,7 @@ export function UniverseApp() {
   const zoomAbs = useCallback((sx: number, sy: number, k2raw: number) => {
     const cam = camRef.current;
     const { w, h } = sizeRef.current;
-    const kFit = Math.min(w / (2 * scene.radius * 1.3), h / (2 * scene.radius * 1.04));
+    const kFit = fitZoom(w, h, scene.radius);
     const kMin = kFit * 0.55;
     const k2 = clamp(k2raw, kMin, 6.5);
     const wx = (sx - w / 2) / cam.k + cam.x;
@@ -206,8 +207,8 @@ export function UniverseApp() {
   /* ── selection + windows ────────────────────────────────────────────── */
 
   /* One placement rule for every window, opened now or restored: the
-     desktop timeline owns the right edge (track + tick labels), so windows
-     open to its left, cascading as more arrive. */
+     desktop chrome keeps a 200px column free on the right, so windows open
+     to its left, cascading as more arrive. */
   const placeWin = useCallback((taken: WinState[], id: string, z: number): WinState => {
     const { w: vw, h: vh } = sizeRef.current;
     const WIN_W = 372;
@@ -341,6 +342,7 @@ export function UniverseApp() {
       h: sizeRef.current.h,
       chainSet: chainSetRef.current,
       alphaOf,
+      coreHitR: currentCorePlate()?.rx ?? 0,
     }),
     [scene, alphaOf],
   );
