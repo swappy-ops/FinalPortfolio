@@ -15,7 +15,7 @@ import { UniverseApp } from "./universe/UniverseApp";
 import { ModeSelector } from "./mode/ModeSelector";
 import { findNode } from "./data/nodes";
 import { boardNodeIdFor, entity } from "./model/registry";
-import { getSelection, MODE_ROUTES, onShellNavigate, setSelection, shellNavigate, stripBase, useTimelineYear, type Mode } from "./model/store";
+import { getSelection, onShellNavigate, setSelection, stripBase, useTimelineYear, type Mode } from "./model/store";
 
 function modeFromPath(pathname: string): Mode {
   const p = stripBase(pathname).replace(/\/+$/, "") || "/";
@@ -28,65 +28,7 @@ function modeFromPath(pathname: string): Mode {
   return "biodata";
 }
 
-/* Selectors that mean "a panel/window is open" — while one is present the
-   Universe idle transition must not whisk the user away, and the timer
-   resets when one opens or closes. */
-const BLOCKING_UI = '.uwin, [role="dialog"], .overlay, .u-search__panel, .u-help';
 
-function isBlockingUiOpen(): boolean {
-  return Boolean(document.querySelector(BLOCKING_UI));
-}
-
-function isTypingFocused(): boolean {
-  const el = document.activeElement as HTMLElement | null;
-  return Boolean(
-    el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable),
-  );
-}
-
-/** Universe -> Biodata after 10s idle. No-op in every other mode. */
-function useIdleUniverseExit(mode: Mode) {
-  useEffect(() => {
-    if (mode !== "universe") return;
-    const IDLE_MS = 10_000;
-    let timer = 0;
-
-    const arm = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (isTypingFocused() || isBlockingUiOpen()) {
-          arm();
-          return;
-        }
-        shellNavigate(MODE_ROUTES.biodata);
-      }, IDLE_MS);
-    };
-
-    const reset = () => arm();
-    const events = ["pointerdown", "pointermove", "wheel", "keydown", "touchstart", "focusin"] as const;
-    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
-
-    /* Windows / dialogs / panels are added to and removed from the DOM —
-       re-arm when one appears or disappears. */
-    const observer = new MutationObserver((records) => {
-      if (records.some((r) => Array.from(r.addedNodes).some((n) => n instanceof Element && n.matches(BLOCKING_UI)) ||
-                       Array.from(r.removedNodes).some((n) => n instanceof Element && n.matches(BLOCKING_UI)))) {
-        arm();
-      }
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    const offNav = onShellNavigate(reset);
-    arm();
-
-    return () => {
-      window.clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, reset));
-      observer.disconnect();
-      offNav();
-    };
-  }, [mode]);
-}
 
 export default function Shell() {
   const [path, setPath] = useState(() => window.location.pathname);
@@ -101,7 +43,6 @@ export default function Shell() {
 
   const mode = modeFromPath(path);
   const timelineYear = useTimelineYear();
-  useIdleUniverseExit(mode);
 
   useEffect(() => {
     document.body.dataset.mode = mode;

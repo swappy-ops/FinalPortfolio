@@ -77,7 +77,11 @@ let timelineYear: number = (() => {
   } catch {
     /* ignore */
   }
-  return TIMELINE_MAX;
+  // Derive default from the system date; a fresh session opens on the
+  // current year rather than the hardcoded cap. sessionStorage from an
+  // earlier visit still takes precedence when present.
+  const now = new Date().getFullYear();
+  return clampYear(now);
 })();
 
 const timelineListeners = new Set<() => void>();
