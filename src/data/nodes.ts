@@ -606,7 +606,7 @@ const creative: BoardNode[] = [
     status: "confirmed",
     summary: [
       "Long-form theatrical / spoken-word music project: a four-movement English + Hindi/Urdu monologue concept, sample-based hip-hop and strings; archetypes Observer / Auditorium / Gambler-Lover-Thinker.",
-      "Daybook linkage: titled pieces 'Gambler, Lover and Thinker' (2026-09-28), 'Gamblers (pt.2)', 'AUD' (2025-10-25). An evolving project.",
+      "Daybook linkage: titled pieces 'Gambler, Lover and Thinker' (2026-09-28), 'Gamblers (pt.2)', 'AUD (Ambedkar University Delhi)' (2025-10-25). An evolving project.",
     ],
     related: [
       "p-2026-09-28-gambler-lover-and-thinker",
@@ -991,7 +991,7 @@ export const ROOT: BoardNode = {
       kind: "chapter",
       lens: "explore",
       date: "2020–Present",
-      peek: "Amity B.Des in progress · Ambedkar University attended, no degree · DPS Noida.",
+      peek: "Amity B.Des in progress · Ambedkar University attended, no degree · Delhi Public School, Noida.",
       summary: [
         "Academic history as recorded: Amity University B.Des (2023–Present); Dr. B. R. Ambedkar University Delhi B.Sc. Mathematics (Honours), attended 2020–2023 and discontinued without a degree; Delhi Public School, Noida Senior Secondary (Commerce), 2020, 88.75%.",
       ],
