@@ -16,7 +16,7 @@ import {
 import type { Inspect } from "./screens-char";
 import { Icon } from "./ui";
 import { entityIdForRpgItem } from "../model/registry";
-import { setSelection, stripBase, withBase } from "../model/store";
+import { onShellNavigate, setSelection, stripBase, withBase } from "../model/store";
 
 /* Public screen order. The Journal remains a resolvable source-backed route,
    but it is not part of the primary tab bar. */
@@ -112,6 +112,18 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  /* Shell navigation (mode-pill taps, cross-mode chips/bridge) while this
+     app stays mounted — e.g. tapping RPG from /rpg/inventory — must sync the
+     screen to the URL, not just the address bar. */
+  useEffect(
+    () =>
+      onShellNavigate(() => {
+        setScreen(routeToScreen(window.location.pathname));
+        setInspect(null);
+      }),
+    [],
+  );
 
   /* global keyboard: Esc closes inspection · 1–6 switch public screens */
   useEffect(() => {
