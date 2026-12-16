@@ -15,8 +15,8 @@ type Piece = { id: string; date: string; title: string; text: string };
 /* ── chrome ────────────────────────────────────────────────────────────── */
 
 const NAV = [
-  { to: "/work", label: "Work" },
   { to: "/about", label: "About" },
+  { to: "/work", label: "Work" },
   { to: "/timeline", label: "Timeline" },
   { to: "/writing", label: "Writing" },
   { to: "/sound", label: "Sound" },
