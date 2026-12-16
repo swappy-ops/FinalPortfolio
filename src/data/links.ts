@@ -13,8 +13,8 @@ export const CROSS_LINKS: CrossLink[] = [
   // Baton ↔ Local LLM Proxy: cross-linked, not merged (user-confirmed)
   { from: "baton", to: "localllm", label: "cross-linked, not merged" },
 
-  // Storefront lineage: distinct builds
-  { from: "cott", to: "supriyo", label: "distinct builds" },
+  // Storefront lineage: cott is the canonical entry
+  { from: "cott", to: "cott", label: "canonical entry" },
 
   // Kasar geography: research ↔ verified builds
   { from: "kasareconomy", to: "stars-pines", label: "same geography" },

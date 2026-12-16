@@ -248,9 +248,8 @@ export const PROPOSED_SERVICES: ServiceFlow[] = [
     what: ["PROPOSED, not a confirmed offer. Messy photos and records → a searchable catalogue."],
     deliverables: ["Import & classification", "Searchable catalogue"],
     proof: [
-      { label: "Textile Archive", nodeId: "textile-archive" },
+      { label: "Storefront → Cott / Apon", nodeId: "cott" },
       { label: "kasar_commons", nodeId: "waterintel" },
-      { label: "Supriyo / Cott storefronts", nodeId: "supriyo" },
     ],
     process: ["Proposed structure — awaiting Swapnil's keep/drop/rename."],
     briefHint: "Not open for briefs yet.",

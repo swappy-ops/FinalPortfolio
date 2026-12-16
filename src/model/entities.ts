@@ -112,7 +112,7 @@ export const GALAXIES: GalaxyDef[] = [
         id: "sys-commerce",
         name: "COMMERCE & HOSPITALITY",
         note: "Stores, storefronts, a guesthouse OS",
-        planets: ["stars-pines", "cott", "supriyo", "textile-archive"],
+        planets: ["stars-pines", "cott"],
       },
       {
         id: "sys-observatories",
