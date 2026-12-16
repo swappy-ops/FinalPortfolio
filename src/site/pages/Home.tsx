@@ -65,16 +65,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* marquee — the practice in one line */}
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee__track">
-          {[0, 1].map((k) => (
-            <span key={k}>
-              Design <i>✳</i> <b>Systems</b> <i>✳</i> Research <i>✳</i> <b>Sound</b> <i>✳</i> Words <i>✳</i> Local-first <i>✳</i> <b>Est. 2020</b> <i>✳</i>{" "}
-            </span>
-          ))}
-        </div>
-      </div>
 
       {/* 01 — position */}
       <section className="section section--position">
