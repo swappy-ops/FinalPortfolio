@@ -20,6 +20,32 @@ const MAX_WINDOWS = 3;
 const pickTop = (ws: WinState[]): WinState | undefined =>
   ws.reduce<WinState | undefined>((top, w) => (!top || w.z > top.z ? w : top), undefined);
 
+/* Open windows survive a mode switch. The ids are stored beside the
+   selection they were opened under, so a return to Universe reopens them
+   only while that selection is still the shared one. */
+const WINDOWS_KEY = "universe-windows";
+
+interface StoredWindows {
+  selection: string | null;
+  ids: string[];
+}
+
+function readStoredWindows(): StoredWindows | null {
+  try {
+    const raw = sessionStorage.getItem(WINDOWS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredWindows> | null;
+    if (!parsed || !Array.isArray(parsed.ids)) return null;
+    /* an id whose entity has since gone is dropped silently */
+    const ids = parsed.ids.filter(
+      (id): id is string => typeof id === "string" && Boolean(entity(id)),
+    );
+    return { selection: typeof parsed.selection === "string" ? parsed.selection : null, ids };
+  } catch {
+    return null;
+  }
+}
+
 const KIND_LABEL: Record<string, string> = {
   core: "the centre",
   galaxy: "galaxy",
@@ -139,6 +165,23 @@ export function UniverseApp() {
 
   /* ── selection + windows ────────────────────────────────────────────── */
 
+  /* One placement rule for every window, opened now or restored: the
+     desktop timeline owns the right edge (track + tick labels), so windows
+     open to its left, cascading as more arrive. */
+  const placeWin = useCallback((taken: WinState[], id: string, z: number): WinState => {
+    const { w: vw, h: vh } = sizeRef.current;
+    const WIN_W = 372;
+    const RIGHT_KEEPOUT = 200;
+    const n = taken.length;
+    const x = clamp(
+      vw - WIN_W - RIGHT_KEEPOUT - (n % 3) * 26,
+      12,
+      Math.max(12, vw - WIN_W - RIGHT_KEEPOUT),
+    );
+    const y = clamp(76 + (n % 4) * 30, 12, Math.max(12, vh - 240));
+    return { id, x, y, z };
+  }, []);
+
   const openWindow = useCallback((id: string) => {
     if (!entity(id)) return;
     zRef.current += 1;
@@ -155,20 +198,8 @@ export function UniverseApp() {
       const oldest = ws.reduce((a, b) => (b.z < a.z ? b : a));
       next = ws.filter((w) => w.id !== oldest.id);
     }
-    const n = next.length;
-    const { w: vw, h: vh } = sizeRef.current;
-    /* the desktop timeline owns the right edge (track + tick labels);
-       windows open to its left so the year readout stays readable */
-    const WIN_W = 372;
-    const RIGHT_KEEPOUT = 200;
-    const x = clamp(
-      vw - WIN_W - RIGHT_KEEPOUT - (n % 3) * 26,
-      12,
-      Math.max(12, vw - WIN_W - RIGHT_KEEPOUT),
-    );
-    const y = clamp(76 + (n % 4) * 30, 12, Math.max(12, vh - 240));
-    setWins([...next, { id, x, y, z }]);
-  }, []);
+    setWins([...next, placeWin(next, id, z)]);
+  }, [placeWin]);
 
   /* With windows left, promote the top one to selection (and camera, via
      the chain effect). `collapse` also clears selection when the last one
@@ -213,6 +244,42 @@ export function UniverseApp() {
     setWins(ws.map((w) => (w.id === id ? { ...w, z } : w)));
     setSelection(id);
   }, []);
+
+  /* Reopen the windows a mode switch interrupted. Declared before the
+     persist effect below so the stored value is read before it can be
+     rewritten by the empty first render. */
+  useEffect(() => {
+    const stored = readStoredWindows();
+    if (!stored || !stored.ids.length) return;
+    if (stored.selection !== getSelection()) return;
+    /* the canvas has not measured itself yet — place against the real box
+       so the keep-out and cascade land where a fresh open would */
+    const wrap = wrapRef.current;
+    if (wrap && wrap.clientWidth && wrap.clientHeight) {
+      sizeRef.current = { w: wrap.clientWidth, h: wrap.clientHeight };
+    }
+    const restored: WinState[] = [];
+    for (const id of stored.ids.slice(0, MAX_WINDOWS)) {
+      if (restored.some((w) => w.id === id)) continue;
+      zRef.current += 1;
+      restored.push(placeWin(restored, id, zRef.current));
+    }
+    if (restored.length) setWins(restored);
+  }, [placeWin]);
+
+  /* Persist the open window ids beside the selection they belong to. */
+  useEffect(() => {
+    try {
+      if (!wins.length) sessionStorage.removeItem(WINDOWS_KEY);
+      else
+        sessionStorage.setItem(
+          WINDOWS_KEY,
+          JSON.stringify({ selection: getSelection(), ids: wins.map((w) => w.id) }),
+        );
+    } catch {
+      /* private mode — in-memory only */
+    }
+  }, [wins, selection]);
 
   /* focus the camera whenever the focus chain changes */
   useEffect(() => {
