@@ -1106,8 +1106,11 @@ html { scrollbar-color: var(--ink4) transparent; }
   .contact-page__aside { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 38px; }
   .footer__top { grid-template-columns: 1fr; }
   .footer__links { justify-self: start; width: 100%; }
-  .record-list li { grid-template-columns: 130px minmax(0, 1fr) auto; }
+  .record-list li { grid-template-columns: 130px minmax(0, 1fr) max-content; }
   .record-list__peek { grid-column: 2 / 4; }
+  /* The badge keeps its own column on the title row: collapsing it to 0px
+     dropped the badge onto a second row, hugging the left edge. */
+  .record-list__badge { grid-column: 3; grid-row: 1; justify-self: end; }
 }
 
 @media (max-width: 760px) {
@@ -1143,6 +1146,8 @@ html { scrollbar-color: var(--ink4) transparent; }
   .timeline__group { grid-template-columns: 1fr; gap: 12px; padding-block: 20px; }
   .record-list li { grid-template-columns: 1fr auto; }
   .record-list__peek { grid-column: 1 / 3; }
+  /* stacked: the badge returns to the flow under the peek */
+  .record-list__badge { grid-column: 1; grid-row: auto; justify-self: start; }
   .facts { grid-template-columns: 1fr; }
   .field input, .field select, .field textarea { font-size: 15px; }
   .footer__links { min-width: 0; }
