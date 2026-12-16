@@ -224,7 +224,7 @@ export function EquipmentScreen({ inspect, setInspect }: ScreenProps) {
             )}
           </div>
           <div className="r-equip__stage">
-            <PixelArt map={STANDING} title="Character figure" style={{ width: "120px", height: "auto" }} />
+            <PixelArt map={STANDING} title="Character figure" />
           </div>
           <div className="r-equip__col">
             {equipped.slice(0, 3).map((s) =>
