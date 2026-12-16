@@ -65,17 +65,25 @@ export function PixelArt({
 }) {
   const h = map.length;
   const w = Math.max(...map.map((r) => r.length));
+  const size = Math.max(w, h);
   return (
     <svg
       className={className}
       style={{ imageRendering: "pixelated", display: "block", ...style }}
-      viewBox={`0 0 ${w} ${h}`}
+      viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
       role={title ? "img" : "presentation"}
       aria-label={title}
     >
       {runs(map).map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill={r.c} />
+        <rect
+          key={i}
+          x={r.x + (size - w) / 2}
+          y={r.y + (size - h) / 2}
+          width={r.w}
+          height={1}
+          fill={r.c}
+        />
       ))}
     </svg>
   );

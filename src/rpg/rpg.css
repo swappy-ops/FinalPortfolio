@@ -347,7 +347,7 @@
   grid-column: span 1;
   min-height: 72px;
 }
-.r-slot.r-slot--artefact .r-slot__icon { width: 30px; height: 30px; }
+.r-slot.r-slot--artefact .r-slot__icon { width: 36px; height: 36px; }
 .r-slot.r-slot--artefact .r-slot__meta { align-items: center; gap: 3px; }
 .r-slot.r-slot--artefact .r-slot__name {
   font-size: 8px;
