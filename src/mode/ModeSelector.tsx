@@ -3,6 +3,7 @@
    visible labels. A dot marks modes where the currently selected entity
    can also be inspected, so context is never lost when switching views. */
 
+import { Fragment } from "react";
 import { MODE_ROUTES, shellNavigate, useSelection, type Mode } from "../model/store";
 import { boardNodeIdFor, entity } from "../model/registry";
 import { openEntityIn } from "../model/bridge";
@@ -32,7 +33,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
   return (
     <nav className="mode-pill" aria-label="Views of the same archive">
       {MODE_META.map((m, i) => (
-        <>
+        <Fragment key={m.id}>
           <button
             key={m.id}
             className={`mode-pill__btn${m.id === mode ? " is-current" : ""}`}
@@ -48,7 +49,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
           {i < MODE_META.length - 1 && (
             <span className="mode-pill__sep" aria-hidden="true">·</span>
           )}
-        </>
+        </Fragment>
       ))}
 
     </nav>
