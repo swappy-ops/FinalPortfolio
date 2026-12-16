@@ -61,9 +61,13 @@
   background: rgba(228, 87, 46, 0.12);
 }
 
-.mode-pill__glyph {
+.mode-pill__sep {
+  color: var(--mode-ink-dim);
+  font-family: var(--mode-font-mono);
   font-size: 15px;
   line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 .mode-pill__label {
@@ -93,10 +97,6 @@
     height: 44px;
     padding: 0 8px;
     gap: 4px;
-    font-size: 12px;
-  }
-
-  .mode-pill__glyph {
     font-size: 12px;
   }
 
