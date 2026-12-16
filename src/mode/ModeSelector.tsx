@@ -30,76 +30,112 @@ export function ModeSelector({ mode }: { mode: Mode }) {
   };
 
   const go = (m: Mode) => {
-    setModeSwitchInFlight(true);
     shellNavigate(MODE_ROUTES[m]);
-    setModeSwitchInFlight(false);
   };
 
   const [hidden, setHidden] = React.useState(false);
-  const [modeSwitchInFlight, setModeSwitchInFlight] = React.useState(false);
+
+  const idleTimerRef = React.useRef<number | null>(null);
+  const hoveringRef = React.useRef<boolean>(false);
+  const focusedRef = React.useRef<boolean>(false);
+
   const pillRef = React.useRef<HTMLDivElement>(null);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
 
   // Hide pill after 2.5s of genuine idle (no interaction, pointer not over, focus not inside)
+  const onIdle = () => {
+    if (!hoveringRef.current && !focusedRef.current) {
+      setHidden(true);
+    }
+  };
+
+  // Start the idle timer (2.5s)
+  const startIdleTimer = () => {
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+    }
+    idleTimerRef.current = setTimeout(onIdle, 2500);
+  };
+
+  // Stop the idle timer
+  const stopIdleTimer = () => {
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+  };
+
   React.useEffect(() => {
+    // Start the idle timer on mount
+    startIdleTimer();
+
     const nav = pillRef.current;
     if (!nav) return;
 
-    let idleTimer: number;
+    // Show pill and reset state on pointerenter
+    const onEnter = () => {
+      stopIdleTimer();
+      hoveringRef.current = true;
+      focusedRef.current = false;
+      setHidden(false);
+    };
 
-    // Named handler functions so removeEventListener can reference them
+    // Show pill and reset state on focusin (keyboard tab)
+    const onFocusIn = () => {
+      stopIdleTimer();
+      hoveringRef.current = false;
+      focusedRef.current = true;
+      setHidden(false);
+    };
+
+    // Interaction events on window that show the pill and restart the idle timer
     const onShow = () => {
-      setHidden(false);
       stopIdleTimer();
-    };
-
-    const onHover = () => {
       setHidden(false);
-      stopIdleTimer();
+      startIdleTimer();
     };
 
-    const onIdle = () => {
-      setHidden(true);
-    };
-
-    const startIdleTimer = () => {
-      // If already hidden or a mode switch is in flight, don't restart
-      if (hidden || modeSwitchInFlight) return;
-      idleTimer = setTimeout(onIdle, 2500);
-    };
-
-    const stopIdleTimer = () => {
-      clearTimeout(idleTimer);
-    };
-
-    // Interaction events that show the pill and reset the idle timer
-    const showEvents = ["pointermove", "pointerdown", "keydown", "touchstart", "focusin"];
+    const showEvents = ["pointermove", "pointerdown", "keydown", "touchstart"];
     for (const evt of showEvents) {
-      nav.addEventListener(evt, onShow);
+      window.addEventListener(evt, onShow);
     }
 
     // Hover/focus keep it visible
-    nav.addEventListener("pointerenter", onHover);
-    nav.addEventListener("focusin", onHover);
+    nav.addEventListener("pointerenter", onEnter);
+    nav.addEventListener("focusin", onFocusIn);
 
-    // When pointer leaves or focus leaves, start the idle timer
-    nav.addEventListener("pointerleave", startIdleTimer);
-    nav.addEventListener("focusout", startIdleTimer);
+    // When pointer leaves, mark not hovering and start the idle timer
+    nav.addEventListener("pointerleave", () => {
+      hoveringRef.current = false;
+      startIdleTimer();
+    });
+
+    // When focus leaves, mark not focused and start the idle timer
+    nav.addEventListener("focusout", () => {
+      focusedRef.current = false;
+      startIdleTimer();
+    });
 
     return () => {
       for (const evt of showEvents) {
-        nav.removeEventListener(evt, onShow);
+        window.removeEventListener(evt, onShow);
       }
-      nav.removeEventListener("pointerenter", onHover);
-      nav.removeEventListener("focusin", onHover);
-      nav.removeEventListener("pointerleave", startIdleTimer);
-      nav.removeEventListener("focusout", startIdleTimer);
-      clearTimeout(idleTimer);
+      nav.removeEventListener("pointerenter", onEnter);
+      nav.removeEventListener("focusin", onFocusIn);
+      nav.removeEventListener("pointerleave", () => {
+        hoveringRef.current = false;
+        startIdleTimer();
+      });
+      nav.removeEventListener("focusout", () => {
+        focusedRef.current = false;
+        startIdleTimer();
+      });
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
     };
-  }, [hidden, modeSwitchInFlight]);
-
-// Prevent hiding while a mode switch is in flight
-  // (mode switching is handled via the go function above)
+  }, []); // Empty deps — runs once on mount
 
   // Show pill when button receives focus (for keyboard navigation)
   React.useEffect(() => {
@@ -107,13 +143,13 @@ export function ModeSelector({ mode }: { mode: Mode }) {
     if (!button) return;
 
     const onFocus = () => {
+      stopIdleTimer();
+      focusedRef.current = true;
       setHidden(false);
     };
 
     const onBlur = () => {
-      // The pointerleave/focusout on the nav handles the idle timer;
-      // just ensure the pill stays visible on focus for keyboard nav
-      setHidden(false);
+      // The pointerleave/focusout on the nav handles the idle timer
     };
 
     button.addEventListener("focus", onFocus);
