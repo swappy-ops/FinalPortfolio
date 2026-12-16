@@ -26,6 +26,19 @@ export interface ScreenProps {
 
 /* ── CHARACTER ────────────────────────────────────────────────────────── */
 
+/* The archive keeps its qualifiers ("· online", "(resume)") because they are
+   part of the record. In the character sheet they only ragged the date
+   column, so the row shows the period alone and the qualifier stays in the
+   panel behind it. */
+function periodOf(date?: string): string {
+  if (!date) return "—";
+  return date
+    .replace(/\s*[·-]\s*online\b/gi, "")
+    .replace(/\s*\(resume\)/gi, "")
+    .replace(/\s*[·-]\s*ended\b/gi, "")
+    .trim();
+}
+
 function NodeRows({ ids, href }: { ids: string[]; href?: string }) {
   return (
     <ul className="r-rows">
@@ -34,7 +47,7 @@ function NodeRows({ ids, href }: { ids: string[]; href?: string }) {
         if (!n) return [];
         return [
           <li key={id}>
-            <span className="r-rows__date">{n.date ?? "—"}</span>
+            <span className="r-rows__date">{periodOf(n.date)}</span>
             <span className="r-rows__body">
               {href ? (
                 <a className="r-link" style={{ borderBottom: 0 }} href={withBase(href)}>

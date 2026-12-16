@@ -57,6 +57,45 @@ const KIND_LABEL: Record<string, string> = {
   beacon: "beacon",
 };
 
+/* The same action has several tools. The help panel switches between them
+   instead of printing every method at once. */
+const HELP_TOOLS = [
+  {
+    id: "pointer",
+    label: "POINTER",
+    lines: [
+      "CLICK — select & focus an object",
+      "CLICK AGAIN — close its window",
+      "DRAG — pan the sky",
+      "SCROLL — zoom at the cursor",
+      "MINIMAP — click to jump",
+    ],
+  },
+  {
+    id: "keyboard",
+    label: "KEYBOARD",
+    lines: [
+      "ESC / ⌫ — up one level",
+      "F — fit the focus · 0 / H — overview",
+      "+ / − — zoom in and out",
+      "ARROWS — pan",
+      "/ — search every object",
+    ],
+  },
+  {
+    id: "touch",
+    label: "TOUCH",
+    lines: [
+      "TAP — select & focus an object",
+      "DRAG — pan the sky",
+      "PINCH — zoom",
+      "TAP the minimap — jump",
+    ],
+  },
+] as const;
+
+type HelpTool = (typeof HELP_TOOLS)[number]["id"];
+
 export function UniverseApp() {
   const scene: Scene = useMemo(() => {
     const s = buildScene();
@@ -118,6 +157,7 @@ export function UniverseApp() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [helpTool, setHelpTool] = useState<HelpTool>("pointer");
 
   /* ── camera helpers ─────────────────────────────────────────────────── */
 
@@ -724,17 +764,27 @@ export function UniverseApp() {
       <canvas ref={miniRef} className="u-minimap" width={296} height={216} aria-hidden="true" onClick={onMiniClick} />
 
       <button className="u-help-btn" onClick={() => setHelpOpen(!helpOpen)} aria-expanded={helpOpen} aria-label="Controls and keyboard help">
-        CONTROLS
+        ?
       </button>
       {helpOpen && (
         <div className="u-help" role="note" aria-label="Controls">
-          <b>CONTROLS</b>
-          <span>CLICK — select &amp; focus an object</span>
-          <span>DRAG — pan · SCROLL / PINCH — zoom</span>
-          <span>ESC / ⌫ — up one level · F — fit</span>
-          <span>0 or H — overview · + / − — zoom</span>
-          <span>ARROWS — pan · / — search</span>
-          <span>WINDOWS — drag headers, open several</span>
+          <div className="u-help__tabs" role="tablist" aria-label="Choose a tool">
+            {HELP_TOOLS.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={helpTool === t.id}
+                className={`u-help__tab${helpTool === t.id ? " is-current" : ""}`}
+                onClick={() => setHelpTool(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <b>{HELP_TOOLS.find((t) => t.id === helpTool)?.label}</b>
+          {HELP_TOOLS.find((t) => t.id === helpTool)?.lines.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
         </div>
       )}
 

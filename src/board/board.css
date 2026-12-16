@@ -87,6 +87,15 @@
   font-weight: 600;
 }
 
+/* The centre is a name, not a label: it takes the same italic display face
+   the Biodata hero uses for "practices." (and the Universe core uses). */
+.map-shell .box.root .t {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
 .map-shell .box .badge,
 .map-shell .box .count {
   font-family: var(--mono);
@@ -333,14 +342,6 @@
   .map-shell .crumbs {
     order: 4;
     flex-basis: 100%;
-  }
-
-  .map-shell .floaters {
-    bottom: 72px;
-  }
-
-  .map-shell .legend {
-    display: none;
   }
 
   .map-shell .writing-expand {

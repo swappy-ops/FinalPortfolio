@@ -11,12 +11,11 @@ import {
 import { PROFILES } from "../../data/contact";
 
 /* Four ordered shelves: Projects → College → Research & Community →
-   Creative. Product/UX case studies and creative work keep their distinct
-   visual treatments inside that shared hierarchy. */
+   Creative. Every card in a shelf is the same tile — same width, same
+   order (title and description first, plate after) — so the grid reads as
+   one rhythm instead of lead/wide exceptions. */
 const UX_WORK = ["workgraph", "projskep", "lifeos", "stars-pines"];
-const UX_VARIANTS = ["lead", "half", "half", "wide"];
 const CREATIVE_WORK = ["auditorium", "psytrance", "musicprod"];
-const CREATIVE_VARIANTS = ["wide", "half", "half"];
 
 export default function Home() {
   const pick = (ids: string[]) => ids.map((id) => PROJECTS.find((p) => p.id === id)!).filter(Boolean);
@@ -116,11 +115,11 @@ export default function Home() {
             aside={<span className="mono">Interfaces, systems and field tools.</span>}
           />
           <div className="features">
-            {ux.map((p, i) => (
+            {ux.map((p) => (
               <Link
                 key={p.id}
                 to={`/work/${p.slug}`}
-                className={`feature feature--${UX_VARIANTS[i]}`}
+                className="feature"
                 data-reveal
               >
                 <div className="feature__top mono">
@@ -175,11 +174,11 @@ export default function Home() {
             aside={<span className="mono">Poems, sound and spoken word.</span>}
           />
           <div className="features">
-            {creative.map((p, i) => (
+            {creative.map((p) => (
               <Link
                 key={p.id}
                 to={`/work/${p.slug}`}
-                className={`feature feature--${CREATIVE_VARIANTS[i]}`}
+                className="feature"
                 data-reveal
               >
                 <div className="feature__top mono">

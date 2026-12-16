@@ -15,7 +15,24 @@ import { UniverseApp } from "./universe/UniverseApp";
 import { ModeSelector } from "./mode/ModeSelector";
 import { findNode } from "./data/nodes";
 import { boardNodeIdFor, entity } from "./model/registry";
-import { getSelection, onShellNavigate, setSelection, stripBase, useTimelineYear, type Mode } from "./model/store";
+import {
+  MODE_ROUTES,
+  getSelection,
+  onShellNavigate,
+  setSelection,
+  shellNavigate,
+  stripBase,
+  useTimelineYear,
+  type Mode,
+} from "./model/store";
+
+/* The Universe is the opening; Biodata is where reading starts. After six
+   quiet seconds on the overview the shell hands over, cross-fading through
+   the veil below. Any interaction cancels the handover, and it happens at
+   most once per page load so a deliberate return to the Universe stays. */
+const HANDOVER_MS = 6000;
+const VEIL_IN_MS = 460;
+let handoverDone = false;
 
 function modeFromPath(pathname: string): Mode {
   const p = stripBase(pathname).replace(/\/+$/, "") || "/";
@@ -32,6 +49,7 @@ function modeFromPath(pathname: string): Mode {
 
 export default function Shell() {
   const [path, setPath] = useState(() => window.location.pathname);
+  const [veil, setVeil] = useState(false);
 
   useEffect(
     () =>
@@ -43,6 +61,41 @@ export default function Shell() {
 
   const mode = modeFromPath(path);
   const timelineYear = useTimelineYear();
+
+  /* Universe → Biodata handover. */
+  useEffect(() => {
+    if (mode !== "universe" || handoverDone) return;
+    if (getSelection()) return;
+
+    let cancelled = false;
+    const timers: number[] = [];
+
+    const cancel = () => {
+      cancelled = true;
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+
+    timers.push(
+      window.setTimeout(() => {
+        if (cancelled) return;
+        handoverDone = true;
+        setVeil(true);
+        timers.push(
+          window.setTimeout(() => {
+            shellNavigate(MODE_ROUTES.biodata);
+            setVeil(false);
+          }, VEIL_IN_MS),
+        );
+      }, HANDOVER_MS),
+    );
+
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, cancel, { passive: true }));
+    return () => {
+      cancel();
+      events.forEach((e) => window.removeEventListener(e, cancel));
+    };
+  }, [mode]);
 
   useEffect(() => {
     document.body.dataset.mode = mode;
@@ -103,6 +156,7 @@ export default function Shell() {
       )}
 
       <ModeSelector mode={mode} />
+      <div className={`mode-veil${veil ? " is-on" : ""}`} aria-hidden="true" />
     </>
   );
 }

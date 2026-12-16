@@ -601,7 +601,8 @@ const creative: BoardNode[] = [
     title: "AUDITORIUM",
     kind: "item",
     lens: "explore",
-    peek: "Long-form theatrical/spoken-word music — four movements, English + Hindi/Urdu.",
+    date: "2026",
+    peek: "Long-form theatrical/spoken-word music - four movements, English + Hindi/Urdu.",
     badge: "EVOLVING PROJECT",
     status: "confirmed",
     summary: [
@@ -621,6 +622,7 @@ const creative: BoardNode[] = [
     title: "YouTube Music & Video Work",
     kind: "item",
     lens: "explore",
+    date: "2019",
     peek: "2nd assistant director, video editor, director/audio/editor across productions.",
     badge: "ROLES ONLY · TITLES TBD",
     status: "tbd",
@@ -635,7 +637,8 @@ const creative: BoardNode[] = [
     title: "Music Production & Audio",
     kind: "item",
     lens: "explore",
-    peek: "FL Studio, Ableton Live, Serum — sound design, spoken-word production, mixing, mastering.",
+    date: "2021–present",
+    peek: "FL Studio, Ableton Live, Serum - sound design, spoken-word production, mixing, mastering.",
     badge: "CONFIRMED",
     status: "confirmed",
     summary: [
@@ -900,7 +903,7 @@ const collegeChildren: BoardNode[] = [
 /** ROOT — the whole board. */
 export const ROOT: BoardNode = {
   id: "root",
-  title: "SWAPNIL S. KARKI",
+  title: "Swapnil S. Karki",
   kind: "root",
   lens: "shared",
   peek: "AI Product Designer · UX Systems · Frontend Creative Technologist · Community Infrastructure.",

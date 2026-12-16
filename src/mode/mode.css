@@ -49,8 +49,12 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  height: 48px;
+  /* A short label ("RPG") must not collapse into a circle that reads as
+     misaligned against the longer ones, so every button keeps a floor. */
+  min-width: 5.4em;
+  height: 44px;
   padding: 0 14px;
   background: none;
   border: 0;
@@ -109,7 +113,8 @@
   }
 
   .mode-pill__btn {
-    height: 44px;
+    min-width: 4.6em;
+    height: 40px;
     padding: 0 8px;
     gap: 4px;
     font-size: 12px;
@@ -117,6 +122,30 @@
 
   .mode-pill__label {
     font-size: 12px;
+  }
+}
+
+/* ── mode handover veil ──
+   The Universe → Biodata handover fades through this sheet: it covers the
+   viewport while the route changes, then fades away over the new mode. */
+.mode-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none;
+  background: #06070b;
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mode-veil.is-on {
+  opacity: 1;
+  transition-duration: 460ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-veil {
+    transition-duration: 1ms;
   }
 }
 

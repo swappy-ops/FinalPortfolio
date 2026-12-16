@@ -361,15 +361,17 @@
   right: 16px;
   /* sit just above the shared bottom-right mode pill (locked decision 3) */
   bottom: 84px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   background: rgba(8, 11, 18, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #e8e4d8;
   font: inherit;
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
   z-index: 300;
 }
@@ -382,13 +384,14 @@
 
 .u-help {
   position: absolute;
-  /* opens beside the CONTROLS button, clear of the vertical timeline
-     and of the shared bottom-right mode pill */
-  right: 108px;
-  bottom: 84px;
+  /* opens above the "?" — the opposite axis from the old side-by-side
+     panel — clear of the vertical timeline and the mode pill */
+  right: 16px;
+  bottom: 126px;
   display: flex;
   flex-direction: column;
   gap: 5px;
+  max-width: min(300px, calc(100vw - 32px));
   padding: 12px 14px;
   background: rgba(8, 11, 18, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -397,6 +400,40 @@
   letter-spacing: 0.05em;
   color: rgba(232, 228, 216, 0.75);
   z-index: 300;
+}
+
+.u-help__tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.u-help__tab {
+  flex: 1;
+  padding: 4px 6px;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  color: rgba(232, 228, 216, 0.55);
+  font: inherit;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.u-help__tab:hover,
+.u-help__tab:focus-visible {
+  color: #e8e4d8;
+  border-color: rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+.u-help__tab.is-current {
+  color: #e4572e;
+  border-color: rgba(228, 87, 46, 0.55);
+  background: rgba(228, 87, 46, 0.1);
 }
 
 .u-help b {
@@ -730,7 +767,7 @@
   .u-help {
     /* above the mobile timeline, clear of it and of the mode pill */
     right: 12px;
-    bottom: 210px;
+    bottom: 126px;
   }
 
   /* windows become bottom sheets; the most recent one is on top */

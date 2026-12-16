@@ -189,60 +189,35 @@ export function TopBar(props: {
   );
 }
 
-/* ── floating zoom controls ───────────────────────────────────────────── */
+/* ── help: the board's instructions, folded under one "?" ──────────────── */
 
-export function Floaters(props: {
-  onZoom: (factor: number) => void;
-  onFit: () => void;
-  onHome: () => void;
-  onUp: () => void;
-  canUp: boolean;
-  zoomLabel: string;
-}) {
+export function MapHelp({ status }: { status: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="floaters">
-      <div className="floater">
-        <button onClick={() => props.onZoom(1 / 1.35)} aria-label="Zoom out">
-          −
-        </button>
-        <span className="lbl">{props.zoomLabel}</span>
-        <button onClick={() => props.onZoom(1.35)} aria-label="Zoom in">
-          +
-        </button>
-      </div>
-      <div className="floater">
-        <button onClick={props.onUp} disabled={!props.canUp} title="Up one level">
-          ↑ Up
-        </button>
-        <button onClick={props.onFit} title="Fit the whole board">
-          ⤢ Fit
-        </button>
-        <button onClick={props.onHome} title="Back to the start">
-          ◎ Home
-        </button>
-      </div>
-    </div>
+    <>
+      <button
+        className="map-help-btn"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label="Controls and keyboard help"
+      >
+        ?
+      </button>
+      {open && (
+        <div className="map-help" role="note" aria-label="Controls">
+          <b>CONTROLS</b>
+          <span>CLICK — open a box · DRAG — pan</span>
+          <span>SCROLL / PINCH — zoom · / — search</span>
+          <span>ESC — up one level · ⌫ — back</span>
+          <span>0 or H — home · F — fit · + / − — zoom</span>
+          <span className="map-help__status">{status}</span>
+        </div>
+      )}
+    </>
   );
 }
 
-/* ── legend + minimap ─────────────────────────────────────────────────── */
-
-export function Legend() {
-  return (
-    <div className="legend">
-      <div className="lanes">
-        <span>
-          <i style={{ background: "var(--explore)" }} />
-          Personal
-        </span>
-        <span>
-          <i style={{ background: "var(--made)" }} />
-          Work + Writing
-        </span>
-      </div>
-    </div>
-  );
-}
+/* ── minimap: a layered plate over the board ───────────────────────────── */
 
 const MM_W = 176;
 const MM_H = 116;
@@ -273,6 +248,7 @@ export function Minimap({
 
   return (
     <div className="minimap" aria-label="Minimap">
+      <span className="minimap__label">MAP</span>
       <svg
         width={MM_W}
         height={MM_H}
@@ -284,10 +260,13 @@ export function Minimap({
           onJump((px - ox) / s, (py - oy) / s);
         }}
       >
+        {/* layer 1 — the plate */}
+        <rect className="mm-plate" x="0" y="0" width={MM_W} height={MM_H} rx="3" />
+        {/* layer 2 — every box, tinted by the side it belongs to */}
         {[...layout.boxes.values()].map((b) => (
           <rect
             key={b.id}
-            className="mm-box"
+            className={`mm-box mm-box--${b.side}`}
             x={ox + (b.x - b.w / 2) * s}
             y={oy + (b.y - b.h / 2) * s}
             width={Math.max(1.5, b.w * s)}
@@ -295,6 +274,7 @@ export function Minimap({
             rx={1}
           />
         ))}
+        {/* layer 3 — the viewport */}
         <rect
           className="mm-view"
           x={ox + worldLeft * s}

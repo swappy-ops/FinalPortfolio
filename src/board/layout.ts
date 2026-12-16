@@ -64,6 +64,19 @@ const PERSONAL_ORDER = [
   "education",
 ];
 
+/* The Work side reads in the same rhythm as the Personal side: two columns,
+   three rows, six boxes against six chapters. Music closes the grid so it
+   lands bottom-right (it used to open it at top-left). Writing follows
+   underneath the whole block. */
+const SERVICE_ORDER = [
+  "svc-website",
+  "svc-presence",
+  "svc-film-score",
+  "svc-video-edit",
+  "svc-writing",
+  "svc-music",
+];
+
 const LEFT: Dir = { dx: -1, dy: 0 };
 const RIGHT: Dir = { dx: 1, dy: 0 };
 const CENTER: Dir = { dx: 0, dy: 0 };
@@ -296,7 +309,16 @@ export function buildLayout(root: BoardNode): Layout {
       if (bi === -1) return -1;
       return ai - bi;
     });
-  const services = rootChildren.filter((c) => c.lens === "getmade");
+  const services = rootChildren
+    .filter((c) => c.lens === "getmade")
+    .sort((a, b) => {
+      const ai = SERVICE_ORDER.indexOf(a.id);
+      const bi = SERVICE_ORDER.indexOf(b.id);
+      if (ai === -1 && bi === -1) return 0;
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
 
   /* LEFT — Personal / Explore. Two compact columns keep the side readable
      beside Work without flattening the hierarchical SVG board. */
@@ -338,7 +360,10 @@ export function buildLayout(root: BoardNode): Layout {
     services.forEach((service, i) => {
       const row = Math.floor(i / ROOT_COLS);
       const col = i % ROOT_COLS;
-      const cx = col === 0 ? nearX : farX;
+      /* An odd last service takes the far column, so the Work side closes on
+         the bottom-right corner instead of leaving a gap there. */
+      const oddLast = services.length % ROOT_COLS === 1 && i === services.length - 1;
+      const cx = oddLast || col === 1 ? farX : nearX;
       const cy = groupTop + maxH / 2 + row * (maxH + SERVICE_ROW_GAP);
       setBox(service, cx, cy, 1, RIGHT, root.id);
       const cb = boxes.get(service.id)!;
@@ -348,10 +373,14 @@ export function buildLayout(root: BoardNode): Layout {
 
     if (writingNode) {
       const { h } = sizeOf(writingNode);
+      const blockW = farX + maxW / 2 - (nearX - maxW / 2);
       const cx = services.length > 0 ? (nearX + farX) / 2 : nearX;
       const cy = groupTop + serviceH + WRITING_GAP + h / 2;
       setBox(writingNode, cx, cy, 1, RIGHT, root.id);
       const wb = boxes.get(writingNode.id)!;
+      /* Writing spans the Work block it sits under, so the reading side is
+         aligned with the boxes above it rather than floating between them. */
+      if (services.length > 0) wb.w = Math.max(wb.w, blockW);
       link(rootBox, wb, RIGHT);
       place(writingNode, wb, 2, RIGHT);
     }

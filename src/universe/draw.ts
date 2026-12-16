@@ -249,6 +249,7 @@ export function drawUniverse(d: DrawContext): void {
 
   /* screen space labels + reticles */
   drawLabels(d);
+  drawCoreName(d);
   drawReticle(d, time);
 }
 
@@ -419,12 +420,7 @@ function drawCore(d: DrawContext, time: number): void {
   ctx.beginPath();
   ctx.arc(c.x, c.y, 130 + pulse, 0, TAU);
   ctx.fill();
-  /* plus-shaped pixel star */
-  ctx.fillStyle = "rgba(255, 236, 200, 0.95)";
-  ctx.fillRect(c.x - 3, c.y - 14, 6, 28);
-  ctx.fillRect(c.x - 14, c.y - 3, 28, 6);
-  ctx.fillRect(c.x - 2, c.y - 8, 4, 16);
-  ctx.fillRect(c.x - 8, c.y - 2, 16, 4);
+  /* No pixel star: the name itself is the centre (drawCoreName). */
 }
 
 function drawSystems(d: DrawContext, hair: number): void {
@@ -650,7 +646,6 @@ function drawLabels(d: DrawContext): void {
     if (!trySide(false)) trySide(true);
   };
   scene.galaxies.forEach((g) => draw(g, 12, 18, 0.92));
-  draw(scene.core, 13, 24, 0.95);
   for (const b of scene.beacons) draw(b, 9.5, 16, 0.75);
   scene.systemsOf.forEach((systems) => {
     for (const s of systems) draw(s, 9.5, 14, 0.62);
@@ -672,6 +667,30 @@ function drawLabels(d: DrawContext): void {
   } catch {
     /* ignore */
   }
+}
+
+/* The centre speaks in the editorial display face — the same italic the
+   Biodata hero uses for "practices." — so the middle of the universe reads
+   as a name, not as another monospace label. */
+function drawCoreName(d: DrawContext): void {
+  const { ctx, scene } = d;
+  const b = scene.core;
+  const a = labelAlphaFor(d, b);
+  if (a <= 0.02) return;
+  const [sx, sy] = worldToScreen(d, b.x, b.y);
+  const isHot = d.hoverId === b.id || d.selectedId === b.id;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  try {
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0em";
+  } catch {
+    /* older browsers */
+  }
+  ctx.font = 'italic 400 30px "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif';
+  ctx.fillStyle = isHot ? `rgba(${HOVER}, ${a})` : `rgba(${INK}, ${0.96 * a})`;
+  ctx.fillText(b.label, sx, sy);
+  ctx.restore();
 }
 
 function drawReticle(d: DrawContext, time: number): void {

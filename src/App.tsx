@@ -5,7 +5,7 @@ import type { BoardNode } from "./data/types";
 import { CROSS_LINKS } from "./data/links";
 import { buildLayout, focusChain, visibleSet, type Box, type Layout } from "./board/layout";
 import Board, { type View } from "./board/Board";
-import { Floaters, Legend, Minimap, TopBar } from "./ui/Chrome";
+import { MapHelp, Minimap, TopBar } from "./ui/Chrome";
 import DetailPanel from "./ui/Sheet";
 import WritingPanel from "./ui/WritingPanel";
 import { Contact, Landing, Reader } from "./ui/Overlays";
@@ -548,17 +548,8 @@ export default function App({
           </div>
         )}
 
-        <Floaters
-          onZoom={zoomBy}
-          onFit={() => fitIds([...layout.boxes.keys()], true, 3)}
-          onHome={goHome}
-          onUp={goUp}
-          canUp={Boolean(layout.parents.get(focus))}
-          zoomLabel={`${Math.round(view.k * 100)}%`}
-        />
-        <Legend />
         <Minimap layout={layout} view={view} viewport={vp} onJump={jump} />
-        <div className="statusbar">{statusText}</div>
+        <MapHelp status={statusText} />
 
         {selectedNode && !reader && !contact.open && (
           <DetailPanel

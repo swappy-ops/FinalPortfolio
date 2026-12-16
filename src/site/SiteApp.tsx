@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, matchRoute, Router, useRoute } from "./router";
+import { Link, matchRoute, Router, useNavigate, useRoute } from "./router";
 import { Footer, Masthead } from "./components";
 import { PROJECT_MAP } from "./data";
 import { PIECE_INDEX } from "../data/pieceIndex";
@@ -59,11 +59,29 @@ function RevealOnScroll({ path }: { path: string }) {
 
 function Views() {
   const path = useRoute();
+  const navigate = useNavigate();
   const { name, param } = matchRoute(path);
 
   useEffect(() => {
     document.title = titleFor(name, param);
   }, [name, param]);
+
+  /* Escape climbs back out of the page: first to the top of the current
+     page, then to the default page (the home view). */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (window.scrollY > 8) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (name !== "home") navigate("/biodata");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [name, navigate]);
 
   if (name === "board") {
     return (

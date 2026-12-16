@@ -277,29 +277,24 @@ body {
 
 /* ── chrome ────────────────────────────────────────────────────────────── */
 
-.floater,
-.legend .lanes,
 .minimap,
-.statusbar {
+.map-help,
+.map-help-btn {
   background: var(--glass);
   border-color: var(--rule);
   box-shadow: 0 8px 26px -14px rgba(0, 0, 0, 0.9);
   backdrop-filter: blur(10px);
 }
-.floater button:hover:not(:disabled) {
-  background: var(--focus);
-  color: #1b0d05;
-}
-.floater .lbl {
-  color: var(--focus);
-}
-.legend .lanes i {
-  box-shadow: 0 0 7px currentColor;
-}
 .minimap .mm-box {
   fill: rgba(255, 196, 128, 0.24);
 }
-.minimap .mm-box.on {
+.minimap .mm-box--personal {
+  fill: rgba(138, 180, 255, 0.5);
+}
+.minimap .mm-box--work {
+  fill: rgba(255, 157, 92, 0.5);
+}
+.minimap .mm-box--root {
   fill: var(--focus);
 }
 .minimap .mm-view {

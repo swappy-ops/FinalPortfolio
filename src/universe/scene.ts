@@ -56,21 +56,24 @@ const GALAXY_RING = 1280;
 const BEACON_RING = 1820;
 
 /* Explicit, deterministic galaxy slots replace the old seeded ring jitter.
-   WORK domains sit in the TOP half (negative y), PERSONAL domains in the
-   BOTTOM half (positive y). Angles are degrees on the galaxy ring; the
-   beacons keep their own outer ring and are untouched. The slots are also
-   spread far enough apart that no galaxy label is swallowed by a
+   The ring is split the way the Map board is split, so switching views keeps
+   the same geography: WORK domains sit on the RIGHT half (angles -90…90),
+   PERSONAL domains on the LEFT half (90…270), and the Daybook sits at the
+   bottom-right where the Map puts Writing. Angles are degrees on the galaxy
+   ring; the beacons keep their own outer ring and are untouched. The slots
+   are also spread far enough apart that no galaxy label is swallowed by a
    neighbour's label (the renderer drops a label it cannot place). */
 const GALAXY_SLOTS: Record<string, number> = {
-  // work — top half
-  "galaxy-amity": -160,
-  "galaxy-edc": -115,
-  "galaxy-work": -70,
-  "galaxy-products": -25,
-  // personal — bottom half
-  "galaxy-research": 35,
-  "galaxy-creative": 85,
-  "galaxy-writing": 145,
+  // work — right half
+  "galaxy-amity": -70,
+  "galaxy-edc": -25,
+  "galaxy-work": 20,
+  // writing — bottom-right, below the work side (as on the Map)
+  "galaxy-writing": 65,
+  // personal — left half
+  "galaxy-products": 115,
+  "galaxy-research": 160,
+  "galaxy-creative": 205,
 };
 
 export function buildScene(): Scene {
@@ -93,7 +96,7 @@ export function buildScene(): Scene {
   const core = put({
     id: "root",
     kind: "core",
-    label: "SWAPNIL S. KARKI",
+    label: "Swapnil S. Karki",
     x: 0,
     y: 0,
     drawR: 64,
