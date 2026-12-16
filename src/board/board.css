@@ -88,7 +88,9 @@
 }
 
 /* The centre is a name, not a label: it takes the same italic display face
-   the Biodata hero uses for "practices." (and the Universe core uses). */
+   the Biodata hero uses for "practices." (and the Universe core uses).
+   The root box carries `side-root` (Board.tsx), not a `root` class. */
+.map-shell .box.side-root .t,
 .map-shell .box.root .t {
   font-family: var(--display);
   font-style: italic;
