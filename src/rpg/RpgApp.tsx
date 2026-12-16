@@ -121,7 +121,8 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
         t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
       if (e.key === "Escape") {
         if (typing) (t as HTMLElement).blur();
-        else setInspect(null);
+        else if (inspect) setInspect(null);
+        else navigate("character");
         return;
       }
       if (typing) return;
@@ -132,7 +133,7 @@ export default function RpgApp({ initialInspect }: { initialInspect?: string | n
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [navigate]);
+  }, [navigate, inspect]);
 
   /* document title per screen */
   useEffect(() => {
