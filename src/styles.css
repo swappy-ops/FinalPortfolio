@@ -576,10 +576,13 @@ a {
   text-align: center;
 }
 
+/* The shared mode pill is fixed at right:16 bottom:16 and 60px tall, so its
+   band starts 76px above the viewport bottom. The legend and minimap stack
+   above that band instead of sitting under it. */
 .legend {
   position: absolute;
   right: 14px;
-  bottom: 14px;
+  bottom: 92px;
   z-index: 25;
   display: flex;
   flex-direction: column;
@@ -613,7 +616,7 @@ a {
 .minimap {
   position: absolute;
   right: 14px;
-  bottom: 54px;
+  bottom: 132px;
   z-index: 25;
   background: color-mix(in srgb, var(--card) 94%, transparent);
   border: 1px solid var(--rule);
