@@ -744,7 +744,7 @@ function drawCoreName(d: DrawContext, plate: Plate): void {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   try {
-    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0em";
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "-0.04em";
   } catch {
     /* older browsers */
   }

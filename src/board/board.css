@@ -2,6 +2,29 @@
    The isometric SVG board remains the primary renderer; this layer only
    fixes its scoped presentation and the expanded Writing container. */
 
+/* The board also opens on its own (archive.html), where the editorial
+   stylesheet is absent. Load the display face and its token here so the
+   hub name keeps the same Instrument Serif italic as Biodata's hero. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../../fonts/instrument-serif-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../../fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --display: "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif;
+}
+
 .map-shell {
   --font-sans: var(--sans, "Helvetica Neue", Helvetica, Arial, sans-serif);
   --font-serif: var(--display, "Iowan Old Style", Palatino, Georgia, serif);
@@ -101,7 +124,7 @@
   font-family: var(--display);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.04em;
   fill: var(--ember);
 }
 
