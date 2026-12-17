@@ -96,6 +96,16 @@
   font-style: italic;
   font-weight: 400;
   letter-spacing: 0;
+  fill: var(--ember);
+}
+
+/* A faint ember ellipse rings the hub name, matching the Universe centre. */
+.map-shell .box.side-root .root-halo,
+.map-shell .box.root .root-halo {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 1;
+  opacity: 0.32;
 }
 
 /* The hub is text only: no plate, fill, border or shadow. The connecting

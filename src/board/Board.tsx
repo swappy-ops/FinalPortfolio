@@ -240,6 +240,9 @@ const BoxShape = React.memo(function BoxShape({
         fill={SIDE_VAR[side]}
         opacity={dim ? 0.3 : 1}
       />
+      {node.kind === "root" && (
+        <ellipse className="root-halo" cx={0} cy={0} rx={w * 0.56} ry={h * 0.46} />
+      )}
       {lines.map((ln, i) => (
         <text
           key={i}
@@ -247,7 +250,7 @@ const BoxShape = React.memo(function BoxShape({
           x={0}
           y={startY + i * lineH}
           textAnchor="middle"
-          fontSize={node.kind === "root" ? 23 : node.kind === "piece" ? 14.5 : 17}
+          fontSize={node.kind === "root" ? 36 : node.kind === "piece" ? 14.5 : 17}
         >
           {ln}
         </text>
