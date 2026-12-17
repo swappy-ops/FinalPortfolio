@@ -467,6 +467,24 @@ html { scrollbar-color: var(--ink4) transparent; }
 .discipline .arrow { color: var(--ink3); transition: transform 260ms var(--ease), color 260ms ease; }
 .discipline:hover .arrow { color: var(--ember); transform: translateX(4px); }
 
+/* Working Vocabulary taper — most important at the top, stepping down in
+   size, weight and contrast to the least important at the bottom. */
+.discipline:nth-child(1) { opacity: 1; }
+.discipline:nth-child(2) { opacity: 0.9; }
+.discipline:nth-child(3) { opacity: 0.78; }
+.discipline:nth-child(4) { opacity: 0.64; }
+.discipline:nth-child(5) { opacity: 0.5; }
+.discipline:nth-child(1) .discipline__title { font-size: clamp(30px, 3.6vw, 54px); font-weight: 600; }
+.discipline:nth-child(2) .discipline__title { font-size: clamp(26px, 3vw, 44px); font-weight: 500; }
+.discipline:nth-child(3) .discipline__title { font-size: clamp(22px, 2.5vw, 36px); font-weight: 400; }
+.discipline:nth-child(4) .discipline__title { font-size: clamp(19px, 2.1vw, 30px); font-weight: 400; }
+.discipline:nth-child(5) .discipline__title { font-size: clamp(16px, 1.8vw, 25px); font-weight: 400; }
+.discipline:nth-child(1) .discipline__note { color: var(--ink2); }
+.discipline:nth-child(2) .discipline__note { color: var(--ink3); }
+.discipline:nth-child(3) .discipline__note { color: var(--ink3); }
+.discipline:nth-child(4) .discipline__note { color: var(--ink4); }
+.discipline:nth-child(5) .discipline__note { color: var(--ink4); }
+
 /* ── home: chronology ──────────────────────────────────────────────────── */
 
 .chronology { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line2); }

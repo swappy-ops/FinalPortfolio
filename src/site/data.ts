@@ -355,12 +355,14 @@ const CATEGORY_ORDER = [
 ];
 export const CATEGORIES = CATEGORY_ORDER.filter((c) => PROJECTS.some((p) => p.category === c));
 
+/* Working Vocabulary — ordered most important to least, and phrased as
+   capabilities ("what I can do") rather than passive category labels. */
 export const DISCIPLINES = [
-  { no: "01", title: "Interface", note: "Products & Software Systems", count: PROJECTS.filter((p) => p.category === "Products & Systems").length },
-  { no: "02", title: "Practice", note: "Experience & Leadership", count: findNode("experience")?.children?.length ?? 0 },
-  { no: "03", title: "Sound", note: "Music, film and spoken word", count: findNode("creative")?.children?.length ?? 0 },
-  { no: "04", title: "Research", note: "Community & field systems", count: PROJECTS.filter((p) => p.category === "Research & Community").length },
-  { no: "05", title: "Writing", note: "Titled pieces from the Daybook", count: 66 },
+  { no: "01", title: "Interface", note: "I build products and software systems", count: PROJECTS.filter((p) => p.category === "Products & Systems").length },
+  { no: "02", title: "Practice", note: "I lead experience, teams and events", count: findNode("experience")?.children?.length ?? 0 },
+  { no: "03", title: "Sound", note: "I produce music, film scores and spoken word", count: findNode("creative")?.children?.length ?? 0 },
+  { no: "04", title: "Research", note: "I study communities and field systems", count: PROJECTS.filter((p) => p.category === "Research & Community").length },
+  { no: "05", title: "Writing", note: "I write titled essays and poems", count: 66 },
 ];
 
 export interface TimelineEntry {

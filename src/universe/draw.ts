@@ -44,6 +44,8 @@ const INK = "232, 228, 216";
 /* Selection uses the site's Ember accent; hover stays distinct in Ember-hi. */
 const ACCENT = "228, 87, 46";
 const HOVER = "240, 122, 68";
+/* The centre name resolves to red + italic (never the golden hover hue). */
+const CORE_NAME_HOT = "200, 52, 42";
 /* The centre's light: warm amber, the same family as the core glow it
    replaces, kept low enough that the name stays the brightest thing. */
 const CORE_WARM = "255, 214, 150";
@@ -282,7 +284,7 @@ export function drawUniverse(d: DrawContext): void {
   /* screen space: labels, then the name on top of everything */
   drawLabels(d, plate);
   drawCoreName(d, plate);
-  drawReticle(d, time, plate);
+  drawReticle(d, time);
 }
 
 /* ── the centre ────────────────────────────────────────────────────────── */
@@ -388,20 +390,11 @@ function drawCorePlate(d: DrawContext, plate: Plate): void {
     ctx.stroke();
     ctx.restore();
   };
-  ring(0.9, 0.26);
-  ring(1, 0.12);
-  ring(1.06, 0.07, 0.3);
-  ring(plate.outer, 0.1, CORE_TILT);
-
-  /* a lit limb on the inner ring — the sun has a direction */
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.strokeStyle = `rgba(${CORE_HOT}, ${0.34 + pulse * 0.12})`;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, rx * 0.9, ry * 0.9, 0, Math.PI * 1.08, Math.PI * 1.92);
-  ctx.stroke();
-  ctx.restore();
+  /* No oval border wraps the name: the tight inner ring and its lit limb are
+     gone. The surrounding outline is softened to ~75% of its old strength. */
+  ring(1, 0.12 * 0.75);
+  ring(1.06, 0.07 * 0.75, 0.3);
+  ring(plate.outer, 0.1 * 0.75, CORE_TILT);
 
   /* spokes from the inner ring to the outer one, at the outer satellites */
   ctx.save();
@@ -886,34 +879,22 @@ function drawCoreName(d: DrawContext, plate: Plate): void {
      the brightest part of the light */
   ctx.shadowColor = "rgba(4, 6, 12, 0.85)";
   ctx.shadowBlur = Math.round(plate.nameSize * 0.45);
-  ctx.fillStyle = isHot ? `rgba(${HOVER}, ${a})` : `rgba(${INK}, ${0.97 * a})`;
+  /* The name resolves to red + italic when it comes into focus — never gold. */
+  ctx.fillStyle = isHot ? `rgba(${CORE_NAME_HOT}, ${a})` : `rgba(${INK}, ${0.97 * a})`;
   ctx.fillText(b.label, sx, sy);
   ctx.restore();
 }
 
-function drawReticle(d: DrawContext, time: number, plate: Plate): void {
+function drawReticle(d: DrawContext, time: number): void {
   const { ctx, selectedId, cam } = d;
   if (!selectedId) return;
   const b = scene_bodies(d).get(selectedId);
   if (!b) return;
+  /* The centre carries no reticle: an oval border around the name was
+     removed, and the name itself turns red when the core is in focus. */
+  if (b.kind === "core") return;
   const [sx, sy] = worldToScreen(d, b.x, b.y);
   const pulse = d.reducedMotion ? 0 : Math.sin(time / 500) * 1.5;
-  /* the centre is an ellipse, not a body: ring it instead of boxing it, so
-     the reticle never cuts through the name */
-  if (b.kind === "core") {
-    ctx.strokeStyle = `rgba(${ACCENT}, 0.95)`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.ellipse(sx, sy, plate.rx + 10, plate.ry + 10, 0, 0, TAU);
-    ctx.stroke();
-    if (pulse) {
-      ctx.strokeStyle = `rgba(${ACCENT}, 0.3)`;
-      ctx.beginPath();
-      ctx.ellipse(sx, sy, plate.rx + 14 + pulse, plate.ry + 14 + pulse, 0, 0, TAU);
-      ctx.stroke();
-    }
-    return;
-  }
   const r = Math.max(14, b.drawR * cam.k + 10);
   ctx.strokeStyle = `rgba(${ACCENT}, 0.95)`;
   ctx.lineWidth = 1.2;

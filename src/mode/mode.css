@@ -125,27 +125,107 @@
   }
 }
 
-/* ── mode handover veil ──
-   The Universe → Biodata handover fades through this sheet: it covers the
-   viewport while the route changes, then fades away over the new mode. */
+/* ── mode handover veil — datamosh ──
+   The Universe → Biodata handover is a datamosh: horizontal slices tear in,
+   a brief red/cyan chromatic split smears sideways, the displacement steps
+   rather than eases, then it snaps cleanly onto Biodata. */
 .mode-veil {
   position: fixed;
   inset: 0;
   z-index: 3000;
   pointer-events: none;
+  overflow: hidden;
   background: #06070b;
   opacity: 0;
-  transition: opacity 520ms cubic-bezier(0.4, 0, 0.2, 1);
+  visibility: hidden;
+  will-change: opacity, clip-path, transform;
 }
 
-.mode-veil.is-on {
-  opacity: 1;
-  transition-duration: 460ms;
+.mode-veil.is-in {
+  visibility: visible;
+  animation: dm-in 460ms steps(7, end) both;
+}
+
+.mode-veil.is-out {
+  visibility: visible;
+  animation: dm-out 420ms steps(7, end) both;
+}
+
+/* Chromatic split: two offset colour bands over the dark sheet. */
+.mode-veil::before,
+.mode-veil::after {
+  content: "";
+  position: absolute;
+  inset: -12% -24%;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.mode-veil.is-in::before,
+.mode-veil.is-out::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(228, 87, 46, 0.55) 0 6px,
+    rgba(228, 87, 46, 0) 6px 15px
+  );
+  animation: dm-rgb-r 460ms steps(6, end) both;
+}
+
+.mode-veil.is-in::after,
+.mode-veil.is-out::after {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(40, 200, 255, 0.5) 0 5px,
+    rgba(40, 200, 255, 0) 5px 13px
+  );
+  animation: dm-rgb-b 460ms steps(6, end) both;
+}
+
+@keyframes dm-in {
+  0% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateX(0); }
+  12% { opacity: 1; clip-path: inset(0 0 82% 0); transform: translateX(-14px); }
+  24% { clip-path: inset(18% 0 58% 0); transform: translateX(22px); }
+  36% { clip-path: inset(40% 0 34% 0); transform: translateX(-30px); }
+  48% { clip-path: inset(8% 0 12% 0); transform: translateX(16px); }
+  60% { clip-path: inset(0 0 0 0); transform: translateX(-8px); }
+  72% { transform: translateX(6px); }
+  84% { transform: translateX(-3px); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
+}
+
+@keyframes dm-out {
+  0% { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
+  20% { clip-path: inset(0 0 0 0); transform: translateX(-18px); }
+  40% { clip-path: inset(0 0 30% 0); transform: translateX(26px); }
+  60% { clip-path: inset(0 0 62% 0); transform: translateX(-14px); }
+  80% { clip-path: inset(0 0 88% 0); transform: translateX(10px); }
+  100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateX(0); }
+}
+
+@keyframes dm-rgb-r {
+  0%, 100% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 0.7; transform: translateX(-10px); }
+  45% { opacity: 0.5; transform: translateX(14px); }
+  70% { opacity: 0.35; transform: translateX(-6px); }
+}
+
+@keyframes dm-rgb-b {
+  0%, 100% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 0.6; transform: translateX(10px); }
+  45% { opacity: 0.45; transform: translateX(-14px); }
+  70% { opacity: 0.3; transform: translateX(6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mode-veil {
-    transition-duration: 1ms;
+  .mode-veil.is-in,
+  .mode-veil.is-out {
+    animation-duration: 1ms;
+  }
+  .mode-veil::before,
+  .mode-veil::after {
+    animation: none;
+    opacity: 0;
   }
 }
 

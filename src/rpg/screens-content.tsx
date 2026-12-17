@@ -286,9 +286,8 @@ export function SkillsScreen({ inspect, setInspect }: ScreenProps) {
         <div className="r-inspect">
           <Panel title="INSPECTION" hint="no node selected">
             <p style={{ color: "var(--r-dim)" }}>
-              Nine disciplines, arranged by how they build on each other: research and visual work feed experience
-              design; experience design grows into systems thinking; experimentation feeds creative coding and
-              music; music feeds storytelling.
+              Five disciplines, ordered by focus: frontend development and experience design lead, with digital
+              presence as the primary focus; website design feeds video editing; music feeds film score.
             </p>
           </Panel>
         </div>

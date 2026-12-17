@@ -49,7 +49,9 @@ function modeFromPath(pathname: string): Mode {
 
 export default function Shell() {
   const [path, setPath] = useState(() => window.location.pathname);
-  const [veil, setVeil] = useState(false);
+  /* Datamosh handover phases: "in" tears the veil over the Universe, "out"
+     tears it away over Biodata, "off" is idle. */
+  const [veil, setVeil] = useState<"off" | "in" | "out">("off");
 
   useEffect(
     () =>
@@ -79,11 +81,11 @@ export default function Shell() {
       window.setTimeout(() => {
         if (cancelled) return;
         handoverDone = true;
-        setVeil(true);
+        setVeil("in");
         timers.push(
           window.setTimeout(() => {
             shellNavigate(MODE_ROUTES.biodata);
-            setVeil(false);
+            setVeil("out");
           }, VEIL_IN_MS),
         );
       }, HANDOVER_MS),
@@ -156,7 +158,11 @@ export default function Shell() {
       )}
 
       <ModeSelector mode={mode} />
-      <div className={`mode-veil${veil ? " is-on" : ""}`} aria-hidden="true" />
+      <div
+        className={`mode-veil is-${veil}`}
+        aria-hidden="true"
+        onAnimationEnd={() => setVeil((v) => (v === "out" ? "off" : v))}
+      />
     </>
   );
 }

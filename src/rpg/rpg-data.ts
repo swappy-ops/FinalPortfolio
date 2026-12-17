@@ -216,7 +216,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
       { label: "CPU", value: "AMD Ryzen 5 5500" },
       { label: "GPU", value: "AMD Radeon RX 6600" },
     ],
-    skill: "creative-coding",
+    skill: "frontend-experience",
   },
   {
     category: "equipment" as const,
@@ -227,7 +227,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "WORKFLOW CONTEXT",
     tier: "standard",
     desc: "Primary headphones for mixing and spoken-word production. Recorded as workflow context, not an achievement.",
-    skill: "music-production",
+    skill: "music",
   },
   {
     category: "equipment" as const,
@@ -238,7 +238,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "CONFIRMED",
     tier: "standard",
     desc: "Desk monitors for mixing and mastering practice.",
-    skill: "music-production",
+    skill: "music",
   },
   {
     category: "equipment" as const,
@@ -249,7 +249,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "CONFIRMED",
     tier: "standard",
     desc: "Used to record vocals, including the three-voice narration setup for the psytrance spoken-word track.",
-    skill: "music-production",
+    skill: "music",
   },
   {
     category: "equipment" as const,
@@ -260,7 +260,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "WORKFLOW CONTEXT",
     tier: "standard",
     desc: "MIDI keyboard used as workflow context in the production setup — recorded as-is, not claimed as an achievement.",
-    skill: "music-production",
+    skill: "music",
   },
   {
     category: "equipment" as const,
@@ -272,7 +272,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     tier: "rich",
     desc: "Main DAW — the psytrance track at 135 BPM was built here, alongside sound design and mastering practice.",
     detail: ["FL Studio, Ableton Live and Serum; sound design, spoken-word production, audiovisual storytelling, mixing and mastering."],
-    skill: "music-production",
+    skill: "music",
   },
   {
     category: "equipment" as const,
@@ -283,7 +283,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "CONFIRMED",
     tier: "standard",
     desc: "Second DAW in the recorded production setup.",
-    skill: "music-production",
+    skill: "music",
   },
   {
     category: "equipment" as const,
@@ -294,7 +294,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "CONFIRMED",
     tier: "standard",
     desc: "Wavetable synthesizer used for sound design in the recorded setup.",
-    skill: "music-production",
+    skill: "music",
   },
   {
     category: "equipment" as const,
@@ -305,7 +305,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "CONFIRMED",
     tier: "rich",
     desc: "Primary interface-design tool — low-fidelity wireframes, navigation and information hierarchy for BEIYO, systems for the Experience Design Club.",
-    skill: "experience-design",
+    skill: "frontend-experience",
   },
   {
     category: "equipment" as const,
@@ -316,7 +316,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "CONFIRMED",
     tier: "standard",
     desc: "Photoshop, Illustrator, Lightroom — brand identity, social visuals and photo work across client projects.",
-    skill: "visual-design",
+    skill: "website-design",
   },
   {
     category: "equipment" as const,
@@ -327,7 +327,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "CONFIRMED",
     tier: "standard",
     desc: "After Effects, Premiere Pro, DaVinci Resolve — cinematic editing, motion and post-production practice since 2020.",
-    skill: "visual-design",
+    skill: "website-design",
   },
   {
     category: "equipment" as const,
@@ -338,7 +338,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     rarity: "TOOLKIT",
     tier: "standard",
     desc: "Listed in the archive's frontend/engineering vocabulary — the tool behind playful interactive experiments.",
-    skill: "creative-coding",
+    skill: "frontend-experience",
   },
   {
     category: "equipment" as const,
@@ -350,7 +350,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
     tier: "standard",
     desc: "Node.js, Ollama and ROCm on the self-built AMD machine — the intelligence stays on the machine. Historical work, cross-linked with Baton.",
     href: "/work/locallm",
-    skill: "creative-coding",
+    skill: "frontend-experience",
   },
   {
     category: "equipment" as const,
@@ -366,7 +366,7 @@ export const EQUIPMENT_ITEMS: InvItem[] = [
       { label: "Backend", value: "Python · FastAPI · Express · SQLite · Alembic" },
       { label: "Templating", value: "Liquid (Shopify)" },
     ],
-    skill: "frontend-development",
+    skill: "frontend-experience",
   },
 ];
 
@@ -405,7 +405,6 @@ export const ARTEFACT_ITEMS: InvItem[] = [
     tier: "featured",
     desc: "All 66 titled Daybook pieces, 2023-08-27 → 2026-11-22 — poems, lyrics and spoken-word texts. Readable in WRITING.",
     href: "/writing",
-    skill: "storytelling",
   },
   {
     category: "artefacts" as const,
@@ -431,11 +430,11 @@ const ABILITY_ICON: Record<string, IconName> = {
 };
 
 const ABILITY_SKILL: Record<string, string> = {
-  "UX and product": "experience-design",
-  "Frontend and engineering": "frontend-development",
-  "AI and systems": "systems-thinking",
-  "Visual and creative": "visual-design",
-  "Audio and music": "music-production",
+  "UX and product": "frontend-experience",
+  "Frontend and engineering": "frontend-experience",
+  "AI and systems": "frontend-experience",
+  "Visual and creative": "website-design",
+  "Audio and music": "music",
 };
 
 export const ABILITY_ITEMS: InvItem[] = SKILLS.flatMap((group) =>
@@ -542,107 +541,66 @@ export interface SkillNode {
 }
 
 export const SKILL_EDGES: [string, string, "solid" | "dashed"][] = [
-  ["ux-research", "experience-design", "solid"],
-  ["visual-design", "experience-design", "solid"],
-  ["experimentation", "creative-coding", "solid"],
-  ["experience-design", "systems-thinking", "solid"],
-  ["creative-coding", "frontend-development", "solid"],
-  ["music-production", "storytelling", "solid"],
-  ["experimentation", "music-production", "dashed"],
-  ["visual-design", "storytelling", "dashed"],
-  ["frontend-development", "systems-thinking", "dashed"],
+  ["frontend-experience", "website-design", "solid"],
+  ["frontend-experience", "video-editing", "solid"],
+  ["music", "film-score", "solid"],
+  ["website-design", "video-editing", "dashed"],
+  ["video-editing", "film-score", "dashed"],
 ];
 
+/* Five disciplines, ordered by focus. Frontend Development & Experience
+   Design leads, with Digital Presence as its primary focus; Writing is not
+   part of the RPG. */
 export const SKILL_NODES: SkillNode[] = [
   {
-    id: "ux-research",
-    name: "UX Research",
-    icon: "compass",
+    id: "frontend-experience",
+    name: "Frontend Development & Experience Design",
+    icon: "code" as IconName,
     col: 2,
     row: 0,
-    desc: "Hostel UX research and competitor analysis at BEIYO; information hierarchy and navigation studies. Research is treated as evidence for design decisions, not decoration.",
-    evidence: ["x:beiyo", "x:makerlab"],
-    methods: ["Competitor analysis", "Wireframing", "Usability", "Information architecture"],
+    desc: "Digital Presence first: identity, socials and site built as one presence, then the interfaces people inhabit — Amity WorkGraph's campus workflows, local-first tools, club systems designed for participation. Verified repositories carry the builds: React/TypeScript frontends, FastAPI backends, Shopify Liquid templating.",
+    evidence: ["x:vishys", "x:inamigos", "x:makerlab", "x:beiyo", "p:workgraph", "p:stars-pines", "p:projskep", "p:stone-age", "e:stack"],
+    methods: ["Digital Presence", "React", "TypeScript", "FastAPI", "Interaction design", "Design systems", "Systems thinking", "Responsive design"],
   },
   {
-    id: "visual-design",
-    name: "Visual Design",
+    id: "website-design",
+    name: "Website Design",
     icon: "pen",
     col: 4,
     row: 0,
-    desc: "Brand identity and social visuals for Vishy's / VSPM Trust, promotional graphics and moodboards at BEIYO, social creatives for Project SEVA. Typography and motion sit in the same practice.",
-    evidence: ["x:vishys", "x:beiyo", "x:inamigos", "e:adobe"],
-    methods: ["Brand identity", "Moodboards", "Typography", "Motion design"],
+    desc: "Brand identity and social visuals for Vishy's / VSPM Trust, promotional graphics and moodboards at BEIYO, social creatives for Project SEVA. Typography, layout and motion sit in the same practice.",
+    evidence: ["x:vishys", "x:beiyo", "x:inamigos", "e:adobe", "e:figma"],
+    methods: ["Brand identity", "Moodboards", "Typography", "Motion design", "Web layout"],
   },
   {
-    id: "experimentation",
-    name: "Experimentation",
-    icon: "spark",
-    col: 0,
-    row: 0,
-    desc: "The habit of building to find out: a local-LLM proxy on self-built hardware, a gamified todo concept, an RPG side-project, a 135 BPM psytrance hybrid. Proposals are marked as proposals; experiments as experiments.",
-    evidence: ["p:locallm", "p:gamified-todo", "p:side-rpg", "p:psytrance"],
-    methods: ["Prototyping", "AI-assisted workflows", "Automation thinking"],
-  },
-  {
-    id: "experience-design",
-    name: "Experience Design",
-    icon: "grid",
-    col: 3,
-    row: 1,
-    desc: "Interfaces people inhabit rather than browse — Amity WorkGraph's campus workflows, local-first tools, club systems designed for participation. The B.Des degree path, in progress.",
-    evidence: ["p:workgraph", "p:stars-pines", "x:edc", "x:amity-ed"],
-    methods: ["Interaction design", "Design systems", "Product thinking", "Visual storytelling"],
-  },
-  {
-    id: "creative-coding",
-    name: "Creative Coding",
-    icon: "terminal",
-    col: 0,
-    row: 1,
-    desc: "Local LLMs kept on the machine; Godot experiments; interactive frontend work in the verified repositories. Code treated as a creative medium.",
-    evidence: ["p:locallm", "p:side-rpg", "p:projskep", "e:localllm"],
-    methods: ["Creative coding", "Context engineering", "Prompt systems"],
-  },
-  {
-    id: "music-production",
-    name: "Music Production",
+    id: "music",
+    name: "Music",
     icon: "note",
-    col: 4,
+    col: 0,
     row: 1,
     desc: "FL Studio, Ableton Live and Serum on a self-built machine — dark psytrance at 135 BPM, the four-movement AUDITORIUM concept, mixing and mastering practice.",
-    evidence: ["p:psytrance", "p:auditorium", "p:musicprod", "e:flstudio"],
+    evidence: ["p:psytrance", "p:auditorium", "p:musicprod", "e:flstudio", "e:ableton", "e:serum"],
     methods: ["Sound design", "Spoken-word production", "Mixing", "Mastering"],
   },
   {
-    id: "systems-thinking",
-    name: "Systems Thinking",
-    icon: "layers",
+    id: "video-editing",
+    name: "Video Editing",
+    icon: "camera",
     col: 2,
-    row: 2,
-    desc: "Seven already-built systems inside the Experience Design Club — onboarding, SOPs, elections, documentation, archives, discourse, culture. LifeOS and WorkGraph apply the same thinking to personal and campus workflows.",
-    evidence: ["x:edc", "p:lifeos", "p:workgraph"],
-    methods: ["Community infrastructure", "Governance design", "Documentation pipelines"],
+    row: 1,
+    desc: "Cuts, reels and long-form editing — video-editor practice since 2020, plus editor and director credits. Structure is minimal in the source and stays honest about it.",
+    evidence: ["e:editing", "e:adobe", "x:makerlab"],
+    methods: ["Editing", "Colour", "Sound sync", "Long-form"],
   },
   {
-    id: "frontend-development",
-    name: "Frontend Development",
-    icon: "code" as IconName,
-    col: 0,
-    row: 2,
-    desc: "Verified repositories carry the builds: React/TypeScript frontends, FastAPI backends, Shopify Liquid templating from internship work. Verified builds carry their repositories; proposals don't pretend.",
-    evidence: ["p:workgraph", "p:projskep", "p:stone-age", "e:stack"],
-    methods: ["React", "TypeScript", "FastAPI", "Responsive design", "API integration"],
-  },
-  {
-    id: "storytelling",
-    name: "Storytelling",
-    icon: "quill",
-    col: 3,
-    row: 2,
-    desc: "66 titled Daybook pieces feeding everything else: AUDITORIUM's monologue archetypes, and 'Fallacy of Belief in a System' narrated in three voices.",
-    evidence: ["a:daybook", "p:auditorium", "p:psytrance"],
-    methods: ["Poetry", "Spoken word", "Narrative structure", "Essays"],
+    id: "film-score",
+    name: "Film Score",
+    icon: "wave",
+    col: 4,
+    row: 1,
+    desc: "A score for a film, short or video, drawn from full music-production practice — composition, arrangement and sound design.",
+    evidence: ["p:musicprod", "p:psytrance", "p:auditorium"],
+    methods: ["Composition", "Arrangement", "Sound design", "Mixing"],
   },
 ];
 

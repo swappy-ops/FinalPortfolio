@@ -65,17 +65,19 @@ const PERSONAL_ORDER = [
 ];
 
 /* The Work side reads in the same rhythm as the Personal side: two columns,
-   three rows, six boxes against six chapters. Music closes the grid so it
-   lands bottom-right (it used to open it at top-left). Writing follows
-   underneath the whole block. */
+   three rows. Digital Presence opens the grid; the Writing container moves
+   up into the top-right cell; Website / Digital Product takes the wide
+   bottom slot that Writing used to hold. */
 const SERVICE_ORDER = [
-  "svc-website",
   "svc-presence",
   "svc-film-score",
   "svc-video-edit",
   "svc-writing",
   "svc-music",
 ];
+
+/* The one service that spans the whole Work block at the bottom. */
+const WIDE_SERVICE_ID = "svc-website";
 
 const LEFT: Dir = { dx: -1, dy: 0 };
 const RIGHT: Dir = { dx: 1, dy: 0 };
@@ -299,6 +301,7 @@ export function buildLayout(root: BoardNode): Layout {
   const rootBox = boxes.get(root.id)!;
   const rootChildren = root.children ?? [];
   const writingNode = rootChildren.find((c) => c.id === "writing") ?? null;
+  const wideService = rootChildren.find((c) => c.id === WIDE_SERVICE_ID) ?? null;
   const personal = rootChildren
     .filter((c) => c.lens === "explore" && c.id !== "writing")
     .sort((a, b) => {
@@ -310,7 +313,7 @@ export function buildLayout(root: BoardNode): Layout {
       return ai - bi;
     });
   const services = rootChildren
-    .filter((c) => c.lens === "getmade")
+    .filter((c) => c.lens === "getmade" && c.id !== WIDE_SERVICE_ID)
     .sort((a, b) => {
       const ai = SERVICE_ORDER.indexOf(a.id);
       const bi = SERVICE_ORDER.indexOf(b.id);
@@ -344,45 +347,52 @@ export function buildLayout(root: BoardNode): Layout {
     });
   }
 
-  /* RIGHT — Work / Get-made services, followed by the Writing container.
+  /* RIGHT — Work / Get-made services. The Writing container sits in the
+     top-right cell; Website / Digital Product spans the wide bottom slot.
      The whole Work side is centred as one balanced group. */
-  if (services.length > 0 || writingNode) {
-    const maxW = Math.max(...services.map((c) => sizeOf(c).w), writingNode ? sizeOf(writingNode).w : 0);
-    const maxH = Math.max(...services.map((c) => sizeOf(c).h), writingNode ? sizeOf(writingNode).h : 0);
-    const serviceRows = Math.ceil(services.length / ROOT_COLS);
-    const serviceH = serviceRows * maxH + Math.max(0, serviceRows - 1) * SERVICE_ROW_GAP;
-    const writingH = writingNode ? sizeOf(writingNode).h : 0;
-    const groupH = serviceH + (writingNode ? WRITING_GAP + writingH : 0);
+  if (services.length > 0 || writingNode || wideService) {
+    /* Grid cells: services in order, with the Writing container inserted at
+       the top-right (index 1). Website / Digital Product is placed apart. */
+    const gridNodes: BoardNode[] = [...services];
+    if (writingNode) gridNodes.splice(Math.min(1, gridNodes.length), 0, writingNode);
+
+    const allNodes = [...gridNodes, ...(wideService ? [wideService] : [])];
+    const maxW = Math.max(...allNodes.map((c) => sizeOf(c).w));
+    const maxH = Math.max(...allNodes.map((c) => sizeOf(c).h));
+    const gridRows = Math.ceil(gridNodes.length / ROOT_COLS);
+    const gridH = gridRows * maxH + Math.max(0, gridRows - 1) * SERVICE_ROW_GAP;
+    const wideH = wideService ? sizeOf(wideService).h : 0;
+    const groupH = gridH + (wideService ? WRITING_GAP + wideH : 0);
     const groupTop = rootBox.y - groupH / 2;
     const nearX = rootBox.x + rootBox.w / 2 + GAP_X + maxW / 2;
     const farX = nearX + maxW + ROOT_COL_GAP;
 
-    services.forEach((service, i) => {
+    gridNodes.forEach((node, i) => {
       const row = Math.floor(i / ROOT_COLS);
       const col = i % ROOT_COLS;
-      /* An odd last service takes the far column, so the Work side closes on
+      /* An odd last cell takes the far column, so the Work side closes on
          the bottom-right corner instead of leaving a gap there. */
-      const oddLast = services.length % ROOT_COLS === 1 && i === services.length - 1;
+      const oddLast = gridNodes.length % ROOT_COLS === 1 && i === gridNodes.length - 1;
       const cx = oddLast || col === 1 ? farX : nearX;
       const cy = groupTop + maxH / 2 + row * (maxH + SERVICE_ROW_GAP);
-      setBox(service, cx, cy, 1, RIGHT, root.id);
-      const cb = boxes.get(service.id)!;
+      setBox(node, cx, cy, 1, RIGHT, root.id);
+      const cb = boxes.get(node.id)!;
       link(rootBox, cb, RIGHT);
-      place(service, cb, 2, RIGHT);
+      place(node, cb, 2, RIGHT);
     });
 
-    if (writingNode) {
-      const { h } = sizeOf(writingNode);
+    if (wideService) {
+      const { h } = sizeOf(wideService);
       const blockW = farX + maxW / 2 - (nearX - maxW / 2);
-      const cx = services.length > 0 ? (nearX + farX) / 2 : nearX;
-      const cy = groupTop + serviceH + WRITING_GAP + h / 2;
-      setBox(writingNode, cx, cy, 1, RIGHT, root.id);
-      const wb = boxes.get(writingNode.id)!;
-      /* Writing spans the Work block it sits under, so the reading side is
-         aligned with the boxes above it rather than floating between them. */
-      if (services.length > 0) wb.w = Math.max(wb.w, blockW);
+      const cx = (nearX + farX) / 2;
+      const cy = groupTop + gridH + WRITING_GAP + h / 2;
+      setBox(wideService, cx, cy, 1, RIGHT, root.id);
+      const wb = boxes.get(wideService.id)!;
+      /* The wide card spans the Work block above it, so its reading edge
+         aligns with the grid rather than floating between the columns. */
+      wb.w = Math.max(wb.w, blockW);
       link(rootBox, wb, RIGHT);
-      place(writingNode, wb, 2, RIGHT);
+      place(wideService, wb, 2, RIGHT);
     }
   }
 

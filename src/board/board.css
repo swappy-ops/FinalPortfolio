@@ -98,6 +98,35 @@
   letter-spacing: 0;
 }
 
+/* The hub is text only: no plate, fill, border or shadow. The connecting
+   curves radiate from the name itself, so the centre reads as a title. */
+.map-shell .box.side-root .board-plate,
+.map-shell .box.root .board-plate {
+  fill: none !important;
+  stroke: none !important;
+  filter: none !important;
+}
+
+.map-shell .box.side-root .accent,
+.map-shell .box.root .accent,
+.map-shell .box.side-root .count,
+.map-shell .box.root .count,
+.map-shell .box.side-root .knob,
+.map-shell .box.root .knob {
+  display: none;
+}
+
+.map-shell .box.side-root:hover .board-plate,
+.map-shell .box.side-root.sel .board-plate,
+.map-shell .box.side-root.focusnode .board-plate,
+.map-shell .box.root:hover .board-plate,
+.map-shell .box.root.sel .board-plate,
+.map-shell .box.root.focusnode .board-plate {
+  fill: none !important;
+  stroke: none !important;
+  filter: none !important;
+}
+
 .map-shell .box .badge,
 .map-shell .box .count {
   font-family: var(--mono);

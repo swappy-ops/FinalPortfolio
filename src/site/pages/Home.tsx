@@ -206,9 +206,9 @@ export default function Home() {
         <div className="wrap">
           <SectionHead
             no="06"
-            label="Disciplines"
-            title={<>One practice, <em>several doors.</em></>}
-            aside={<span className="mono">Counts from the source archive.</span>}
+            label="Working Vocabulary"
+            title={<>What I can <em>do.</em></>}
+            aside={<span className="mono">Ordered by focus. Counts from the source archive.</span>}
           />
           <div className="disciplines">
             {DISCIPLINES.map((d) => (
