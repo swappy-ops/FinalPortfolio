@@ -740,7 +740,6 @@ function drawCoreName(d: DrawContext, plate: Plate): void {
   const a = labelAlphaFor(d, b);
   if (a <= 0.02) return;
   const [sx, sy] = worldToScreen(d, b.x, b.y);
-  const isHot = d.hoverId === b.id || d.selectedId === b.id;
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -754,8 +753,8 @@ function drawCoreName(d: DrawContext, plate: Plate): void {
      the brightest part of the light */
   ctx.shadowColor = "rgba(4, 6, 12, 0.85)";
   ctx.shadowBlur = Math.round(plate.nameSize * 0.45);
-  /* The name resolves to red + italic when it comes into focus — never gold. */
-  ctx.fillStyle = isHot ? `rgba(${CORE_NAME_HOT}, ${a})` : `rgba(${INK}, ${0.97 * a})`;
+  /* The name is always red: it never waits for hover or focus to resolve. */
+  ctx.fillStyle = `rgba(${CORE_NAME_HOT}, ${a})`;
   ctx.fillText(b.label, sx, sy);
   ctx.restore();
 }
@@ -766,7 +765,7 @@ function drawReticle(d: DrawContext, time: number): void {
   const b = scene_bodies(d).get(selectedId);
   if (!b) return;
   /* The centre carries no reticle: an oval border around the name was
-     removed, and the name itself turns red when the core is in focus. */
+     removed, and the name itself is always red. */
   if (b.kind === "core") return;
   const [sx, sy] = worldToScreen(d, b.x, b.y);
   const pulse = d.reducedMotion ? 0 : Math.sin(time / 500) * 1.5;
