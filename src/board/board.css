@@ -87,6 +87,12 @@
   font-weight: 600;
 }
 
+/* The Personal side carries longer chapter names that wrap to two lines.
+   One step smaller keeps those breaks aligned with the single-line cards. */
+.map-shell .box.side-personal .t {
+  font-size: 15px;
+}
+
 /* The centre is a name, not a label: it takes the same italic display face
    the Biodata hero uses for "practices." (and the Universe core uses).
    The root box carries `side-root` (Board.tsx), not a `root` class. */
