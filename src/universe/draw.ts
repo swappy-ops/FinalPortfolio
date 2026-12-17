@@ -46,10 +46,6 @@ const ACCENT = "228, 87, 46";
 const HOVER = "240, 122, 68";
 /* The centre name resolves to red + italic (never the golden hover hue). */
 const CORE_NAME_HOT = "200, 52, 42";
-/* The centre's light: warm amber, the same family as the core glow it
-   replaces, kept low enough that the name stays the brightest thing. */
-const CORE_WARM = "255, 214, 150";
-const CORE_HOT = "255, 236, 200";
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 const coreNameFont = (size: number) =>
@@ -255,7 +251,6 @@ export function drawUniverse(d: DrawContext): void {
      zoom stays in front of the light. */
   const plate = measurePlate(d);
   lastPlate = plate;
-  drawCorePlate(d, plate);
 
   /* world space */
   ctx.translate(w / 2, h / 2);
@@ -311,128 +306,8 @@ function withCoreVoid(d: DrawContext, plate: Plate, pass: () => void): void {
   ctx.restore();
 }
 
-/* Deterministic decorations for the centre: a few specks inside the corona
-   and a handful of satellites on the orbital rings. Normalised to the
-   corona, so they scale with the name at every viewport. */
-const CORE_SPECKS = (() => {
-  const rand = mulberry32(4242);
-  const out: Array<{ x: number; y: number; s: number; a: number }> = [];
-  for (let i = 0; i < 16; i++) {
-    const a = rand() * TAU;
-    const r = 0.5 + rand() * 0.66;
-    out.push({
-      x: Math.cos(a) * r,
-      y: Math.sin(a) * r,
-      s: rand() > 0.72 ? 2 : 1,
-      a: 0.16 + rand() * 0.3,
-    });
-  }
-  return out;
-})();
-
-const CORE_SATELLITES: Array<{ ring: number; angle: number; r: number; warm: number }> = [
-  { ring: 0.9, angle: -1.18, r: 2.6, warm: 1 },
-  { ring: 0.9, angle: 1.34, r: 1.9, warm: 0.7 },
-  { ring: 0.9, angle: 2.64, r: 2.2, warm: 0.85 },
-  { ring: 1.18, angle: -2.06, r: 3, warm: 1 },
-  { ring: 1.18, angle: 0.6, r: 2.2, warm: 0.75 },
-  { ring: 1.18, angle: 2.96, r: 2.5, warm: 0.9 },
-];
-
-const CORE_TILT = -0.16;
-
-function drawCorePlate(d: DrawContext, plate: Plate): void {
-  const { ctx, scene } = d;
-  const [sx, sy] = worldToScreen(d, scene.core.x, scene.core.y);
-  const { rx, ry } = plate;
-  if (sx < -rx * 2 || sx > d.w + rx * 2 || sy < -ry * 2 || sy > d.h + ry * 2) return;
-  const pulse = d.reducedMotion ? 0.5 : (Math.sin(d.time / 1500) + 1) / 2;
-  const squash = ry / rx;
-
-  /* the light: an elliptical corona, not a dot under the word. The body is
-     limb-brightened — brightest just inside its edge — so it reads as a
-     luminous sphere with the name held in its darker middle. */
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.scale(1, squash);
-  const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.7);
-  halo.addColorStop(0, `rgba(${CORE_WARM}, 0.16)`);
-  halo.addColorStop(0.38, `rgba(${CORE_WARM}, 0.11)`);
-  halo.addColorStop(0.66, `rgba(${CORE_WARM}, 0.05)`);
-  halo.addColorStop(1, `rgba(${CORE_WARM}, 0)`);
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(0, 0, rx * 1.7, 0, TAU);
-  ctx.fill();
-
-  const body = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-  body.addColorStop(0, `rgba(${CORE_HOT}, ${0.1 + pulse * 0.02})`);
-  body.addColorStop(0.5, `rgba(${CORE_WARM}, 0.12)`);
-  body.addColorStop(0.82, `rgba(${CORE_WARM}, ${0.2 + pulse * 0.03})`);
-  body.addColorStop(0.95, `rgba(${CORE_HOT}, 0.09)`);
-  body.addColorStop(1, `rgba(${CORE_WARM}, 0)`);
-  ctx.fillStyle = body;
-  ctx.beginPath();
-  ctx.arc(0, 0, rx, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-
-  /* orbital rings: hairline ellipses, the outer ones tilted so the centre
-     reads as a body with orbits rather than a flat badge */
-  const ring = (scale: number, alpha: number, tilt = 0) => {
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.rotate(tilt);
-    ctx.strokeStyle = `rgba(${CORE_WARM}, ${alpha})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx * scale, ry * scale, 0, 0, TAU);
-    ctx.stroke();
-    ctx.restore();
-  };
-  /* No oval border wraps the name: the tight inner ring and its lit limb are
-     gone. The surrounding outline is softened to ~75% of its old strength. */
-  ring(1, 0.12 * 0.75);
-  ring(1.06, 0.07 * 0.75, 0.3);
-  ring(plate.outer, 0.1 * 0.75, CORE_TILT);
-
-  /* spokes from the inner ring to the outer one, at the outer satellites */
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.strokeStyle = `rgba(${CORE_WARM}, 0.07)`;
-  ctx.lineWidth = 1;
-  for (const s of CORE_SATELLITES) {
-    if (s.ring < 1) continue;
-    const a = s.angle + CORE_TILT;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * rx * 0.9, Math.sin(a) * ry * 0.9);
-    ctx.lineTo(Math.cos(a) * rx * plate.outer, Math.sin(a) * ry * plate.outer);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  /* restrained starfield inside the light */
-  for (const p of CORE_SPECKS) {
-    ctx.fillStyle = `rgba(${CORE_HOT}, ${p.a})`;
-    ctx.fillRect(sx + p.x * rx - p.s / 2, sy + p.y * ry - p.s / 2, p.s, p.s);
-  }
-
-  /* the satellites themselves */
-  for (const s of CORE_SATELLITES) {
-    const tilt = s.ring > 1 ? CORE_TILT : 0;
-    const a = s.angle + tilt;
-    const x = sx + Math.cos(a) * rx * s.ring;
-    const y = sy + Math.sin(a) * ry * s.ring;
-    ctx.fillStyle = `rgba(${CORE_WARM}, ${0.1 * s.warm})`;
-    ctx.beginPath();
-    ctx.arc(x, y, s.r * 2.6, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = `rgba(${CORE_HOT}, ${0.85 * s.warm})`;
-    ctx.beginPath();
-    ctx.arc(x, y, s.r, 0, TAU);
-    ctx.fill();
-  }
-}
+/* The centre is text only: no corona, rings, satellites or oval border. The
+   name sits directly on the starfield, with its dark halo keeping it legible. */
 
 /* ── layers ────────────────────────────────────────────────────────────── */
 
