@@ -213,6 +213,17 @@ export function ModeSelector({ mode }: { mode: Mode }) {
           )}
         </Fragment>
       ))}
+      <span className="mode-pill__sep mode-pill__sep--help" aria-hidden="true">·</span>
+      <a
+        className="mode-pill__btn mode-pill__help"
+        href="https://swappy-ops.github.io/portfolio-helpdesk/"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="What is this? A guide to the four perspectives (opens in a new tab)"
+      >
+        <span className="mode-pill__help-mark" aria-hidden="true">?</span>
+        <span className="mode-pill__help-label">Confused?</span>
+      </a>
     </nav>
   );
 }

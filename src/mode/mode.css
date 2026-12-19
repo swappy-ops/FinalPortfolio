@@ -104,6 +104,37 @@
   background: var(--mode-accent);
 }
 
+/* ── "Confused?" entry to the help desk ───────────────────────────────
+   Kept inside the same pill, separated by a hairline dot. The dashed
+   border reads as a question rather than a fifth view of the archive. */
+.mode-pill__sep--help {
+  margin-left: 2px;
+}
+
+.mode-pill__help {
+  gap: 6px;
+  min-width: 0;
+  margin-left: 1px;
+  border: 1px dashed rgba(228, 87, 46, 0.4);
+  text-decoration: none;
+}
+
+.mode-pill__help-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--mode-accent);
+  border-radius: 50%;
+  color: var(--mode-accent);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.mode-pill__help-label {
+  font-size: 12px;
+}
+
 @media (max-width: 520px) {
   .mode-pill {
     right: 8px;
@@ -122,6 +153,15 @@
 
   .mode-pill__label {
     font-size: 12px;
+  }
+
+  .mode-pill__help {
+    min-width: 34px;
+    padding: 0 9px;
+  }
+
+  .mode-pill__help-label {
+    display: none;
   }
 }
 

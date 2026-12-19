@@ -15,6 +15,11 @@ All four modes share one data model (`src/model/registry.ts`, built live from
 (`src/model/store.ts`). Switching modes preserves the selected object;
 cross-mode chips inside any panel jump perspective without losing context.
 
+The **Confused?** button in the persistent mode pill opens the standalone help
+desk at <https://swappy-ops.github.io/portfolio-helpdesk/> in a new tab. That
+page explains the four perspectives and the one archive beneath them. Keeping
+it on its own repo makes the explanation editable without touching the site.
+
 ## Develop
 
 ```bash
