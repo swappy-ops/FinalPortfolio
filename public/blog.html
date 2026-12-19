@@ -59,12 +59,11 @@ img,svg{max-width:100%}
 .wrap{max-width:1060px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 
 /* smooth theme transitions on the surfaces that change color */
-.site-header,.post-card,.repo-card,.chip,.btn,.theme-seg,.theme-seg button,
+.site-header,.repo-card,.chip,.btn,.theme-seg,.theme-seg button,
 footer,article,.about-box,.back-link,.sec-rule,hr{
   transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease;
 }
 /* cards additionally transition transform for the hover-raise effect */
-.post-card{transition:transform .28s cubic-bezier(.2,.8,.3,1),box-shadow .28s ease,border-color .28s ease,background-color .45s ease,color .45s ease}
 .repo-card{transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease,border-color .25s ease,background-color .45s ease}
 
 /* ============ reading progress bar ============ */
@@ -201,39 +200,138 @@ section{padding:clamp(38px,6vh,60px) 0}
 .count b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .count.updated b{color:var(--accent)}
 
-/* ============ post cards (hover-raise) ============ */
-.post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-.post-card{
-  display:flex;flex-direction:column;gap:12px;padding:24px;
-  background:var(--surface);border:1px solid var(--border-soft);border-radius:16px;
-  color:var(--text);position:relative;overflow:hidden;
+/* ============ notes desktop (window manager) ============ */
+.desk{
+  position:relative;height:min(74vh,660px);min-height:470px;
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  background-color:var(--surface-2);
+  background-image:
+    linear-gradient(var(--border-soft) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border-soft) 1px,transparent 1px);
+  background-size:26px 26px;
+  box-shadow:var(--shadow);
 }
-.post-card::before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
-  background:var(--accent);opacity:0;
-  transition:opacity .25s ease;
+.desk-icons{
+  position:absolute;inset:14px 14px 54px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));
+  gap:8px;align-content:start;
 }
-.post-card:hover{
-  transform:translateY(-7px);
-  box-shadow:var(--shadow-lift);
-  border-color:var(--accent);
-  text-decoration:none;
+.desk-icon{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:10px 6px;border:1px solid transparent;border-radius:12px;
+  background:transparent;color:var(--text);cursor:pointer;font:inherit;
 }
-.post-card:hover::before{opacity:1}
-.post-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.post-card h3{margin:0;font-size:1.12rem;line-height:1.4;letter-spacing:-.01em}
-.post-card .excerpt{margin:0;color:var(--muted);font-size:.9rem;flex:1}
-.post-meta{
-  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+.desk-icon:hover,.desk-icon:focus-visible{background:var(--accent-soft);border-color:var(--accent-soft);outline:none}
+.stamp{display:block}
+.desk-icon .stamp{width:54px;height:54px;color:var(--accent);flex:none}
+.desk-icon .lbl{
+  font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  font-size:.66rem;line-height:1.35;text-align:center;color:var(--muted);
+  max-width:100%;overflow-wrap:anywhere;
+}
+.desk-empty{
+  position:absolute;left:16px;top:14px;margin:0;
   font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;color:var(--faint);
 }
-.post-tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;color:var(--muted);
-  border:1px solid var(--border-soft);border-radius:6px;padding:2px 8px;background:var(--surface-2);
+
+/* --- windows --- */
+.desk-windows{position:absolute;inset:0 0 46px;pointer-events:none}
+.win{
+  position:absolute;pointer-events:auto;
+  display:flex;flex-direction:column;
+  width:min(580px,86%);height:min(430px,78%);
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;box-shadow:var(--shadow-lift);
+  resize:both;overflow:hidden;min-width:272px;min-height:180px;
 }
-.read-more{font-size:.88rem;font-weight:600;color:var(--accent)}
-.read-more::after{content:" →"}
+.win.is-max{
+  left:8px!important;top:8px!important;
+  width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;
+  resize:none;
+}
+.win.is-min{display:none}
+.win-bar{
+  display:flex;align-items:center;gap:8px;padding:7px 8px 7px 10px;
+  background:var(--surface-2);border-bottom:1px solid var(--border);
+  cursor:grab;user-select:none;flex:none;touch-action:none;
+}
+.win-bar:active{cursor:grabbing}
+.win-bar .stamp{width:17px;height:17px;color:var(--accent);flex:none}
+.win-title{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;
+}
+.win-mem{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.64rem;color:var(--faint);
+  font-variant-numeric:tabular-nums;flex:none;white-space:nowrap;
+}
+.win-btns{display:flex;gap:4px;flex:none}
+.win-btns button{
+  width:23px;height:20px;border:1px solid var(--border);border-radius:6px;
+  background:var(--surface);color:var(--muted);cursor:pointer;
+  font-size:.72rem;line-height:1;padding:0;
+}
+.win-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.win-body{padding:20px 22px;overflow:auto;flex:1;font-size:.92rem}
+.win-body .art-body{max-width:none}
+.win-foot{
+  margin:26px 0 0;padding-top:14px;border-top:1px dashed var(--border);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;
+}
+
+/* --- taskbar --- */
+.desk-bar{
+  position:absolute;left:0;right:0;bottom:0;height:46px;
+  display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:color-mix(in srgb,var(--surface) 90%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-top:1px solid var(--border);
+}
+.desk-start{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;font-weight:700;
+  color:var(--accent);flex:none;white-space:nowrap;
+}
+.desk-tasks{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 0}
+.desk-task,.desk-tool{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.68rem;
+  padding:5px 10px;border:1px solid var(--border);border-radius:8px;
+  background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap;flex:none;
+}
+.desk-task:hover,.desk-tool:hover{border-color:var(--accent);color:var(--accent)}
+.desk-task.is-active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.desk-tool.is-on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.desk-idle{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.68rem;color:var(--faint);
+}
+.desk-tools{display:flex;gap:6px;align-items:center;flex:none}
+.desk-clock{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.68rem;color:var(--faint);
+  font-variant-numeric:tabular-nums;flex:none;
+}
+
+/* ============ raw / hex dump mode ============ */
+#rawView{display:block;padding:clamp(34px,6vh,64px) 0}
+#rawView[hidden]{display:none}
+body[data-raw="on"] #home,
+body[data-raw="on"] #articleView,
+body[data-raw="on"] footer,
+body[data-raw="on"] #progress{display:none!important}
+.raw-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:0 0 16px}
+.raw-head h2{margin:0;font-size:clamp(1.3rem,3vw,1.6rem)}
+.raw-head .sub{color:var(--muted);font-size:.92rem;margin:0}
+.raw-pre{
+  counter-reset:raw;margin:0;padding:12px 0;
+  background:var(--code-bg);border:1px solid var(--code-border);border-radius:12px;
+  color:var(--code-text);
+  font-family:ui-monospace,"JetBrains Mono","Fira Code",Menlo,Consolas,monospace;
+  font-size:12.5px;line-height:1.62;overflow-x:auto;
+}
+.raw-ln{display:block;padding:0 18px;white-space:pre}
+.raw-ln::before{
+  content:counter(raw);counter-increment:raw;
+  display:inline-block;width:4ch;margin-right:16px;text-align:right;color:#4b5563;
+}
+.raw-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 
 /* ============ article view ============ */
 #articleView{display:block;padding:clamp(40px,7vh,72px) 0}
@@ -357,9 +455,17 @@ footer{border-top:1px solid var(--border-soft);padding:clamp(38px,6vh,56px) 0 40
   .gh-btn span.gh-label{display:none}
   .btn-row .btn{flex:1;justify-content:center}
   .repo-grid{grid-template-columns:1fr}
-  .post-grid{grid-template-columns:1fr}
   .fact-list .v{text-align:left}
   section{padding:34px 0}
+  .desk{height:min(76vh,560px);min-height:400px}
+  .desk-icons{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+  .desk-icon .stamp{width:44px;height:44px}
+  .desk-start,.desk-clock{display:none}
+  .win{
+    left:8px!important;top:8px!important;
+    width:calc(100% - 16px)!important;height:calc(100% - 62px)!important;
+    resize:none;min-width:0;min-height:0;
+  }
 }
 
 /* ============ reduced motion ============ */
@@ -382,6 +488,7 @@ footer{border-top:1px solid var(--border-soft);padding:clamp(38px,6vh,56px) 0 40
       <a href="#contact">Contact</a>
     </nav>
     <div class="header-actions">
+      <button class="gh-btn raw-btn" id="rawBtn" type="button" aria-pressed="false" title="Strip the page to a raw JSON and hex dump"><span class="mono">RAW</span></button>
       <div class="theme-seg" role="group" aria-label="Colour theme — light, dark, or follow system">
         <button type="button" data-set="light" aria-label="Light theme" title="Light">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
@@ -443,7 +550,19 @@ footer{border-top:1px solid var(--border-soft);padding:clamp(38px,6vh,56px) 0 40
         <h2><span class="hash">#</span>Field notes</h2>
         <p class="sub">how each system got built, and what broke along the way</p>
       </div>
-      <div class="post-grid" id="postGrid"></div>
+      <div class="desk" id="desk">
+        <p class="desk-empty" id="deskEmpty">click an artifact to open it in a window</p>
+        <div class="desk-icons" id="deskIcons"></div>
+        <div class="desk-windows" id="deskWindows"></div>
+        <div class="desk-bar">
+          <span class="desk-start">NOTES/OS</span>
+          <div class="desk-tasks" id="deskTasks"><span class="desk-idle">no windows open</span></div>
+          <div class="desk-tools">
+            <button class="desk-tool" id="sfxBtn" type="button" aria-pressed="true">SFX: ON</button>
+            <span class="desk-clock" id="deskClock">00:00:00</span>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -487,6 +606,17 @@ footer{border-top:1px solid var(--border-soft);padding:clamp(38px,6vh,56px) 0 40
     <h1 id="artTitle"></h1>
     <p class="art-meta" id="artMeta"></p>
     <div class="art-body" id="artBody"></div>
+  </div>
+</main>
+
+<!-- ================= raw / hex dump view ================= -->
+<main id="rawView" hidden>
+  <div class="wrap">
+    <div class="raw-head">
+      <h2><span class="hash mono" style="color:var(--accent)">#</span>raw dump</h2>
+      <p class="sub">the page with its skin off: note metadata as JSON, then the document source as hex</p>
+    </div>
+    <pre class="raw-pre" id="rawPre"></pre>
   </div>
 </main>
 
@@ -935,23 +1065,12 @@ async function loadCounts(){
 /* ============================================================
    3. Post cards + article router (hover-raise cards)
    ============================================================ */
-function renderPosts(){
-  const grid = document.getElementById('postGrid');
-  grid.innerHTML = POSTS.map(p => `
-    <a class="post-card" href="#/post/${p.slug}">
-      <div class="post-meta"><span>${fmtDate(p.date)}</span><span>·</span><span>${p.read} read</span></div>
-      <h3>${p.title}</h3>
-      <p class="excerpt">${p.excerpt}</p>
-      <div class="post-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-      <span class="read-more">Read the field note</span>
-    </a>`).join('');
-}
-
 const CODE_STORE = [];
-function codeBlockHTML(c, key){
+let cbSeq = 0;
+function codeBlockHTML(c){
   const ci = CODE_STORE.push(c.src) - 1;
   return `
-  <figure class="codeblock" id="cb-${key}">
+  <figure class="codeblock" id="cb-${ci}-${cbSeq++}">
     <figcaption class="codebar">
       <span class="cl-lang">${c.lang}</span>
       <span class="cl-file">${c.file}</span>
@@ -961,24 +1080,29 @@ function codeBlockHTML(c, key){
   </figure>`;
 }
 
-function renderArticle(p){
-  document.getElementById('artKicker').textContent = p.kicker;
-  document.getElementById('artTitle').textContent = p.title;
-  document.getElementById('artMeta').innerHTML =
-    `<span>${fmtDate(p.date)}</span><span>·</span><span>${p.read} read</span>` +
-    p.tags.map(t => `<span class="tag">${t}</span>`).join('');
-  let html = p.body.replace(/\{\{code:(\d+)\}\}/g, (m, i) => codeBlockHTML(p.code[+i], p.slug + '-' + i));
-  document.getElementById('artBody').innerHTML = html;
-  // fill the terminal-style links footer
+/* The note body as HTML, shared by the full page view and desk windows. */
+function articleHTML(p){
+  let html = p.body.replace(/\{\{code:(\d+)\}\}/g, (m, i) => codeBlockHTML(p.code[+i]));
+  html = html.replace(/ id="links"/g, '');   // ids would collide across windows
   const repo = REPOS.find(r => p.title.toLowerCase().includes(r.repo.split('-')[0].toLowerCase()));
   const linkItems = [];
   if (repo) linkItems.push(`repo: <a href="https://github.com/swappy-ops/${repo.repo}" target="_blank" rel="noopener">github.com/swappy-ops/${repo.repo} ↗</a>`);
   if (p.slug === 'workgraph-marketplace') linkItems.push(`demo: <a href="https://amity-workgraph.vercel.app" target="_blank" rel="noopener">amity-workgraph.vercel.app ↗</a>`);
   if (p.slug === 'lifeos-telemetry') linkItems.push(`ui: <a href="https://github.com/swappy-ops/lifeos_webui" target="_blank" rel="noopener">github.com/swappy-ops/lifeos_webui ↗</a>`);
   if (p.slug === 'stars-and-pines') linkItems.push(`research: <a href="https://github.com/swappy-ops/kasar_commons" target="_blank" rel="noopener">github.com/swappy-ops/kasar_commons ↗</a>`);
-  const linksEl = document.getElementById('artBody').querySelector('.art-links');
-  if (linksEl && linkItems.length) linksEl.innerHTML = linkItems.map(l => `<span class="lk">${l}</span>`).join('');
-  else if (linksEl) linksEl.remove();
+  if (linkItems.length) html = html.replace(/<div class="art-links"[^>]*><\/div>/,
+    `<div class="art-links">${linkItems.map(l => `<span class="lk">${l}</span>`).join('')}</div>`);
+  else html = html.replace(/<div class="art-links"[^>]*><\/div>/, '');
+  return html;
+}
+
+function renderArticle(p){
+  document.getElementById('artKicker').textContent = p.kicker;
+  document.getElementById('artTitle').textContent = p.title;
+  document.getElementById('artMeta').innerHTML =
+    `<span>${fmtDate(p.date)}</span><span>·</span><span>${p.read} read</span>` +
+    p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('artBody').innerHTML = articleHTML(p);
 }
 
 function route(){
@@ -1138,10 +1262,360 @@ document.querySelectorAll('.theme-seg button').forEach(b => {
 themeMQ.addEventListener('change', () => { if (themeState === 'system') applyTheme(); });
 
 /* ============================================================
+   8. Deterministic cover stamps (seeded per note slug)
+   ============================================================ */
+function seedFrom(str){
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a){
+  return function(){
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function stampSVG(seed){
+  const r = mulberry32(seedFrom(seed));
+  const kind = Math.floor(r() * 4);
+  const P = [];
+  if (kind === 0){                       /* topographic contours */
+    for (let ring = 0; ring < 5; ring++){
+      const rad = 7 + ring * 5.4, wob = 1.6 + r() * 2.6, ph = r() * 6.28;
+      let d = '';
+      for (let a = 0; a <= 24; a++){
+        const t = a / 24 * Math.PI * 2;
+        const rr = rad + Math.sin(t * 3 + ph) * wob + Math.sin(t * 5 + ph * 2) * (wob / 2);
+        d += (a ? 'L' : 'M') + (32 + Math.cos(t) * rr).toFixed(1) + ' ' + (32 + Math.sin(t) * rr * .86).toFixed(1) + ' ';
+      }
+      P.push(`<path d="${d}Z" fill="none" stroke="currentColor" stroke-width="${ring === 4 ? 1.6 : 1}" opacity="${(.35 + ring * .14).toFixed(2)}"/>`);
+    }
+  } else if (kind === 1){                /* Lissajous */
+    const a = 2 + Math.floor(r() * 3), b = 3 + Math.floor(r() * 3), ph = r() * 6.28;
+    let d = '';
+    for (let i = 0; i <= 160; i++){
+      const t = i / 160 * Math.PI * 2;
+      d += (i ? 'L' : 'M') + (32 + Math.sin(a * t + ph) * 25).toFixed(1) + ' ' + (32 + Math.sin(b * t) * 25).toFixed(1) + ' ';
+    }
+    P.push(`<circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width=".8" opacity=".3"/>`);
+    P.push(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".85"/>`);
+  } else if (kind === 2){                /* orbital rings */
+    P.push(`<circle cx="32" cy="32" r="6.5" fill="currentColor"/>`);
+    for (let i = 0; i < 3; i++){
+      const rot = Math.floor(r() * 180), rx = 20 + r() * 9, ry = 7 + r() * 5;
+      P.push(`<ellipse cx="32" cy="32" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1" opacity="${(.75 - i * .18).toFixed(2)}" transform="rotate(${rot} 32 32)"/>`);
+      const t = r() * 6.28;
+      P.push(`<circle cx="${(32 + Math.cos(t) * rx).toFixed(1)}" cy="${(32 + Math.sin(t) * ry).toFixed(1)}" r="2" fill="currentColor" transform="rotate(${rot} 32 32)"/>`);
+    }
+  } else {                               /* barcode + glyph matrix */
+    let x = 5;
+    while (x < 58){
+      const w = 1 + Math.floor(r() * 3);
+      if (r() > .32) P.push(`<rect x="${x}" y="8" width="${w}" height="34" fill="currentColor" opacity="${(.45 + r() * .55).toFixed(2)}"/>`);
+      x += w + 1 + Math.floor(r() * 2);
+    }
+    for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 8; gx++)
+      if (r() > .55) P.push(`<rect x="${6 + gx * 7}" y="${47 + gy * 5}" width="5" height="3.4" fill="currentColor" opacity=".8"/>`);
+  }
+  return `<svg class="stamp" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${P.join('')}</svg>`;
+}
+function shortTitle(slug){
+  const p = POSTS.find(x => x.slug === slug);
+  if (!p) return slug;
+  return p.title.split(/[:]/)[0].replace(/ V2$/, ' V2').trim();
+}
+
+/* ============================================================
+   9. SFX — zero-asset Web Audio clicks (first gesture unlocks)
+   ============================================================ */
+let sfxOn = (() => { try { return localStorage.getItem('swappy-sfx') !== 'off'; } catch (e) { return true; } })();
+let AC = null;
+function audioCtx(){
+  if (AC) return AC;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+  return AC;
+}
+function beep(freq, dur, vol, type, endFreq){
+  const ctx = audioCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const t0 = ctx.currentTime;
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = type || 'square';
+  osc.frequency.setValueAtTime(freq, t0);
+  if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + .006);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(t0); osc.stop(t0 + dur + .02);
+}
+function sfx(name){
+  if (!sfxOn) return;
+  if (name === 'click') beep(720, .045, .05, 'square', 460);
+  else if (name === 'open'){ beep(520, .05, .045, 'square'); setTimeout(() => beep(880, .07, .04, 'square'), 55); }
+  else if (name === 'close') beep(560, .08, .045, 'square', 260);
+  else if (name === 'toggle') beep(960, .05, .04, 'triangle', 1240);
+  else if (name === 'hover') beep(1500, .02, .014, 'sine');
+}
+document.addEventListener('pointerdown', () => {
+  const c = audioCtx();
+  if (c && c.state === 'suspended') c.resume();
+}, true);
+let lastHover = 0;
+document.addEventListener('pointerover', e => {
+  if (!e.target.closest || !e.target.closest('.desk-icon,.desk-task,.win-btns button')) return;
+  const now = performance.now();
+  if (now - lastHover < 70) return;
+  lastHover = now;
+  sfx('hover');
+});
+
+/* ============================================================
+   10. Desk: icons, draggable windows, taskbar, clock
+   ============================================================ */
+const deskIcons = document.getElementById('deskIcons');
+const deskWindows = document.getElementById('deskWindows');
+const deskTasks = document.getElementById('deskTasks');
+const deskEmpty = document.getElementById('deskEmpty');
+const wins = new Map();
+let zTop = 20;
+const narrow = () => matchMedia('(max-width:640px)').matches;
+
+function renderDeskIcons(){
+  deskIcons.innerHTML = POSTS.map(p => `
+    <button class="desk-icon" type="button" data-slug="${p.slug}" title="${esc(p.title)}">
+      ${stampSVG(p.slug)}
+      <span class="lbl">${esc(shortTitle(p.slug))}</span>
+    </button>`).join('');
+}
+deskIcons.addEventListener('click', e => {
+  const b = e.target.closest('.desk-icon');
+  if (b) openWin(b.dataset.slug);
+});
+
+function memFor(p){
+  const bytes = p.body.length + p.code.reduce((n, c) => n + c.src.length, 0);
+  const r = mulberry32(seedFrom(p.slug + 'mem'));
+  return +(bytes / 1024 * .42 + 3.4 + r() * 5).toFixed(1);
+}
+function tickMem(w){
+  const el = w.el.querySelector('[data-mem]');
+  if (el) el.textContent = 'MEM: ' + (w.mem + (Math.random() * .5 - .25)).toFixed(1) + 'MB';
+}
+
+function openWin(slug){
+  const p = POSTS.find(x => x.slug === slug);
+  if (!p) return;
+  const open = wins.get(slug);
+  if (open){
+    if (open.min) restoreWin(slug); else focusWin(slug);
+    sfx('click');
+    return;
+  }
+  const el = document.createElement('section');
+  const n = wins.size;
+  el.className = 'win';
+  el.dataset.slug = slug;
+  el.style.left = (16 + (n % 5) * 30) + 'px';
+  el.style.top = (12 + (n % 5) * 26) + 'px';
+  el.style.zIndex = ++zTop;
+  el.setAttribute('aria-label', p.title);
+  el.innerHTML = `
+    <div class="win-bar">
+      ${stampSVG(p.slug)}
+      <span class="win-title">${esc(p.title)}</span>
+      <span class="win-mem" data-mem></span>
+      <div class="win-btns">
+        <button type="button" data-act="min" title="Minimise" aria-label="Minimise">▁</button>
+        <button type="button" data-act="max" title="Maximise" aria-label="Maximise">□</button>
+        <button type="button" data-act="close" title="Close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="win-body"><div class="art-body">${articleHTML(p)}
+      <p class="win-foot"><a href="#/post/${p.slug}">open as full page →</a></p>
+    </div></div>`;
+  deskWindows.appendChild(el);
+  const w = { el, min: false, max: false, mem: memFor(p), timer: null };
+  wins.set(slug, w);
+  tickMem(w);
+  w.timer = setInterval(() => { if (!w.min) tickMem(w); }, 2600);
+  wireWin(slug, w);
+  if (deskEmpty) deskEmpty.hidden = true;
+  renderTasks();
+  sfx('open');
+}
+
+function focusWin(slug){
+  const w = wins.get(slug);
+  if (!w) return;
+  w.el.style.zIndex = ++zTop;
+  if (w.min) restoreWin(slug);
+  renderTasks();
+}
+function minimizeWin(slug){
+  const w = wins.get(slug);
+  if (!w) return;
+  w.min = true;
+  w.el.classList.add('is-min');
+  renderTasks();
+}
+function restoreWin(slug){
+  const w = wins.get(slug);
+  if (!w) return;
+  w.min = false;
+  w.el.classList.remove('is-min');
+  w.el.style.zIndex = ++zTop;
+  renderTasks();
+}
+function toggleMax(slug){
+  const w = wins.get(slug);
+  if (!w) return;
+  w.max = !w.max;
+  w.el.classList.toggle('is-max', w.max);
+  w.el.style.zIndex = ++zTop;
+}
+function closeWin(slug){
+  const w = wins.get(slug);
+  if (!w) return;
+  clearInterval(w.timer);
+  w.el.remove();
+  wins.delete(slug);
+  if (deskEmpty && !wins.size) deskEmpty.hidden = false;
+  renderTasks();
+  sfx('close');
+}
+function renderTasks(){
+  deskTasks.innerHTML = wins.size
+    ? [...wins.entries()].map(([slug, w]) =>
+        `<button class="desk-task${w.min ? '' : ' is-active'}" type="button" data-slug="${slug}">${esc(shortTitle(slug))}</button>`).join('')
+    : '<span class="desk-idle">no windows open</span>';
+}
+deskTasks.addEventListener('click', e => {
+  const b = e.target.closest('.desk-task');
+  if (!b) return;
+  const w = wins.get(b.dataset.slug);
+  if (!w) return;
+  if (w.min){ restoreWin(b.dataset.slug); sfx('open'); }
+  else { minimizeWin(b.dataset.slug); sfx('click'); }
+});
+
+function wireWin(slug, w){
+  const el = w.el;
+  el.addEventListener('pointerdown', () => focusWin(slug), true);
+  el.querySelector('.win-btns').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'close') closeWin(slug);
+    else if (b.dataset.act === 'min'){ minimizeWin(slug); sfx('click'); }
+    else { toggleMax(slug); sfx('click'); }
+  });
+  const bar = el.querySelector('.win-bar');
+  bar.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || w.max || narrow()) return;
+    const box = deskWindows.getBoundingClientRect();
+    const ox = e.clientX - el.offsetLeft, oy = e.clientY - el.offsetTop;
+    try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+    const move = ev => {
+      const x = Math.max(-40, Math.min(ev.clientX - box.left - ox, box.width - 90));
+      const y = Math.max(0, Math.min(ev.clientY - box.top - oy, box.height - 34));
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+    };
+    const up = () => {
+      bar.removeEventListener('pointermove', move);
+      bar.removeEventListener('pointerup', up);
+      sfx('click');
+    };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+  });
+}
+
+/* clock */
+const deskClock = document.getElementById('deskClock');
+function tickClock(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  deskClock.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* SFX switch */
+const sfxBtn = document.getElementById('sfxBtn');
+function paintSfx(){
+  sfxBtn.textContent = 'SFX: ' + (sfxOn ? 'ON' : 'OFF');
+  sfxBtn.classList.toggle('is-on', sfxOn);
+  sfxBtn.setAttribute('aria-pressed', String(sfxOn));
+}
+sfxBtn.addEventListener('click', () => {
+  sfxOn = !sfxOn;
+  try { localStorage.setItem('swappy-sfx', sfxOn ? 'on' : 'off'); } catch (e) {}
+  paintSfx();
+  sfx('toggle');
+});
+paintSfx();
+
+/* ============================================================
+   11. RAW / HEX mode
+   ============================================================ */
+const rawBtn = document.getElementById('rawBtn');
+const rawView = document.getElementById('rawView');
+const rawPre = document.getElementById('rawPre');
+let rawOn = (() => { try { return localStorage.getItem('swappy-raw') === 'on'; } catch (e) { return false; } })();
+
+function hexDump(src){
+  const bytes = new TextEncoder().encode(src);
+  const out = [];
+  for (let i = 0; i < bytes.length; i += 16){
+    const slice = bytes.subarray(i, i + 16);
+    const hex = [...slice].map(b => b.toString(16).padStart(2, '0')).join(' ').padEnd(47);
+    const ascii = [...slice].map(b => b >= 32 && b < 127 ? String.fromCharCode(b) : '.').join('');
+    out.push(i.toString(16).padStart(8, '0') + '  ' + hex + '  |' + ascii + '|');
+  }
+  return out.join('\n');
+}
+function rawDump(){
+  const meta = {
+    page: BASE_TITLE,
+    generated: new Date().toISOString(),
+    notes: POSTS.map(p => ({
+      slug: p.slug, title: p.title, date: p.date, read: p.read, tags: p.tags,
+      excerpt: p.excerpt, body_bytes: p.body.length,
+      code: p.code.map(c => ({ lang: c.lang, file: c.file, bytes: c.src.length })),
+    })),
+    repos: REPOS,
+  };
+  const src = document.documentElement.outerHTML;
+  return JSON.stringify(meta, null, 2) +
+    `\n\n/* document source: ${src.length} bytes, first 4096 shown */\n` +
+    hexDump(src.slice(0, 4096));
+}
+function applyRaw(){
+  document.body.dataset.raw = rawOn ? 'on' : 'off';
+  rawView.hidden = !rawOn;
+  rawBtn.setAttribute('aria-pressed', String(rawOn));
+  rawBtn.classList.toggle('active', rawOn);
+  if (rawOn){
+    if (!rawPre.dataset.filled){
+      rawPre.innerHTML = rawDump().split('\n')
+        .map(l => `<span class="raw-ln">${esc(l) || ' '}</span>`).join('');
+      rawPre.dataset.filled = '1';
+    }
+    scrollTo(0, 0);
+  }
+  try { localStorage.setItem('swappy-raw', rawOn ? 'on' : 'off'); } catch (e) {}
+}
+rawBtn.addEventListener('click', () => { rawOn = !rawOn; applyRaw(); sfx('toggle'); });
+
+/* ============================================================
    boot
    ============================================================ */
 renderRepos();
-renderPosts();
+renderDeskIcons();
+applyRaw();
 applyTheme();
 runTypewriter();
 route();
