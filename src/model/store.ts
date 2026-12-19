@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 
-export type Mode = "universe" | "map" | "rpg" | "biodata";
+export type Mode = "universe" | "map" | "rpg" | "biodata" | "notes";
 
 export const MODE_ROUTES: Record<Exclude<Mode, never>, string> = {
   universe: "/",
@@ -15,6 +15,8 @@ export const MODE_ROUTES: Record<Exclude<Mode, never>, string> = {
   /* Biodata lives at /biodata ("/portfolio" is a legacy alias).
      "/" is the Universe home — see modeFromPath in Shell. */
   biodata: "/biodata",
+  /* Field notes: the single-file blog embedded full viewport. */
+  notes: "/notes",
 };
 
 /* ── selected entity ───────────────────────────────────────────────────── */
@@ -115,7 +117,7 @@ export function useTimelineYear(): number {
   );
 }
 
-/* ── shell navigation (all four modes live in one SPA) ─────────────────── */
+/* ── shell navigation (all five modes live in one SPA) ─────────────────── */
 
 const NAVIGATE_EVENT = "universe:navigate";
 

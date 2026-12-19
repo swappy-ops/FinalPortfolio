@@ -1,0 +1,14 @@
+/* ── field notes mode ───────────────────────────────────────────────────
+   The blog is a self-contained single file (public/blog.html) with its
+   own theme system, so it runs as-is inside a full-viewport iframe.
+   Only the shell contract lives here: the frame fills the mode root
+   (body[data-mode="notes"] in mode.css keeps the document from scrolling). */
+
+.notes-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* the blog's dark canvas, so the frame matches before its theme boots */
+  background: #0a0e13;
+}

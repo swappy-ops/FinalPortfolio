@@ -1,4 +1,4 @@
-/* THE SHELL — one SPA, four perspectives.
+/* THE SHELL — one SPA, five perspectives.
 
    Individual → Human experience → Interconnected universe → Underlying
    information. The mode is derived from the URL; the selected entity and
@@ -7,7 +7,7 @@
    entry and consumes the selection once (consume-on-mount), then reports
    its own selections back up. */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import App from "./App";
 import RpgApp from "./rpg/RpgApp";
 import SiteApp from "./site/SiteApp";
@@ -23,6 +23,7 @@ import {
   shellNavigate,
   stripBase,
   useTimelineYear,
+  withBase,
   type Mode,
 } from "./model/store";
 
@@ -42,6 +43,8 @@ function modeFromPath(pathname: string): Mode {
   if (p === "/" || p === "/universe") return "universe";
   if (p === "/map" || p === "/board") return "map";
   if (p === "/rpg" || p.startsWith("/rpg/")) return "rpg";
+  /* The field notes are one page; article routing lives inside the frame. */
+  if (p === "/notes") return "notes";
   return "biodata";
 }
 
@@ -101,11 +104,12 @@ export default function Shell() {
 
   useEffect(() => {
     document.body.dataset.mode = mode;
-    /* Biodata and RPG set their own per-page titles; only the two modes
+    /* Biodata and RPG set their own per-page titles; only the modes
        without a title owner are titled here (setting it unconditionally
        clobbered the page titles the child modes had just written). */
     if (mode === "universe") document.title = "Swapnil S. Karki — THE UNIVERSE";
     if (mode === "map") document.title = "Map — Swapnil S. Karki";
+    if (mode === "notes") document.title = "Field notes: Swapnil S. Karki";
   }, [mode]);
 
   /* Biodata always shows the URL's own page — never a remembered
@@ -120,6 +124,57 @@ export default function Shell() {
   const handleMapSelection = useCallback((id: string | null) => {
     setSelection(id);
   }, []);
+
+  /* The mode pill idles out after 2.5s and only wakes on pointer and key
+     events seen by the shell's own window. Everything inside the notes
+     frame happens in the frame's document, where those events never reach
+     the shell, so forward them: same origin, so the frame's window is
+     reachable. Without this the pill would sleep for good over the blog. */
+  const notesFrameRef = useRef<HTMLIFrameElement | null>(null);
+  useEffect(() => {
+    if (mode !== "notes") return;
+    const frame = notesFrameRef.current;
+    if (!frame) return;
+
+    const TYPES = ["pointermove", "pointerdown", "keydown", "touchstart"];
+    let attached: Window | null = null;
+
+    const forward = (evt: Event) => {
+      if (evt.type === "pointermove") {
+        const { clientX, clientY } = evt as MouseEvent;
+        window.dispatchEvent(
+          typeof PointerEvent === "function"
+            ? new PointerEvent("pointermove", { clientX, clientY })
+            : new MouseEvent("pointermove", { clientX, clientY }),
+        );
+        return;
+      }
+      window.dispatchEvent(new Event(evt.type));
+    };
+
+    const detach = () => {
+      if (!attached) return;
+      for (const type of TYPES) attached.removeEventListener(type, forward);
+      attached = null;
+    };
+
+    /* The frame swaps documents on load, which drops the old listeners,
+       so re-attach on every load rather than once on mount. */
+    const attach = () => {
+      detach();
+      const win = frame.contentWindow;
+      if (!win) return;
+      for (const type of TYPES) win.addEventListener(type, forward);
+      attached = win;
+    };
+
+    attach();
+    frame.addEventListener("load", attach);
+    return () => {
+      frame.removeEventListener("load", attach);
+      detach();
+    };
+  }, [mode]);
 
   /* consume-on-mount ids: each mode reads the selection once at mount */
   const sel = getSelection();
@@ -154,6 +209,17 @@ export default function Shell() {
       {mode === "biodata" && (
         <div className="mode-root" key="biodata">
           <SiteApp initialPath={biodataPath} />
+        </div>
+      )}
+
+      {mode === "notes" && (
+        <div className="mode-root" key="notes">
+          <iframe
+            ref={notesFrameRef}
+            className="notes-frame"
+            src={withBase("/blog.html")}
+            title="Field notes: Swapnil S. Karki"
+          />
         </div>
       )}
 

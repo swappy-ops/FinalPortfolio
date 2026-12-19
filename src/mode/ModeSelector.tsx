@@ -1,5 +1,5 @@
-/* The persistent mode selector — the one piece of chrome shared by all
-   four modes. One sticky bottom-right pill at every viewport width, with
+/* The persistent mode selector — the one piece of chrome shared by every
+   mode. One sticky bottom-right pill at every viewport width, with
    visible labels. A dot marks modes where the currently selected entity
    can also be inspected, so context is never lost when switching views. */
 
@@ -15,6 +15,7 @@ export const MODE_META: { id: Mode; label: string; hint: string }[] = [
   { id: "biodata", label: "Biodata", hint: "The human story" },
   { id: "rpg", label: "RPG", hint: "A constructed identity" },
   { id: "map", label: "Map", hint: "The underlying information" },
+  { id: "notes", label: "Terminal", hint: "Field notes from the terminal" },
 ];
 
 export function ModeSelector({ mode }: { mode: Mode }) {
@@ -26,6 +27,8 @@ export function ModeSelector({ mode }: { mode: Mode }) {
     if (m === "universe") return true;
     if (m === "map") return Boolean(boardNodeIdFor(sel.id));
     if (m === "rpg") return Boolean(sel.rpgItemId);
+    /* The field notes are not a perspective on the selection. */
+    if (m === "notes") return false;
     return Boolean(sel.editorialRoute);
   };
 
@@ -190,7 +193,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
   return (
     <nav
       className={`mode-pill${hidden ? " is-hidden" : ""}`}
-      aria-label="Views of the same archive"
+      aria-label="Views of this portfolio"
       ref={pillRef}
     >
       {MODE_META.map((m, i) => (
@@ -219,7 +222,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
         href="https://swappy-ops.github.io/portfolio-helpdesk/"
         target="_blank"
         rel="noopener noreferrer"
-        title="What is this? A guide to the four perspectives (opens in a new tab)"
+        title="What is this? A guide to the five perspectives (opens in a new tab)"
       >
         <span className="mode-pill__help-mark" aria-hidden="true">?</span>
         <span className="mode-pill__help-label">Confused?</span>
@@ -232,7 +235,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
 export function ModeChips({ entityId, current }: { entityId: string | null; current: Mode }) {
   const e = entity(entityId);
   if (!e) return null;
-  const chips = MODE_META.filter((m) => m.id !== current).map((m) => ({
+  const chips = MODE_META.filter((m) => m.id !== current && m.id !== "notes").map((m) => ({
     ...m,
     disabled:
       (m.id === "map" && !boardNodeIdFor(e.id)) ||

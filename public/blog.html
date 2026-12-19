@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Swapnil S. Karki (swappy-ops) — field notes on local-first AI systems, hospitality platforms and campus marketplaces. Python/FastAPI, React/TypeScript, SQLite, Ollama.">
+<meta name="color-scheme" content="light dark">
+<title>Swapnil Karki — swappy-ops · field notes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1117'/%3E%3Ctext x='12' y='42' font-family='monospace' font-size='30' fill='%2356d364'%3E%26gt;_%3C/text%3E%3C/svg%3E">
+<script>
+/* Theme bootstrap — runs before first paint to avoid a flash of the wrong theme. */
+(function(){try{
+  var s = localStorage.getItem('swappy-theme') || 'system';
+  var dark = s === 'dark' || (s === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  var el = document.documentElement;
+  el.dataset.theme = dark ? 'dark' : 'light';
+  el.style.colorScheme = dark ? 'dark' : 'light';
+  el.dataset.themeState = s;
+}catch(e){}})();
+</script>
+<style>
+/* ============ theme tokens ============ */
+:root{
+  --bg:#f5f7f9; --bg-soft:#eaeef2;
+  --surface:#ffffff; --surface-2:#f0f3f6;
+  --text:#1c2128; --muted:#5b6771; --faint:#8b949e;
+  --border:#d9dfe5; --border-soft:#e6ebee;
+  --accent:#0f8a4a; --accent-2:#0b6e8f; --accent-soft:rgba(15,138,74,.11);
+  --shadow:0 1px 2px rgba(16,24,32,.06),0 8px 24px rgba(16,24,32,.07);
+  --shadow-lift:0 2px 4px rgba(16,24,32,.06),0 18px 40px rgba(16,24,32,.13);
+  --code-bg:#0d1117; --code-border:#1f2630; --code-bar:#10151c;
+  --code-text:#dce4ec;
+}
+html[data-theme="dark"]{
+  --bg:#0a0e13; --bg-soft:#0d1218;
+  --surface:#10161d; --surface-2:#151d26;
+  --text:#e3eaf2; --muted:#93a0ad; --faint:#5f6b78;
+  --border:#1f2937; --border-soft:#1a232e;
+  --accent:#4ade80; --accent-2:#38bdf8; --accent-soft:rgba(74,222,128,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.35);
+  --shadow-lift:0 2px 6px rgba(0,0,0,.4),0 20px 44px rgba(0,0,0,.5);
+}
+
+/* ============ base ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:86px;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .45s ease,color .45s ease;
+}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img,svg{max-width:100%}
+.mono{font-family:ui-monospace,"JetBrains Mono","Fira Code","SF Mono",Menlo,Consolas,monospace}
+.wrap{max-width:1060px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+
+/* smooth theme transitions on the surfaces that change color */
+.site-header,.post-card,.repo-card,.chip,.btn,.theme-seg,.theme-seg button,
+footer,article,.about-box,.back-link,.sec-rule,hr{
+  transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease;
+}
+/* cards additionally transition transform for the hover-raise effect */
+.post-card{transition:transform .28s cubic-bezier(.2,.8,.3,1),box-shadow .28s ease,border-color .28s ease,background-color .45s ease,color .45s ease}
+.repo-card{transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease,border-color .25s ease,background-color .45s ease}
+
+/* ============ reading progress bar ============ */
+#progress{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:120;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transform:scaleX(0);transform-origin:0 50%;
+  box-shadow:0 0 10px var(--accent-soft);
+}
+
+/* ============ header ============ */
+.site-header{
+  position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border-soft);
+}
+.header-in{display:flex;align-items:center;gap:16px;height:62px}
+.brand{
+  font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  font-weight:700;font-size:.98rem;color:var(--text);white-space:nowrap;
+}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.brand .sq{display:inline-block;width:9px;height:9px;background:var(--accent);margin-left:6px;animation:blink 1.2s steps(1) infinite}
+.site-nav{display:flex;gap:clamp(10px,2vw,22px);margin-left:6px}
+.site-nav a{color:var(--muted);font-size:.92rem;white-space:nowrap}
+.site-nav a:hover{color:var(--accent);text-decoration:none}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.gh-btn{
+  display:inline-flex;align-items:center;gap:7px;font-size:.85rem;font-weight:600;
+  color:var(--text);border:1px solid var(--border);border-radius:999px;
+  padding:7px 13px;background:var(--surface);white-space:nowrap;
+}
+.gh-btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+/* ============ 3-state theme toggle ============ */
+.theme-seg{display:flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+.theme-seg button{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:28px;border:0;border-radius:999px;cursor:pointer;
+  background:transparent;color:var(--muted);
+}
+.theme-seg button:hover{color:var(--text)}
+.theme-seg button.active{background:var(--accent-soft);color:var(--accent)}
+.theme-seg svg{width:15px;height:15px}
+
+/* ============ hero ============ */
+.hero{padding:clamp(56px,9vh,110px) 0 clamp(40px,6vh,64px)}
+.prompt{
+  font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  font-size:clamp(.8rem,1.8vw,.95rem);color:var(--muted);margin:0 0 14px;
+}
+.prompt .cmd{color:var(--accent)}
+.hero-title{
+  font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  font-size:clamp(2rem,6vw,3.4rem);line-height:1.12;margin:0 0 12px;min-height:1.15em;
+  letter-spacing:-.01em;
+}
+.hero-line{
+  font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  font-size:clamp(1rem,2.6vw,1.45rem);color:var(--accent);margin:0 0 22px;min-height:1.5em;
+}
+.caret{
+  display:inline-block;width:.6ch;height:1.05em;margin-left:3px;
+  background:var(--accent);vertical-align:-.15em;
+  animation:blink 1.05s steps(1) infinite;
+}
+.caret.dim{opacity:.45}
+@keyframes blink{50%{opacity:0}}
+.hero-sub{max-width:720px;color:var(--muted);font-size:clamp(.98rem,2vw,1.06rem);margin:0 0 22px}
+.hero-sub b{color:var(--text);font-weight:600}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.chip{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;
+  color:var(--muted);border:1px solid var(--border);border-radius:999px;
+  padding:5px 11px;background:var(--surface);white-space:nowrap;
+}
+.chip.hot{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft)}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem;
+  padding:11px 20px;border-radius:12px;border:1px solid transparent;cursor:pointer;
+}
+.btn:hover{text-decoration:none}
+.btn.primary{background:var(--accent);color:#fff}
+html[data-theme="dark"] .btn.primary{color:#06220f}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{border-color:var(--border);color:var(--text);background:var(--surface)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ============ sections ============ */
+section{padding:clamp(38px,6vh,60px) 0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:0 0 22px}
+.sec-head h2{
+  font-size:clamp(1.35rem,3vw,1.7rem);margin:0;letter-spacing:-.01em;
+}
+.sec-head h2 .hash{color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sec-head .sub{color:var(--muted);font-size:.95rem;margin:0}
+.live-note{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;color:var(--faint);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.dot.live{background:var(--accent);animation:pulse 1.8s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--accent-soft)}50%{box-shadow:0 0 0 6px var(--accent-soft)}}
+
+/* ============ repo cards (live counters) ============ */
+.repo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.repo-card{
+  display:flex;flex-direction:column;gap:10px;padding:18px 20px;
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;
+  color:var(--text);position:relative;
+}
+.repo-card:hover{
+  text-decoration:none;transform:translateY(-5px);
+  box-shadow:var(--shadow-lift);border-color:var(--accent);
+}
+.repo-top{display:flex;align-items:center;gap:10px}
+.repo-name{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:.95rem;
+}
+.repo-badge{
+  margin-left:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.66rem;
+  letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);
+  padding:3px 8px;border-radius:999px;white-space:nowrap;
+}
+.repo-desc{margin:0;color:var(--muted);font-size:.88rem;flex:1}
+.repo-meta{display:flex;gap:16px;align-items:center}
+.count{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--muted);
+}
+.count svg{width:14px;height:14px;fill:currentColor;opacity:.85}
+.count b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.count.updated b{color:var(--accent)}
+
+/* ============ post cards (hover-raise) ============ */
+.post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.post-card{
+  display:flex;flex-direction:column;gap:12px;padding:24px;
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:16px;
+  color:var(--text);position:relative;overflow:hidden;
+}
+.post-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--accent);opacity:0;
+  transition:opacity .25s ease;
+}
+.post-card:hover{
+  transform:translateY(-7px);
+  box-shadow:var(--shadow-lift);
+  border-color:var(--accent);
+  text-decoration:none;
+}
+.post-card:hover::before{opacity:1}
+.post-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.post-card h3{margin:0;font-size:1.12rem;line-height:1.4;letter-spacing:-.01em}
+.post-card .excerpt{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.post-meta{
+  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;color:var(--faint);
+}
+.post-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--border-soft);border-radius:6px;padding:2px 8px;background:var(--surface-2);
+}
+.read-more{font-size:.88rem;font-weight:600;color:var(--accent)}
+.read-more::after{content:" →"}
+
+/* ============ article view ============ */
+#articleView{display:block;padding:clamp(40px,7vh,72px) 0}
+#articleView[hidden]{display:none}
+.back-link{
+  display:inline-flex;align-items:center;gap:6px;font-size:.9rem;font-weight:600;
+  color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:7px 14px;
+  background:var(--surface);margin-bottom:26px;
+}
+.back-link:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+.art-kicker{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--accent);
+  margin:0 0 10px;
+}
+#artTitle{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.2;margin:0 0 14px;letter-spacing:-.015em;max-width:820px}
+.art-meta{
+  display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--faint);
+  margin:0 0 34px;padding-bottom:18px;border-bottom:1px solid var(--border-soft);
+}
+.art-body{max-width:760px}
+.art-body p{margin:0 0 18px;color:var(--text)}
+.art-body p.lede{font-size:1.05rem;color:var(--muted)}
+.art-body h3{margin:34px 0 14px;font-size:1.22rem;letter-spacing:-.01em}
+.art-body h3 .hash{color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:400;margin-right:6px}
+.art-body ul{margin:0 0 18px;padding-left:22px;color:var(--text)}
+.art-body li{margin-bottom:8px}
+.art-body .art-links{
+  margin-top:30px;padding:16px 20px;border:1px dashed var(--border);border-radius:12px;
+  background:var(--surface-2);
+}
+.art-links .lk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;margin-right:18px;display:inline-block;margin-bottom:6px}
+
+/* ============ code blocks + copy-flash ============ */
+.codeblock{
+  margin:26px 0;border-radius:12px;overflow:hidden;
+  background:var(--code-bg);border:1px solid var(--code-border);
+  transition:border-color .2s ease,box-shadow .3s ease;
+}
+.codeblock.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.codebar{
+  display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;
+  background:var(--code-bar);border-bottom:1px solid var(--code-border);
+}
+.cl-lang{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.68rem;letter-spacing:.08em;
+  text-transform:uppercase;color:#4ade80;
+}
+.cl-file{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;color:#7d8896;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;
+}
+.copy-btn{
+  flex:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;font-weight:600;
+  color:#9aa7b4;background:#1a222c;border:1px solid #2a3440;border-radius:8px;
+  padding:5px 11px;transition:background-color .2s,color .2s,border-color .2s,transform .1s;
+}
+.copy-btn:hover{color:#e6edf3;border-color:#3d4a58}
+.copy-btn:active{transform:scale(.96)}
+.copy-btn.copied{
+  color:#06220f;background:#4ade80;border-color:#4ade80;
+  animation:pop .35s ease;
+}
+@keyframes pop{40%{transform:scale(1.12)}}
+.codeblock pre{
+  margin:0;padding:16px 18px;overflow-x:auto;
+  font-family:ui-monospace,"JetBrains Mono","Fira Code",Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:1.62;color:var(--code-text);tab-size:4;
+}
+.codeblock code{font:inherit}
+.tok-kw{color:#ff7b72}
+.tok-str{color:#a5d6ff}
+.tok-com{color:#768390;font-style:italic}
+.tok-num{color:#79c0ff}
+.tok-fn{color:#d2a8ff}
+.tok-type{color:#ffa657}
+.tok-meta{color:#ffa657}
+
+/* ============ about ============ */
+.about-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.about-box{
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:16px;padding:24px;
+}
+.about-box p{margin:0 0 14px;color:var(--text)}
+.about-box p:last-child{margin-bottom:0}
+.about-box h3{margin:0 0 12px;font-size:1.05rem}
+.about-box h3 .hash{color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:400}
+.about-box .small{color:var(--muted);font-size:.92rem}
+.fact-list{list-style:none;margin:0;padding:0}
+.fact-list li{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;
+  padding:9px 0;border-bottom:1px solid var(--border-soft);font-size:.9rem;
+}
+.fact-list li:last-child{border-bottom:0}
+.fact-list .k{color:var(--faint);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.fact-list .v{color:var(--text);text-align:right}
+
+/* ============ footer ============ */
+footer{border-top:1px solid var(--border-soft);padding:clamp(38px,6vh,56px) 0 40px;background:var(--bg-soft)}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:18px 0 30px}
+.contact-card{
+  display:flex;align-items:center;gap:10px;padding:13px 16px;
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;
+  color:var(--text);font-size:.9rem;font-weight:600;
+}
+.contact-card small{display:block;font-weight:400;color:var(--faint);font-size:.76rem}
+.contact-card:hover{border-color:var(--accent);text-decoration:none;color:var(--accent)}
+.contact-card svg{width:18px;height:18px;fill:currentColor;flex:none}
+.colophon{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;color:var(--faint);margin:0;
+}
+
+/* ============ responsive ============ */
+@media (max-width:820px){
+  .about-grid{grid-template-columns:1fr}
+  .site-nav{display:none}
+}
+@media (max-width:640px){
+  .header-in{height:56px;gap:10px}
+  .gh-btn span.gh-label{display:none}
+  .btn-row .btn{flex:1;justify-content:center}
+  .repo-grid{grid-template-columns:1fr}
+  .post-grid{grid-template-columns:1fr}
+  .fact-list .v{text-align:left}
+  section{padding:34px 0}
+}
+
+/* ============ reduced motion ============ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body id="top">
+<div id="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="#top">~/swappy-ops<span class="sq" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#posts">Posts</a>
+      <a href="#repos">Repos</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <div class="theme-seg" role="group" aria-label="Colour theme — light, dark, or follow system">
+        <button type="button" data-set="light" aria-label="Light theme" title="Light">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+        </button>
+        <button type="button" data-set="dark" aria-label="Dark theme" title="Dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button type="button" data-set="system" aria-label="Follow system theme" title="System (auto)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 21h7M12 16.5V21"/></svg>
+        </button>
+      </div>
+      <a class="gh-btn" href="https://github.com/swappy-ops" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="gh-label">swappy-ops</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="home">
+
+  <!-- ================= hero ================= -->
+  <section class="hero" aria-label="Introduction">
+    <div class="wrap">
+      <p class="prompt">swappy@noida:~$ <span class="cmd">./hello --visitor</span></p>
+      <h1 class="hero-title"><span id="typeName"></span><span class="caret" id="caretName" aria-hidden="true"></span></h1>
+      <p class="hero-line"><span id="typeCycle"></span><span class="caret dim" id="caretCycle" aria-hidden="true"></span></p>
+      <p class="hero-sub">Full-stack developer building <b>local-first AI systems</b>, hospitality platforms and campus marketplaces — Python/FastAPI or React/TypeScript on SQLite, with <b>Ollama</b> where the intelligence should stay on the machine. B.Des UX &amp; Interaction Design at Amity University, Noida.</p>
+      <div class="chip-row">
+        <span class="chip hot">23 public repos</span>
+        <span class="chip">local-first · SQLite · Ollama</span>
+        <span class="chip">FastAPI / React / TypeScript</span>
+        <span class="chip">Noida, Uttar Pradesh, India</span>
+        <span class="chip">also: music &amp; film</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn primary" href="#posts">Read the field notes</a>
+        <a class="btn ghost" href="https://github.com/swappy-ops" target="_blank" rel="noopener">github.com/swappy-ops ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= featured repos with live counters ================= -->
+  <section id="repos" aria-label="Featured repositories">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2><span class="hash">#</span>Featured repositories</h2>
+        <p class="sub">star &amp; fork counts fetched live in your browser</p>
+      </div>
+      <p class="live-note"><span class="dot" id="liveDot"></span><span id="liveLabel">fetching live counts from api.github.com…</span></p>
+      <div class="repo-grid" id="repoGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= posts ================= -->
+  <section id="posts" aria-label="Posts">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2><span class="hash">#</span>Field notes</h2>
+        <p class="sub">how each system got built, and what broke along the way</p>
+      </div>
+      <div class="post-grid" id="postGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= about ================= -->
+  <section id="about" aria-label="About">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2><span class="hash">#</span>About</h2>
+        <p class="sub">designer first, engineer on purpose</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-box">
+          <p>I'm Swapnil S. Karki — most people online know me as <b>Swappy</b>. I work from Noida, India, where I'm reading B.Des in UX &amp; Interaction Design at Amity University (2023–present). My practice sits in the overlap of three things: designing systems people can actually use, engineering them end-to-end, and keeping the data — and the intelligence — on machines people own.</p>
+          <p>That stance shows up in the work: <b>Baton</b> gives long-horizon AI workflows persistent memory that never leaves the machine, <b>LifeOS</b> turns sleep, workouts, spending and study into a local telemetry OS, and <b>Amity WorkGraph</b> runs a closed-campus opportunity marketplace on a single Express + SQLite backend. On the hospitality side, <b>Stars &amp; Pines V2</b> runs a guesthouse and café in Kasar Devi with one FastAPI backend and five single-file web apps — no cloud between check-in and the bill.</p>
+          <p>At the <b>Experience Design Club</b> (Amity), I lead systems design and community infrastructure — onboarding frameworks, election systems, documentation pipelines and archival workflows. Earlier internships shaped the visual side: designer &amp; visual curator at BEIYO, graphic design at InAmigos Foundation, Shopify design &amp; development at a partner agency, and UI/UX &amp; social media at Maker Lab Dehradun.</p>
+          <p class="small">Off-screen I produce music in FL Studio, Ableton Live and Serum — dark psytrance and spoken-word hybrids under the name Swappy on SoundCloud — and I've shot and cut video since 2020. I've also built both of the PCs this whole pipeline runs on.</p>
+        </div>
+        <div class="about-box">
+          <h3><span class="hash">$</span>cat about.txt</h3>
+          <ul class="fact-list">
+            <li><span class="k">headline</span><span class="v">AI Product Designer · UX Systems · Frontend Creative Technologist</span></li>
+            <li><span class="k">github</span><span class="v">swappy-ops — 23 public repos</span></li>
+            <li><span class="k">stack</span><span class="v">Python · FastAPI · React · TypeScript · SQLite</span></li>
+            <li><span class="k">ai</span><span class="v">Ollama · context engineering · local-first</span></li>
+            <li><span class="k">design</span><span class="v">Figma · design systems · motion · type</span></li>
+            <li><span class="k">audio</span><span class="v">FL Studio · Ableton · Serum</span></li>
+            <li><span class="k">edu</span><span class="v">B.Des UX, Amity University Noida (2023–)</span></li>
+            <li><span class="k">rig</span><span class="v">Ryzen 5 5500 · RX 6600 · HD 560S · self-built</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= article view ================= -->
+<main id="articleView" hidden>
+  <div class="wrap">
+    <a class="back-link" href="#posts">← All field notes</a>
+    <p class="art-kicker" id="artKicker"></p>
+    <h1 id="artTitle"></h1>
+    <p class="art-meta" id="artMeta"></p>
+    <div class="art-body" id="artBody"></div>
+  </div>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2><span class="hash">#</span>Contact</h2>
+      <p class="sub">one hub, everything — the same terminal button every path ends at</p>
+    </div>
+    <div class="contact-grid">
+      <a class="contact-card" href="https://github.com/swappy-ops" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub<small>github.com/swappy-ops</small></span>
+      </a>
+      <a class="contact-card" href="https://www.linkedin.com/in/swapnil-karki-ab1159196" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+        <span>LinkedIn<small>/swapnil-karki</small></span>
+      </a>
+      <a class="contact-card" href="https://soundcloud.com/swapnil-karki" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 13.2l.4 2.2-.4 2.2c0 .1-.2.1-.2 0l-.5-2.2.5-2.2c0-.1.2-.1.2 0zm2-1.1l.5 3.3-.5 3.3c0 .1-.2.1-.2 0l-.5-3.3.5-3.3c0-.1.2-.1.2 0zm2-1l.5 4.3-.5 3.4c0 .1-.2.1-.3 0l-.4-3.4.4-4.3c.1-.1.3-.1.3 0zm2-1.2l.5 5.5-.5 3.4c0 .1-.2.1-.3 0l-.5-3.4.5-5.5c.1-.1.3-.1.3 0zm2-2.1l.5 7.6-.5 3.5c0 .1-.2.1-.3 0l-.5-3.5.5-7.6c.1-.1.3-.1.3 0zm2-2.6l.5 10.2-.5 3.5c0 .1-.2.1-.3 0l-.5-3.5.5-10.2c.1-.1.3-.1.3 0zm3.4 2.9c2.8-.3 5.2 1.9 5.2 4.7 0 2.9-2.3 5.2-5.2 5.2h-2.9c-.1 0-.2-.1-.2-.2V8.4c0-.1.1-.2.2-.2.9-.2 2-.3 2.9-.3z"/></svg>
+        <span>SoundCloud<small>/swapnil-karki — as Swappy</small></span>
+      </a>
+      <a class="contact-card" href="https://www.instagram.com/swappysin" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram<small>@swappysin · @swapnilkarki</small></span>
+      </a>
+    </div>
+    <p class="colophon">$ build --static // single-file page · no trackers · no build step · © 2026 Swapnil S. Karki</p>
+  </div>
+</footer>
+<script>
+/* ============================================================
+   Data — featured repositories (with verified fallback counts)
+   ============================================================ */
+const REPOS = [
+  { repo: 'baton', badge: 'MIT', stars: 1, forks: 0,
+    desc: 'Local-first persistent memory, orchestration & observability for long-horizon AI workflows.' },
+  { repo: 'LifeOS', badge: '2 REPOS', stars: 0, forks: 0,
+    desc: 'Personal telemetry OS — sleep, workouts, food, spending, study & tasks, reflected by local AI.' },
+  { repo: 'amity-workgraph', badge: 'LIVE DEMO', stars: 1, forks: 0,
+    desc: 'Closed-campus freelance & opportunity marketplace for Amity students and faculty.' },
+  { repo: 'ProjSkep', badge: 'C++ CORE', stars: 0, forks: 0,
+    desc: 'Semantic audio retrieval — 2048-pt FFT spectral engine + HNSW index over 100k+ assets.' },
+  { repo: 's-p', badge: '5 APPS · 1 BACKEND', stars: 0, forks: 0,
+    desc: 'Local-first hospitality operations for a guesthouse & cafe in Kasar Devi. No cloud.' },
+  { repo: 'jashn-e-mrityu', badge: 'NEXT.JS', stars: 0, forks: 0,
+    desc: 'maut ka mela — immersive cognitive web experience on life & death (Hindi/Roman poetry).' },
+];
+
+/* ============================================================
+   Data — the six field notes
+   ============================================================ */
+const POSTS = [
+{
+  slug: 'baton-memory',
+  kicker: 'swappy@noida:~/baton $',
+  title: 'Baton: memory that survives the context reset',
+  date: '2026-11-14', read: '6 min',
+  tags: ['Python', 'Ollama', 'local-first', 'MIT'],
+  excerpt: 'Long AI workflows forget why they worked the moment the context resets. Baton keeps decisions, savepoints and state on your own machine — persistent memory, orchestration and observability, MIT-licensed.',
+  body: `<p class="lede">If you have ever run an AI-assisted build across more than one session, you know the failure mode: the model forgets the reasoning that got you there. The context window resets, and the decisions made at hour two quietly vanish by hour five. <b>Baton</b> is my answer — local-first persistent memory, orchestration and observability for long-horizon AI workflows, built in Python with Docker and Ollama, licensed MIT.</p>
+<p>The core idea is <i>semantic continuity</i>: every meaningful moment of a workflow gets written down as one of three kinds of node — a <b>decision</b> (why we chose this), a <b>savepoint</b> (what was true when we paused) or a <b>state</b> (where things stand right now). When the context resets or a session hands over, the next agent calls <span class="mono">recall()</span> and rehydrates exactly the reasoning it needs. Nothing about the workflow has to start from zero again.</p>
+<h3><span class="hash">#</span>A savepoint you can recall</h3>
+{{code:0}}
+<p>The design stance is deliberately conservative: SQLite instead of a hosted memory API, Ollama embeddings instead of a cloud endpoint, cosine similarity instead of a vector database service. Recall is a sorted scan over everything the workflow ever knew — small data, honest physics, and the whole loop runs on the same machine that runs the workflow. That is also why I released it under MIT: memory infrastructure is more useful when other people can run it their own way.</p>
+<p>Observability turned out to matter as much as memory. Baton watches what the agent actually did, lets you replay a chain of savepoints, and shows you the step where reasoning drifted — which is usually the step you would have guessed wrong. The repo topics include context engineering and RAG, and that is where the work continues: better retrieval over long histories, and orchestration that can pause a workflow without losing its thread.</p>
+<p>There is history here, too. Before Baton I built a Local LLM Proxy — an Anthropic-to-Ollama bridge running on an AMD RX 6600 so that agentic coding tools could use a local model. Baton cross-links to that lineage rather than erasing it: the proxy solved <i>which model</i>, Baton solves <i>what the model remembers</i>.</p>
+<div class="art-links" id="links"></div>`,
+  code: [
+    { lang: 'python', file: 'baton/memory.py', src: `# baton/memory.py — persistent memory for long-horizon AI workflows
+# MIT · Python + SQLite + Ollama. Everything stays on your machine.
+
+@dataclass
+class MemoryNode:
+    id: str
+    kind: str                    # "decision" | "savepoint" | "state"
+    content: str
+    embedding: list              # local vector, embedded via Ollama
+
+class Baton:
+    """Semantic continuity across context resets."""
+
+    def __init__(self, db_path: str = "baton.sqlite",
+                 model: str = "nomic-embed-text"):
+        self.db = sqlite3.connect(db_path)   # local-first: no cloud, no SaaS
+        self.db.execute(SCHEMA)
+        self.model = model
+
+    def savepoint(self, content: str, kind: str = "state") -> str:
+        """Store what was just decided, so the next session can recall it."""
+        vec = self._embed(content)
+        node_id = uuid4().hex
+        self.db.execute(INSERT, (node_id, kind, content, json.dumps(vec)))
+        self.db.commit()
+        return node_id
+
+    def recall(self, query: str, k: int = 5) -> list:
+        """Cosine similarity over everything the workflow ever knew."""
+        q = self._embed(query)
+        rows = self.db.execute("SELECT id, kind, content, embedding FROM memory")
+        ranked = sorted(rows, key=lambda r: cosine(q, json.loads(r[3])),
+                        reverse=True)
+        return [MemoryNode(r[0], r[1], r[2], []) for r in ranked[:k]]
+
+    def _embed(self, text: str) -> list:
+        res = requests.post("http://localhost:11434/api/embeddings",
+                            json={"model": self.model, "prompt": text})
+        return res.json()["embedding"]` },
+  ],
+},
+{
+  slug: 'lifeos-telemetry',
+  kicker: 'swappy@noida:~/LifeOS $',
+  title: 'LifeOS: a personal telemetry OS that never leaves the machine',
+  date: '2026-10-05', read: '5 min',
+  tags: ['FastAPI', 'SQLite', 'Alembic', 'Ollama'],
+  excerpt: 'Sleep, workouts, food, spending, study and tasks in one system — with reflective local AI via Ollama. Two repos: LifeOS for the core, lifeos_webui for the interface.',
+  body: `<p class="lede">Most life-trackers ask you to hand your days to someone else's dashboard. <b>LifeOS</b> is my counter-proposal: a personal telemetry OS that unifies sleep, workouts, food, spending, study and tasks into one local system, with a reflective AI layer running on Ollama — on the machine, not in someone's cloud. It lives across two repos: <b>LifeOS</b> for the core and <b>lifeos_webui</b> for the interface.</p>
+<p>Why local-first? Because the two most sensitive datasets in your life are your health and your money, and "sync to our servers for insights" is the wrong default for both. LifeOS flips the default: SQLite on disk, FastAPI on localhost, and if the network dies the OS keeps working — the insights are computed where the data already is.</p>
+<h3><span class="hash">#</span>One table, one day</h3>
+{{code:0}}
+<p>The schema is honest about the fact that a life changes shape. Sleep tracking grew a workouts table, then spending, then study blocks — every change went through <b>Alembic</b> migrations instead of a destructive rewrite, which is exactly the discipline a personal database needs. The stack is deliberately boring: FastAPI, Alembic, SQLite. Boring is a feature; it runs equally well on the self-built Ryzen 5 5500 rig and a plain laptop.</p>
+<p>The AI layer reads the same tables you do. A nightly Ollama pass summarises the week and asks questions rather than issuing scores — "you slept 5.5 hours before both deadline days; is that a pattern you want?" — which is why I call it <i>reflective</i> rather than prescriptive. The model never leaves the machine, so the reflection can be as personal as the data.</p>
+<p>An earlier generation of this project ran as a single-file HTML page on an Android WebView with Tailscale tying it together. That framing is superseded: the FastAPI generation replaced it because a real backend with migrations beat a clever single file the moment the data got personal.</p>
+<div class="art-links" id="links"></div>`,
+  code: [
+    { lang: 'python', file: 'app/telemetry.py', src: `# app/telemetry.py — one router per life-area, one row per day
+# FastAPI + Alembic + SQLite. Reflection via local Ollama.
+
+router = APIRouter(prefix="/telemetry")
+
+class DayLog(BaseModel):
+    date: date
+    sleep_hours: float
+    workout_min: int = 0
+    spend_rupees: float = 0.0
+    study_blocks: int = 0
+    mood: Literal["low", "steady", "high"] | None = None
+
+@router.post("/day")
+def log_day(day: DayLog, db: Session = Depends(get_db)):
+    """Health and money data never leave this machine."""
+    db.add(TelemetryRow(**day.model_dump()))
+    db.commit()
+    return {"ok": True, "reflection": "queued for ollama://llama3"}
+
+@router.get("/week")
+def week_summary(db: Session = Depends(get_db)):
+    """What the week looked like — computed locally, at request time."""
+    rows = (db.query(TelemetryRow)
+              .order_by(TelemetryRow.date.desc())
+              .limit(7).all())
+    return {
+        "sleep_avg": mean(r.sleep_hours for r in rows),
+        "study_total": sum(r.study_blocks for r in rows),
+        "days": [r.as_dict() for r in rows],
+    }` },
+  ],
+},
+{
+  slug: 'projskep-audio',
+  kicker: 'swappy@noida:~/ProjSkep $',
+  title: 'ProjSkep: searching 100,000 audio assets by meaning, not filename',
+  date: '2026-09-18', read: '7 min',
+  tags: ['C++', 'FFT', 'HNSW', 'audio'],
+  excerpt: 'FL Studio sessions hoard samples faster than names can describe them. ProjSkep fingerprints 100k+ assets with a 2048-point FFT spectral engine and an HNSW vector index — and it all stays local.',
+  body: `<p class="lede">Every producer knows the archive problem: after years of FL Studio sessions, the sample library crosses six figures and "I know it when I hear it" stops being a search strategy. <b>ProjSkep</b> is the retrieval system I built for that pile — local-first semantic audio retrieval with a C++ core and web UIs, a 2048-point FFT spectral engine, and an HNSW vector index over 100k+ assets.</p>
+<p>The word "semantic" is doing honest work here. The engine does not match filenames or tags; it matches <i>spectral meaning</i> — texture, brightness, punch, the shape of a sound's energy over frequency. You hum, sketch, or point at one asset you like, and the index returns the neighbours in that perceptual space.</p>
+<h3><span class="hash">#</span>Fingerprinting a window</h3>
+{{code:0}}
+<p>The pipeline is short on purpose. A Hann-windowed mono frame goes through a real FFT; energy is summed into 64 bands; <span class="mono">log1p</span> compresses the dynamic range so a loud kick does not drown out the timbre information in quieter bands; the result is normalised into a fingerprint vector. Two assets "sound related" when their vectors sit close together — cosine distance over the band energies is a crude but honest proxy for how a human hears "same family".</p>
+<p>The index is <b>HNSW</b> — hierarchical navigable small world — a graph structure for approximate nearest-neighbour search. The practical part: search stays sub-linear, so queries over 100,000+ fingerprints return in milliseconds, and the index lives on disk next to the assets. Local-first, again, because a creative workflow should not need an internet round-trip to remember its own library.</p>
+<p>Phase 2 is described as planned in the README: intent-driven retrieval ("sounds like the drop I sketched yesterday") and session memory that follows a production across weeks. There is also an older seed for this direction in my daybook — a June 2025 note to "make a case study of a frequency analysis of all songs made during my ear deafness". Same instinct: treat sound as data you can reason about.</p>
+<div class="art-links" id="links"></div>`,
+  code: [
+    { lang: 'cpp', file: 'src/spectral_engine.cpp', src: `// spectral_engine.cpp — 2048-point FFT fingerprint over the asset library
+constexpr int N = 2048;
+
+Fingerprint SpectralEngine::analyse(const AudioAsset& asset) {
+    std::array<float, N> frame{};
+    asset.read_window(frame);              // mono, 44.1 kHz, Hann-windowed
+    fft.forward(frame);                    // real FFT, in-place
+
+    std::array<float, 64> bands{};
+    for (int b = 0; b < 64; ++b) {
+        float energy = 0.f;
+        for (int i = band_lo[b]; i < band_hi[b]; ++i)
+            energy += frame[i] * frame[i];
+        bands[b] = std::log1p(energy);     // perceptual compression
+    }
+    return Fingerprint{ asset.id, normalise(bands) };
+}
+
+// HNSW keeps 100k+ fingerprints searchable in milliseconds — all local
+index_->addPoint(fingerprint.vector, fingerprint.id);
+
+auto hits = index_->searchKnn(query_vec, 12);   // "find me more like this"` },
+  ],
+},
+{
+  slug: 'maut-ka-mela',
+  kicker: 'swappy@noida:~/jashn-e-mrityu $',
+  title: 'maut ka mela: building a page people inhabit, not browse',
+  date: '2026-08-30', read: '5 min',
+  tags: ['Next.js', 'Framer Motion', 'Tone.js'],
+  excerpt: 'An immersive Next.js cognitive web experience on life and death — Hindi/Roman poetry, Framer Motion, Tone.js, and a deliberate refusal to include a hero or a call-to-action.',
+  body: `<p class="lede"><b>maut ka mela</b> (jashn-e-mrityu — the festival of death) began as poems in my daybook in June 2025 and became an immersive Next.js cognitive web experience built with Framer Motion, Tone.js, Zustand and Tailwind. It is a Hindi/Roman poetic "mental space" on life and death that the visitor <i>inhabits</i> rather than browses — the poetry scrolls as you move, the sound breathes underneath, and nothing ever asks you to click.</p>
+<p>The structural decision that defines the build: <b>no hero, no CTA</b>. A hero section announces "here is a product"; the piece needed "here is a room". Removing the landing grammar of the modern web turned out to be the whole design — once nothing is for sale, the typography, motion and sound have to carry the experience alone.</p>
+<h3><span class="hash">#</span>A verse that answers the scroll</h3>
+{{code:0}}
+<p>The scroll became the metaphor. Grief and remembering do not arrive on click — they surface as you move through them, so verse opacity is mapped onto scroll progress and the text resolves exactly where the reader slows down. An ambient drone runs at −18 dB through Tone.js: felt, not heard. Zustand holds almost nothing, on purpose — the state of a poem should be the reader's attention, not a store.</p>
+<p>The source texts are the daybook pieces "Maut ka mela" (June 2025) and "maut ka mela pt. II" (May 2026). The experience is creative kin to <b>AUDITORIUM</b>, my long-form spoken-word project, but a distinct build — the web version treats the poem as a space, the performance version treats it as a score.</p>
+<p>Technically, it taught me that atmosphere is an architecture constraint: the drone must load lazily or it delays first paint, motion must respect reduced-motion preferences or the piece excludes people, and long-scroll typography behaves differently on a phone held at midnight. Poetry does not excuse you from engineering; it raises the bar for it.</p>
+<div class="art-links" id="links"></div>`,
+  code: [
+    { lang: 'ts', file: 'app/verse.tsx', src: `// app/verse.tsx — a verse that only resolves when the visitor stops scrolling
+// Framer Motion + Tone.js + Zustand. Deliberately no hero, no CTA.
+
+const { scrollYProgress } = useScroll();
+const opacity = useTransform(scrollYProgress, [0.2, 0.5, 0.8], [0, 1, 0]);
+
+function useAmbientDrone() {
+  const ref = useRef<Tone.PolySynth | null>(null);
+  useEffect(() => {
+    ref.current = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "fatsawtooth" },
+    }).toDestination();
+    ref.current.volume.value = -18;        // felt, not heard
+    return () => ref.current?.dispose();
+  }, []);
+  return ref;
+}
+
+export default function Verse({ lines }: { lines: string[] }) {
+  const drone = useAmbientDrone();
+  return (
+    <motion.section style={{ opacity }} className="verse">
+      {lines.map((line, i) => <p key={i}>{line}</p>)}
+    </motion.section>
+  );
+}` },
+  ],
+},
+{
+  slug: 'stars-and-pines',
+  kicker: 'swappy@noida:~/s-p $',
+  title: 'Stars & Pines V2: one FastAPI backend, five single-file apps, zero cloud',
+  date: '2026-07-12', read: '6 min',
+  tags: ['FastAPI', 'systemd', 'ops', 'local-first'],
+  excerpt: 'A guesthouse and café in Kasar Devi runs on one FastAPI + SQLite backend and five single-file web apps — guest, café, family, staff, dashboard — provisioned with systemd, nginx and a Firefox kiosk.',
+  body: `<p class="lede">Stars &amp; Pines is a guesthouse and café in Kasar Devi, Uttarakhand — and its entire operation runs on software I built for it. The current generation, <b>V2</b> (repo <span class="mono">s-p</span>), is one FastAPI + SQLite backend serving five single-file web apps — <b>guest, café, family, staff, dashboard</b> — provisioned with systemd, nginx and a Firefox kiosk. There is no cloud between check-in and the bill.</p>
+<p>Single-file apps were the constraint that made it work. The café tablets sit on flaky hillside internet; each app opens as one page on the LAN, loads once, and keeps working. The backend runs on a box in the same building, so a booking written at the desk is visible on the café screen a second later — because "a second later" is local latency, not a sync round-trip.</p>
+<h3><span class="hash">#</span>Provisioning the kiosk</h3>
+{{code:0}}
+<p>Most of the reliability story is one line: <span class="mono">Restart=always</span>. Hillside power cuts and router reboots are a scheduling fact of life, so the backend is a systemd service, nginx fronts it, and the café tablet boots straight into its kiosk app. Backups are equally unglamorous — a nightly copy of the SQLite file, a database small enough to email if it ever had to be.</p>
+<p>The constraint also taught the design lesson: every flow has to be completable on a ten-inch tablet with flour on the screen. Large targets, one decision per screen, and a dashboard that answers "what is happening right now" before "what happened last month". This is where the UX background earned its keep — the hardest users are busy, not ignorant.</p>
+<p>Kasar Devi grew into a research thread of its own: <b>kasar_commons</b> is the public companion repo — open field data and a water atlas for the Gadholi–Mat corridor. Same geography, same instinct: keep the infrastructure close to the people who use it.</p>
+<div class="art-links" id="links"></div>`,
+  code: [
+    { lang: 'bash', file: 'provision/kiosk.sh', src: `#!/usr/bin/env bash
+# provision/kiosk.sh — the cafe tablet boots straight into the guest app
+set -euo pipefail
+
+APP_HOST="http://127.0.0.1:8410"   # FastAPI + SQLite, on the guesthouse box
+
+cat > /etc/systemd/system/stars-pines.service <<'UNIT'
+[Unit]
+Description=Stars & Pines local ops backend
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/s-p
+ExecStart=/opt/s-p/.venv/bin/uvicorn app.main:app --port 8410
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl enable --now stars-pines
+
+# one backend, five single-file apps: guest / cafe / family / staff / dashboard
+# no cloud between check-in and the bill
+firefox --kiosk "\${APP_HOST}/cafe" &` },
+  ],
+},
+{
+  slug: 'workgraph-marketplace',
+  kicker: 'swappy@noida:~/amity-workgraph $',
+  title: 'Amity WorkGraph: a campus marketplace that started from a recurring problem',
+  date: '2026-06-21', read: '5 min',
+  tags: ['React', 'Express', 'SQLite', 'live demo'],
+  excerpt: 'Internships, freelance, part-time and research work — posted, filtered and matched inside one closed campus. React + Vite on the front, Express + SQLite on the back, live at amity-workgraph.vercel.app.',
+  body: `<p class="lede">During my B.Des arc at Amity University, one problem kept recurring: opportunities inside the campus were everywhere and nowhere — WhatsApp groups, notice boards, word of mouth, all unsearchable. <b>Amity WorkGraph</b> is the answer: a closed-campus freelance and opportunity marketplace where students and faculty post, filter and match internships, freelance projects, part-time roles and research collaborations. It started life as "Nexus" in my resume; the canonical name now is WorkGraph.</p>
+<p>"Closed campus" is a trust decision, not a limitation. Verified student and faculty accounts mean posting passes through middleware, listings carry a real name, and the marketplace stays legible instead of decaying into another forwarding group. The platform problem on a campus is never demand — it is trust and recall.</p>
+<h3><span class="hash">#</span>Filtering the board</h3>
+{{code:0}}
+<p>SQLite backs the whole thing, and at campus scale that is a feature, not a compromise. A single well-indexed SQLite file with prepared statements serves the query patterns a marketplace actually has — filter by kind, order by recency — without a managed database's operational cost. The frontend is React + Vite, and the deployment is live at <span class="mono">amity-workgraph.vercel.app</span>.</p>
+<p>Being a design student changed what got built. Listing presentation, information hierarchy and navigation came from the same research habits I used at BEIYO — hostel UX research, competitor analysis, wireframes — applied to opportunity cards instead of hostel listings. The recurring campus problem got a recurring campus solution: the club-era systems I design now (onboarding, elections, documentation) follow the same pattern of naming a repeated friction and building the small system that removes it.</p>
+<p>It is the most "product" of my builds: real users, live demo, ongoing development with the campus community — and the proof-of-concept for the get-made side of my practice, where a bare idea becomes a launched product as easily as possible.</p>
+<div class="art-links" id="links"></div>`,
+  code: [
+    { lang: 'js', file: 'server/routes/opportunities.js', src: `// server/routes/opportunities.js — closed-campus marketplace
+// better-sqlite3: prepared statements, synchronous, zero-ops
+
+const db = new Database("workgraph.sqlite");
+
+// kind: internship | freelance | part-time | research
+app.get("/api/opportunities", (req, res) => {
+  const kind = req.query.kind || null;
+  const rows = db.prepare(
+    "SELECT id, title, kind, posted_by, closes_at " +
+    "FROM opportunities WHERE (? IS NULL OR kind = ?) " +
+    "ORDER BY created_at DESC"
+  ).all(kind, kind);
+  res.json(rows);
+});
+
+app.post("/api/opportunities", requireVerified, (req, res) => {
+  // closed campus: only verified students & faculty pass this middleware
+  const info = db.prepare(
+    "INSERT INTO opportunities (title, kind, posted_by) VALUES (?, ?, ?)"
+  ).run(req.body.title, req.body.kind, req.user.id);
+  res.status(201).json({ id: info.lastInsertRowid });
+});` },
+  ],
+},
+];
+</script>
+<script>
+/* ============================================================
+   0. Shared helpers
+   ============================================================ */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BASE_TITLE = 'Swapnil Karki — swappy-ops · field notes';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(iso){
+  const [y,m,d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m-1]} ${y}`;
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ============================================================
+   1. Tiny syntax highlighter (regex token pass — no deps)
+   ============================================================ */
+const KW = {
+  python: new Set(('def class return if elif else for while import from as with try except raise in not and or '+
+    'None True False self lambda yield async await pass global assert is del finally nonlocal').split(' ')),
+  js: new Set(('const let var function return if else for while new class extends import from export default '+
+    'async await try catch finally throw typeof instanceof this null undefined true false of in yield delete void require').split(' ')),
+  cpp: new Set(('constexpr int float void const auto for if else return std class struct template typename using '+
+    'namespace new delete static while include array vector string true false nullptr double char bool').split(' ')),
+  bash: new Set(('if then else elif fi for do done while case esac set export local echo exit return function '+
+    'cat systemctl firefox enable sudo apt read').split(' ')),
+};
+KW.ts = KW.js;
+
+const TOKEN_RULES = {
+  // groups in order -> kinds
+  python: { map: ['str','str','str','str','com','meta','num','fn','id'],
+    re: /("""[\s\S]*?""")|('''[\s\S]*?''')|(f?"(?:[^"\\\n]|\\.)*")|(f?'(?:[^'\\\n]|\\.)*')|(#.*)|(@[\w.]+)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*(?=\s*\())|(\b[A-Za-z_]\w*\b)/g },
+  js: { map: ['com','com','str','str','str','num','fn','id'],
+    re: /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|(`(?:[^`\\]|\\.)*`)|("(?:[^"\\\n]|\\.)*")|('(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][\w$]*(?=\s*\())|(\b[A-Za-z_$][\w$]*\b)/g },
+  cpp: { map: ['com','com','str','str','num','fn','id'],
+    re: /(\/\*[\s\S]*?\*\/)|(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|('(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?f?\b)|(\b[A-Za-z_]\w*(?=\s*\())|(\b[A-Za-z_]\w*\b)/g },
+  bash: { map: ['str','str','com','num','fn','id'],
+    re: /("(?:[^"\\\n]|\\.)*")|('(?:[^'\\\n]|\\.)*')|(#.*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][\w-]*(?=\s*\())|(\b[A-Za-z_][\w-]*\b)/g },
+};
+TOKEN_RULES.ts = TOKEN_RULES.js;
+
+function highlight(src, lang){
+  const rule = TOKEN_RULES[lang] || TOKEN_RULES.js;
+  const kw = KW[lang] || KW.js;
+  const escaped = esc(src);
+  return escaped.replace(rule.re, function(){
+    const g = arguments;
+    for (let i = 0; i < rule.map.length; i++){
+      if (g[i+1] === undefined) continue;
+      const tok = g[i+1];
+      const kind = rule.map[i];
+      if (kind === 'id'){
+        if (kw.has(tok)) return `<span class="tok-kw">${tok}</span>`;
+        if (/^[A-Z]/.test(tok)) return `<span class="tok-type">${tok}</span>`;
+        return tok; // plain identifier — leave as-is
+      }
+      return `<span class="tok-${kind}">${tok}</span>`;
+    }
+    return g[0];
+  });
+}
+
+/* ============================================================
+   2. Featured repos — render + LIVE GitHub star/fork counters
+   ============================================================ */
+const STAR_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .67.42l1.88 3.8 4.2.61a.75.75 0 0 1 .42 1.28l-3.04 2.96.72 4.18a.75.75 0 0 1-1.09.79L8 11.75l-3.76 1.97a.75.75 0 0 1-1.09-.79l.72-4.18L.83 5.86a.75.75 0 0 1 .42-1.28l4.2-.61L7.33.67A.75.75 0 0 1 8 .25z"/></svg>';
+const FORK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0zM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5zm-3 8.5a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0z"/></svg>';
+
+function renderRepos(){
+  const grid = document.getElementById('repoGrid');
+  grid.innerHTML = REPOS.map(r => `
+    <a class="repo-card" href="https://github.com/swappy-ops/${r.repo}" target="_blank" rel="noopener">
+      <div class="repo-top">
+        <span class="repo-name mono">swappy-ops/${r.repo}</span>
+        <span class="repo-badge">${r.badge}</span>
+      </div>
+      <p class="repo-desc">${r.desc}</p>
+      <div class="repo-meta">
+        <span class="count" title="Live star count from the GitHub API (fallback: cached snapshot)">${STAR_SVG}<b data-stars="${r.repo}">${r.stars}</b></span>
+        <span class="count" title="Live fork count from the GitHub API (fallback: cached snapshot)">${FORK_SVG}<b data-forks="${r.repo}">${r.forks}</b></span>
+      </div>
+    </a>`).join('');
+}
+
+async function loadCounts(){
+  const dot = document.getElementById('liveDot');
+  const label = document.getElementById('liveLabel');
+  let ok = 0, fail = 0;
+  for (const r of REPOS){
+    try {
+      const res = await fetch(`https://api.github.com/repos/swappy-ops/${r.repo}`, {
+        headers: { 'Accept': 'application/vnd.github+json' },
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error('bad status ' + res.status);
+      const j = await res.json();
+      if (typeof j.stargazers_count !== 'number') throw new Error('no data');
+      const sb = document.querySelector(`[data-stars="${r.repo}"]`);
+      const fb = document.querySelector(`[data-forks="${r.repo}"]`);
+      sb.textContent = j.stargazers_count;
+      fb.textContent = j.forks_count;
+      sb.closest('.count').classList.add('updated');
+      fb.closest('.count').classList.add('updated');
+      ok++;
+    } catch (e) { fail++; }
+    await new Promise(s => setTimeout(s, 120)); // gentle stagger
+  }
+  if (fail === 0){
+    dot.classList.add('live');
+    label.textContent = `live from api.github.com — ${ok} repos checked`;
+  } else {
+    dot.classList.add('live');
+    label.textContent = 'live fetch hit GitHub\u2019s rate limit — showing the last cached snapshot';
+  }
+}
+
+/* ============================================================
+   3. Post cards + article router (hover-raise cards)
+   ============================================================ */
+function renderPosts(){
+  const grid = document.getElementById('postGrid');
+  grid.innerHTML = POSTS.map(p => `
+    <a class="post-card" href="#/post/${p.slug}">
+      <div class="post-meta"><span>${fmtDate(p.date)}</span><span>·</span><span>${p.read} read</span></div>
+      <h3>${p.title}</h3>
+      <p class="excerpt">${p.excerpt}</p>
+      <div class="post-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <span class="read-more">Read the field note</span>
+    </a>`).join('');
+}
+
+const CODE_STORE = [];
+function codeBlockHTML(c, key){
+  const ci = CODE_STORE.push(c.src) - 1;
+  return `
+  <figure class="codeblock" id="cb-${key}">
+    <figcaption class="codebar">
+      <span class="cl-lang">${c.lang}</span>
+      <span class="cl-file">${c.file}</span>
+      <button class="copy-btn" type="button" data-ci="${ci}" aria-label="Copy code to clipboard">Copy</button>
+    </figcaption>
+    <pre><code>${highlight(c.src, c.lang)}</code></pre>
+  </figure>`;
+}
+
+function renderArticle(p){
+  document.getElementById('artKicker').textContent = p.kicker;
+  document.getElementById('artTitle').textContent = p.title;
+  document.getElementById('artMeta').innerHTML =
+    `<span>${fmtDate(p.date)}</span><span>·</span><span>${p.read} read</span>` +
+    p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  let html = p.body.replace(/\{\{code:(\d+)\}\}/g, (m, i) => codeBlockHTML(p.code[+i], p.slug + '-' + i));
+  document.getElementById('artBody').innerHTML = html;
+  // fill the terminal-style links footer
+  const repo = REPOS.find(r => p.title.toLowerCase().includes(r.repo.split('-')[0].toLowerCase()));
+  const linkItems = [];
+  if (repo) linkItems.push(`repo: <a href="https://github.com/swappy-ops/${repo.repo}" target="_blank" rel="noopener">github.com/swappy-ops/${repo.repo} ↗</a>`);
+  if (p.slug === 'workgraph-marketplace') linkItems.push(`demo: <a href="https://amity-workgraph.vercel.app" target="_blank" rel="noopener">amity-workgraph.vercel.app ↗</a>`);
+  if (p.slug === 'lifeos-telemetry') linkItems.push(`ui: <a href="https://github.com/swappy-ops/lifeos_webui" target="_blank" rel="noopener">github.com/swappy-ops/lifeos_webui ↗</a>`);
+  if (p.slug === 'stars-and-pines') linkItems.push(`research: <a href="https://github.com/swappy-ops/kasar_commons" target="_blank" rel="noopener">github.com/swappy-ops/kasar_commons ↗</a>`);
+  const linksEl = document.getElementById('artBody').querySelector('.art-links');
+  if (linksEl && linkItems.length) linksEl.innerHTML = linkItems.map(l => `<span class="lk">${l}</span>`).join('');
+  else if (linksEl) linksEl.remove();
+}
+
+function route(){
+  const m = location.hash.match(/^#\/post\/([\w-]+)$/);
+  const home = document.getElementById('home');
+  const view = document.getElementById('articleView');
+  if (m){
+    const p = POSTS.find(x => x.slug === m[1]);
+    if (p){
+      renderArticle(p);
+      home.hidden = true;
+      view.hidden = false;
+      document.title = p.title + ' — Swapnil Karki';
+      scrollTo(0, 0);
+      updateProgress();
+      return;
+    }
+  }
+  home.hidden = false;
+  view.hidden = true;
+  document.title = BASE_TITLE;
+  updateProgress();
+}
+addEventListener('hashchange', route);
+
+/* ============================================================
+   4. Copy-flash buttons
+   ============================================================ */
+function copyText(text){
+  if (navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => legacyCopy(text));
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.copy-btn');
+  if (!btn) return;
+  const src = CODE_STORE[+btn.dataset.ci];
+  copyText(src).then(ok => {
+    const block = btn.closest('.codeblock');
+    btn.textContent = ok ? 'Copied ✓' : 'Select & copy';
+    btn.classList.add('copied');
+    if (block){
+      block.classList.remove('flash');
+      void block.offsetWidth;            // restart the flash animation
+      block.classList.add('flash');
+    }
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 1400);
+  });
+});
+
+/* ============================================================
+   5. Reading-progress bar (top of page)
+   ============================================================ */
+const progressBar = document.getElementById('progress');
+function updateProgress(){
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  const p = max > 0 ? Math.min(1, Math.max(0, h.scrollTop / max)) : 0;
+  progressBar.style.transform = `scaleX(${p})`;
+}
+addEventListener('scroll', updateProgress, { passive: true });
+addEventListener('resize', updateProgress);
+document.addEventListener('DOMContentLoaded', updateProgress);
+window.addEventListener('load', updateProgress);
+
+/* ============================================================
+   6. Typewriter hero greeting
+   ============================================================ */
+const NAME_LINE = "Hi, I'm Swapnil.";
+const CYCLE_PHRASES = [
+  'I build local-first AI systems.',
+  'Python/FastAPI · React/TypeScript · SQLite.',
+  'Ollama keeps the intelligence on the machine.',
+  'UX systems designer who ships the frontend too.',
+  'Hospitality platforms, campus marketplaces, poetry.',
+];
+function runTypewriter(){
+  const nameEl = document.getElementById('typeName');
+  const cycEl = document.getElementById('typeCycle');
+  if (RM){ // reduced motion: show the real text, no animation
+    nameEl.textContent = NAME_LINE;
+    cycEl.textContent = CYCLE_PHRASES[0];
+    return;
+  }
+  let idx = 0;
+  function typeName(pos){
+    if (pos <= NAME_LINE.length){
+      nameEl.textContent = NAME_LINE.slice(0, pos);
+      setTimeout(() => typeName(pos + 1), 58 + Math.random() * 46);
+    } else {
+      setTimeout(cycle, 420);
+    }
+  }
+  function cycle(){
+    const phrase = CYCLE_PHRASES[idx % CYCLE_PHRASES.length];
+    let pos = 0;
+    (function type(){
+      if (pos <= phrase.length){
+        cycEl.textContent = phrase.slice(0, pos++);
+        setTimeout(type, 34);
+      } else {
+        setTimeout(erase, 2200);
+      }
+    })();
+    function erase(){
+      let end = phrase.length;
+      (function back(){
+        if (end >= 0){
+          cycEl.textContent = phrase.slice(0, end--);
+          setTimeout(back, 14);
+        } else {
+          idx++;
+          setTimeout(cycle, 300);
+        }
+      })();
+    }
+  }
+  typeName(0);
+}
+
+/* ============================================================
+   7. 3-state theme toggle — light / dark / system
+   ============================================================ */
+const themeMQ = matchMedia('(prefers-color-scheme: dark)');
+let themeState = (() => { try { return localStorage.getItem('swappy-theme') || 'system'; } catch (e) { return 'system'; } })();
+function applyTheme(){
+  const dark = themeState === 'dark' || (themeState === 'system' && themeMQ.matches);
+  const el = document.documentElement;
+  el.dataset.theme = dark ? 'dark' : 'light';
+  el.style.colorScheme = dark ? 'dark' : 'light';
+  el.dataset.themeState = themeState;
+  try { localStorage.setItem('swappy-theme', themeState); } catch (e) {}
+  document.querySelectorAll('.theme-seg button').forEach(b => {
+    const on = b.dataset.set === themeState;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+document.querySelectorAll('.theme-seg button').forEach(b => {
+  b.addEventListener('click', () => { themeState = b.dataset.set; applyTheme(); });
+});
+themeMQ.addEventListener('change', () => { if (themeState === 'system') applyTheme(); });
+
+/* ============================================================
+   boot
+   ============================================================ */
+renderRepos();
+renderPosts();
+applyTheme();
+runTypewriter();
+route();
+loadCounts();
+updateProgress();
+</script>
+</body>
+</html>

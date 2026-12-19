@@ -12,7 +12,7 @@
   --mode-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
-/* ── one sticky bottom-right pill on all four views, all widths ── */
+/* ── one sticky bottom-right pill on every view, all widths ── */
 .mode-pill {
   position: fixed;
   right: 16px;
@@ -135,11 +135,16 @@
   font-size: 12px;
 }
 
-@media (max-width: 520px) {
+/* The pill is one row: five labels plus the help link measure ~650px at
+   full size, so anything under 700px tightens it (dots dropped, smaller
+   type) instead of letting it run off the left edge. */
+@media (max-width: 700px) {
   .mode-pill {
     right: 8px;
     bottom: 8px;
-    gap: 0;
+    /* Five labels plus the help link: the hairline dots are dropped and
+       a small gap keeps the buttons apart instead. */
+    gap: 3px;
     padding: 4px;
   }
 
@@ -155,6 +160,10 @@
     font-size: 12px;
   }
 
+  .mode-pill__sep {
+    display: none;
+  }
+
   .mode-pill__help {
     min-width: 34px;
     padding: 0 9px;
@@ -162,6 +171,20 @@
 
   .mode-pill__help-label {
     display: none;
+  }
+}
+
+/* Five labels plus the help link no longer fit a 360px phone at 12px, so
+   the pill tightens one further step on the smallest screens. */
+@media (max-width: 440px) {
+  .mode-pill__btn {
+    min-width: 4.2em;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .mode-pill__label {
+    font-size: 11px;
   }
 }
 
@@ -312,7 +335,7 @@
 
 /* ── per-mode body contract ──
    Each mode's stylesheet may assume it owns the document; data-mode
-   reconciles the conflicts when all four live in one SPA. */
+   reconciles the conflicts when all five live in one SPA. */
 .mode-root {
   height: 100%;
 }
@@ -347,6 +370,20 @@ body[data-mode="rpg"] {
 
 body[data-mode="biodata"] {
   overflow-x: hidden;
+}
+
+/* The field notes are one full-viewport frame; the document never scrolls. */
+body[data-mode="notes"] {
+  overflow: hidden;
+  height: 100%;
+}
+
+/* The frame swallows the pointer, so the shell only learns about it through
+   the forwarded events (Shell.tsx). Keep the sleeping pill hit-testable here
+   as well: hovering its own footprint wakes it, so the pill can never be
+   lost behind the blog. */
+body[data-mode="notes"] .mode-pill.is-hidden {
+  pointer-events: auto;
 }
 
 /* Biodata scrolls the document, so its root must own the document height.
