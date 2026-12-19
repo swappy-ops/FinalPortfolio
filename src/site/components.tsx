@@ -382,7 +382,7 @@ export function SourceTexts({ project }: { project: Project }) {
           );
         })}
       </div>
-      <Link to="/writing" className="source-texts__all mono">All 66 titled pieces <Arrow /></Link>
+      <Link to="/writing" className="source-texts__all mono">All {PIECE_INDEX.length} titled pieces <Arrow /></Link>
     </section>
   );
 }

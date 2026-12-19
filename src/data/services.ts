@@ -191,7 +191,7 @@ export const SERVICES: ServiceFlow[] = [
       "Essays and reflective writing in English",
     ],
     proof: [
-      { label: "The READ door itself — all 66 titled pieces", nodeId: "door-read" },
+      { label: "The READ door itself — all titled pieces", nodeId: "door-read" },
       { label: "AUDITORIUM — monologue texts, four movements", nodeId: "auditorium" },
       { label: "Fallacy of Belief in a System — spoken-word narration", nodeId: "psytrance" },
       {

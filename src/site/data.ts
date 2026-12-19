@@ -1,4 +1,5 @@
 import { ROOT, findNode } from "../data/nodes";
+import { PIECE_INDEX } from "../data/pieceIndex";
 import { CROSS_LINKS } from "../data/links";
 import type { BoardNode, NodeFact, NodeLink, NodeStatus } from "../data/types";
 
@@ -424,7 +425,7 @@ export const DISCIPLINES = [
   { no: "02", title: "Practice", note: "I lead experience, teams and events", count: findNode("experience")?.children?.length ?? 0 },
   { no: "03", title: "Sound", note: "I produce music, film scores and spoken word", count: findNode("creative")?.children?.length ?? 0 },
   { no: "04", title: "Research", note: "I study communities and field systems", count: PROJECTS.filter((p) => p.category === "Research & Community").length },
-  { no: "05", title: "Writing", note: "I write titled essays and poems", count: 66 },
+  { no: "05", title: "Writing", note: "I write titled essays and poems", count: PIECE_INDEX.length },
 ];
 
 export interface TimelineEntry {

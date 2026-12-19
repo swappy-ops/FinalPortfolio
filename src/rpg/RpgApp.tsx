@@ -3,7 +3,7 @@
    Universe home; "/biodata" is the Biodata portfolio. */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ALL_ITEMS, CATEGORY_LABEL, CHARACTER, ITEM_MAP, itemsByCategory } from "./rpg-data";
+import { ALL_ITEMS, CATEGORY_LABEL, CHARACTER, ITEM_MAP, itemsByCategory, PIECE_COUNT } from "./rpg-data";
 import { CharacterScreen, EquipmentScreen } from "./screens-char";
 import {
   InventoryScreen,
@@ -33,7 +33,7 @@ const HIDDEN_SCREEN = {
   key: "journal",
   label: "JOURNAL",
   route: "/rpg/journal",
-  note: "the Daybook, 66 pieces",
+  note: `the Daybook, ${PIECE_COUNT} pieces`,
 } as const;
 
 const ALL_SCREENS = [...SCREENS, HIDDEN_SCREEN] as const;

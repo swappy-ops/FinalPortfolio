@@ -53,7 +53,7 @@ export interface BoardNode {
   note?: string;
   links?: NodeLink[];
   children?: BoardNode[];
-  /** radial fan for small sets, grid archive for large sets (e.g. 66 pieces) */
+  /** radial fan for small sets, grid archive for large sets (e.g. the Daybook) */
   layout?: "radial" | "grid";
   /** references a flow in services.ts */
   serviceId?: string;

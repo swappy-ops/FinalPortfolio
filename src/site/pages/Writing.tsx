@@ -18,7 +18,7 @@ export function WritingIndex() {
   return (
     <>
       <section className="page-head wrap">
-        <Eyebrow no="Writing">66 titled pieces</Eyebrow>
+        <Eyebrow no="Writing">{PIECE_INDEX.length} titled pieces</Eyebrow>
         <h1 data-reveal>Words kept <em>as writing.</em></h1>
         <div className="page-head__grid">
           <p>

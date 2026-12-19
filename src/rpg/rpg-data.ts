@@ -10,6 +10,9 @@ import { PIECE_INDEX } from "../data/pieceIndex";
 import { PROFILES } from "../data/contact";
 import type { IconName } from "./pixel";
 
+/** Titled Daybook pieces, derived so no copy ever hardcodes the count. */
+export const PIECE_COUNT = PIECE_INDEX.length;
+
 export type InvCategory = "projects" | "equipment" | "artefacts" | "experiences" | "abilities";
 export type Tier = "featured" | "rich" | "standard" | "minor";
 
@@ -399,11 +402,11 @@ export const ARTEFACT_ITEMS: InvItem[] = [
     category: "artefacts" as const,
     id: "a:daybook",
     name: "The Daybook",
-    sub: "Writing archive · 66 titled pieces",
+    sub: `Writing archive · ${PIECE_COUNT} titled pieces`,
     icon: "book",
     rarity: "CONFIRMED",
     tier: "featured",
-    desc: "All 66 titled Daybook pieces, 2023-08-27 → 2026-11-22 — poems, lyrics and spoken-word texts. Readable in WRITING.",
+    desc: `All ${PIECE_COUNT} titled Daybook pieces, 2023-08-27 → 2026-11-22 — poems, lyrics and spoken-word texts. Readable in WRITING.`,
     href: "/writing",
   },
   {
@@ -654,7 +657,7 @@ for (const q of QUESTS) {
   if (q.title.includes("Mathematics") || q.title.includes("Shopify")) q.status = "ARCHIVED";
 }
 
-/* ── JOURNAL — the Daybook, all 66 titled pieces ───────────────────────── */
+/* ── JOURNAL — the Daybook, all titled pieces ──────────────────────────── */
 
 export interface JournalEntry {
   id: string;
@@ -696,7 +699,7 @@ export const CHARACTER = {
     { name: "ENGINEERING", note: "Verified repositories; local-first builds on self-assembled hardware" },
     { name: "SOUND", note: "Produced work released — psytrance, AUDITORIUM, spoken-word production" },
     { name: "RESEARCH", note: "Field-based — Kasar Devi artist economy and water systems" },
-    { name: "WRITING", note: "66 titled Daybook pieces, 2023–2026" },
+    { name: "WRITING", note: `${PIECE_COUNT} titled Daybook pieces, 2023–2026` },
   ],
   about: [
     "I build local-first AI systems, hospitality platforms and campus marketplaces — Python/FastAPI or React/TypeScript on SQLite, with Ollama where intelligence should stay on the machine.",

@@ -1,12 +1,14 @@
 /* THE UNIVERSE — the canonical hierarchy of the portfolio.
    Layer 1 of the architecture: the map's spatial skeleton, expressed as
-   galaxies → solar systems → planets → moons/artefacts.
+   galaxies → solar systems → planets → moons/builds.
 
    Every object references the existing archive by its stable node id
    (src/data/nodes.ts). No copy is duplicated here: the registry pulls
    names, summaries, facts, links and status live from the archive nodes.
    Nothing is invented; relationships come from the archive's own
    `related` fields and CROSS_LINKS (src/data/links.ts). */
+
+import { PIECE_INDEX } from "../data/pieceIndex";
 
 export type EntityKind =
   | "core" // the person at the centre
@@ -33,7 +35,7 @@ export interface GalaxyDef {
   star?: string; // archive node id the galaxy orbits
   systems?: SystemDef[];
   loosePlanets?: string[]; // planets orbiting the galaxy directly
-  cluster?: "daybook"; // the 66-piece star cluster
+  cluster?: "daybook"; // the titled-piece star cluster
 }
 
 /** Amity is its own galaxy; the Experience Design Club is NOT buried in it. */
@@ -145,7 +147,7 @@ export const GALAXIES: GalaxyDef[] = [
   {
     id: "galaxy-writing",
     name: "THE DAYBOOK",
-    tagline: "66 titled pieces, 2023 – 2026",
+    tagline: `${PIECE_INDEX.length} titled pieces, 2023 – 2026`,
     hue: 52,
     cluster: "daybook",
   },

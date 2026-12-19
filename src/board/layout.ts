@@ -6,7 +6,7 @@ import type { BoardNode } from "../data/types";
  * Mirrored horizontal tree: Personal / Explore chapters grow left of the
  * root, while Work / Get-made services and the Writing container grow right.
  * Rows stack by subtree extent so no two boxes ever overlap; leaf-heavy sets
- * (products, the 66-piece archive) collapse into compact grid blocks.
+ * (products, the Daybook archive) collapse into compact grid blocks.
  *
  * Positions never shift while exploring — zooming and revealing never reflow
  * the world, which keeps the visitor's sense of place.

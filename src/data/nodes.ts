@@ -1120,12 +1120,12 @@ export const ROOT: BoardNode = {
       title: "Writing",
       kind: "chapter",
       lens: "shared",
-      date: "66 titled pieces",
-      peek: "Two doors: READ the 66 titled pieces, or GET MADE — commission creative writing.",
+      date: `${PIECE_INDEX.length} titled pieces`,
+      peek: `Two doors: READ the ${PIECE_INDEX.length} titled pieces, or GET MADE — commission creative writing.`,
       summary: [
-        "Writing as its own section with two doors. READ: all 66 titled Daybook pieces (Swapnil's decision, 2026-12-10 — no shortlist), each opening as a clean reading page with title, date and complete text. Untitled diary entries stay out; missing poem text is never invented; duplicate titles remain distinct entries.",
+        `Writing as its own section with two doors. READ: all ${PIECE_INDEX.length} titled Daybook pieces (Swapnil's decision, 2026-12-10 — no shortlist), each opening as a clean reading page with title, date and complete text. Untitled diary entries stay out; missing poem text is never invented; duplicate titles remain distinct entries.`,
         "GET MADE: creative writing in English — poems, lyrics and spoken-word, poetic text for film/sites/experiences, essays. Not generic commercial copywriting.",
-        "Ordering/grouping of the 66 on the board is TBD in the source; this build defaults to chronological.",
+        `Ordering/grouping of the ${PIECE_INDEX.length} on the board is TBD in the source; this build defaults to chronological.`,
       ],
       children: [
         {
@@ -1133,10 +1133,10 @@ export const ROOT: BoardNode = {
           title: "READ",
           kind: "door",
           lens: "explore",
-          date: "66 pieces",
-          peek: "All 66 titled pieces — click any to read the complete text.",
+          date: `${PIECE_INDEX.length} pieces`,
+          peek: `All ${PIECE_INDEX.length} titled pieces — click any to read the complete text.`,
           summary: [
-            "All 66 titled pieces from the Daybook extraction (entries.csv, 2023-08-27 → 2026-11-22). Only titled pieces appear; untitled diary entries are excluded.",
+            `All ${PIECE_INDEX.length} titled pieces from the Daybook extraction (entries.csv, 2023-08-27 → 2026-11-22). Only titled pieces appear; untitled diary entries are excluded.`,
           ],
           children: PIECE_INDEX.map((p) => ({
             id: p.id,

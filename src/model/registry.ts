@@ -268,7 +268,7 @@ for (const g of GALAXIES) {
   }
 
   if (g.cluster === "daybook") {
-    // The Daybook star + the 66-piece cluster.
+    // The Daybook star + the titled-piece cluster.
     const door = findNode("door-read");
     if (door) {
       put({

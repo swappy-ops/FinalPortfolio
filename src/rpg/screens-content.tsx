@@ -487,7 +487,7 @@ export function SettingsScreen({
       <Panel title="ABOUT THIS INTERFACE" hint="content credit">
         <p style={{ color: "var(--r-dim)", fontSize: 12 }}>
           Every item, quest, skill and piece of equipment in this interface is drawn from the portfolio's own
-          archive — projects, roles, tools and 66 titled Daybook pieces. Classifications reuse the archive's own
+          archive — projects, roles, tools and the titled Daybook pieces. Classifications reuse the archive's own
           status vocabulary (verified · confirmed · proposal · historical). Nothing is invented; thin records stay
           thin on purpose.
         </p>
