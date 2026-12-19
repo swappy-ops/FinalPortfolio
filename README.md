@@ -6,7 +6,7 @@ there, and **Terminal** (`/notes`) sits alongside them.
 
 | Mode | Route | Perspective |
 | --- | --- | --- |
-| Editorial | `/biodata` (alias `/portfolio`), `/work/*`, `/writing/*`, `/sound`, `/about`, `/timeline`, `/contact` | The human story — curation, typography, case studies with process boards. Project listings are text-first: title and description precede imagery. The timeline reads **Present → 2020**. |
+| Editorial | `/portfolio` (legacy alias `/biodata`), `/work`, `/work/*`, `/writing/*`, `/sound`, `/about`, `/timeline`, `/contact` | The Work portfolio — case studies with process boards, plus the human story on the front page. Project listings are text-first: title and description precede imagery. The timeline reads **Present → 2020**. |
 | Universe | `/` (alias `/universe`) | The wider view — interconnected galaxies → systems → planets → artefacts, progressive disclosure by zoom |
 | Map | `/map` (standalone: `/archive.html`) | The underlying information structure — the explorable isometric board |
 | RPG | `/rpg` (character sheet), `/rpg/inventory`, … | A constructed identity — character sheet, inventory, quests, skills |

@@ -12,7 +12,7 @@ import { hasRpgItem } from "../rpg/rpg-data";
 
 export const MODE_META: { id: Mode; label: string; hint: string }[] = [
   { id: "universe", label: "Universe", hint: "Interconnected systems" },
-  { id: "biodata", label: "Biodata", hint: "The human story" },
+  { id: "biodata", label: "Work", hint: "Case studies and process" },
   { id: "rpg", label: "RPG", hint: "A constructed identity" },
   { id: "map", label: "Map", hint: "The underlying information" },
   { id: "notes", label: "Terminal", hint: "Field notes from the terminal" },

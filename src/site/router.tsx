@@ -185,7 +185,8 @@ export function Link({ to, children, onClick, ...rest }: LinkProps) {
 }
 
 export function matchRoute(path: string): { name: string; param?: string } {
-  // "/biodata" is the Biodata home; "/portfolio" and "/" are legacy aliases.
+  // "/portfolio" is the editorial front page; "/biodata" is its legacy
+  // alias and "/" is reachable only as a fallback (Universe owns the URL "/").
   if (path === "/biodata" || path === "/" || path === "") return { name: "home" };
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "biodata" && !parts[1]) return { name: "home" };

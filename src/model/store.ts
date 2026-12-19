@@ -12,9 +12,10 @@ export const MODE_ROUTES: Record<Exclude<Mode, never>, string> = {
   universe: "/",
   map: "/map",
   rpg: "/rpg",
-  /* Biodata lives at /biodata ("/portfolio" is a legacy alias).
-     "/" is the Universe home — see modeFromPath in Shell. */
-  biodata: "/biodata",
+  /* The mode the pill calls "Work" lands on the case-study index at /work
+     (the internal mode id stays "biodata"). The editorial front page lives
+     at "/portfolio"; "/biodata" remains a legacy alias for it. */
+  biodata: "/work",
   /* Field notes: the single-file blog embedded full viewport. */
   notes: "/notes",
 };
