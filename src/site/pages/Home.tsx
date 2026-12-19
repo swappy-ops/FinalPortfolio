@@ -95,7 +95,7 @@ export default function Home() {
               </p>
               <p className="position__hire">
                 <span className="mono">If you’re hiring:</span> the <Link to="/work">work index</Link> separates product/UX
-                case studies from creative practice. Each case study opens with its process and recorded artefacts.
+                case studies from creative practice. Each case study opens with its process and recorded builds.
               </p>
               <Link to="/work" className="textlink">
                 All work <Arrow />

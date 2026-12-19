@@ -381,7 +381,7 @@ export const ARTEFACT_ITEMS: InvItem[] = [
       id: `a:${p.slug}:${i}`,
       name: l.label.includes("·") ? l.label : `${p.title} — ${l.label}`,
       category: "artefacts" as const,
-      sub: `Artefact of ${p.title}`,
+      sub: `Build of ${p.title}`,
       icon: ARTEFACT_ICON(l.label + l.url),
       rarity: RARITY[p.status ?? "confirmed"] ?? "CONFIRMED",
       tier: (p.featured ? "rich" : "standard") as Tier,

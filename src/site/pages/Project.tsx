@@ -1,5 +1,5 @@
 import { Link } from "../router";
-import { Arrow, Eyebrow, Meta, MusicProdReleases, Paragraphs, Plate, ProcessBoard, SourceTexts, SoundCloudEmbed, StatusChip } from "../components";
+import { Arrow, Eyebrow, Meta, MusicProdReleases, Paragraphs, Plate, ProcessBoard, ShotFlow, SourceTexts, SoundCloudEmbed, StatusChip } from "../components";
 import { PROJECTS, PROJECT_MAP, categoryLabel, sectionsFor } from "../data";
 
 export default function Project({ slug }: { slug: string }) {
@@ -34,6 +34,14 @@ export default function Project({ slug }: { slug: string }) {
         <Eyebrow>{p.badge ?? "Archive entry"}</Eyebrow>
         <h1 data-reveal>{p.title}</h1>
         <p className="case-head__desc">{p.description}</p>
+        {p.live && (
+          <div className="case-live">
+            <a className="case-live__btn" href={p.live.url} target="_blank" rel="noreferrer noopener">
+              Open live demo ↗
+            </a>
+            <span className="case-live__note mono">{p.live.label}</span>
+          </div>
+        )}
         <dl className="case-meta">
           <Meta label="Discipline" value={categoryLabel(p.category)} />
           <Meta label="Period" value={p.year} />
@@ -44,7 +52,8 @@ export default function Project({ slug }: { slug: string }) {
       </section>
 
       <section className="wrap case-plate">
-        <Plate project={p} className="plate--case" />
+        <Plate project={p} className="plate--case" liveHref={p.live?.url} />
+        <ShotFlow project={p} />
         {p.id === "musicprod" ? (
           <MusicProdReleases />
         ) : (

@@ -42,6 +42,13 @@ export interface BoardNode {
   badge?: string;
   /** longer panel copy — paragraphs, kept verbatim-faithful to the source */
   summary?: string[];
+  /** one-sentence problem statement: who had the problem, what hurt, what
+   *  they needed, and what the build does about it (Niharika review, 20 Dec) */
+  problem?: string;
+  /** how the problem was found / what research exists in the archive */
+  research?: string;
+  /** the brainstorming stage: ideas tried, prototypes, named iterations */
+  ideas?: string;
   facts?: NodeFact[];
   note?: string;
   links?: NodeLink[];

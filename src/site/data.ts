@@ -41,6 +41,13 @@ export interface Project {
   badge?: string;
   status?: NodeStatus;
   paragraphs: string[];
+  /* Authored process arc (item 6/7 of the Niharika checklist): a full
+     problem sentence, and where the archive records them, how the problem
+     was found and what was tried before the build. Absent frames show as
+     gaps — never filled with invention. */
+  problem?: string;
+  research?: string;
+  ideas?: string;
   facts: NodeFact[];
   links: NodeLink[];
   related: Related[];
@@ -51,6 +58,14 @@ export interface Project {
      the archive holds no runnable/public build to capture. */
   shot?: string;
   shotLabel?: string;
+  /* The recorded link that opens the working thing itself (live demo,
+     single-file build, release). Repos and PDFs are not demos. Powers the
+     first-fold CTA and the clickable screenshot. */
+  live?: NodeLink;
+  /* Sequential real screens of the working build (shots/<id>-f1..fN.jpg) —
+     captured scroll positions of one page, labelled as the flow it shows.
+     Undefined when no runnable page exists to capture. */
+  flow?: { src: string; label: string }[];
 }
 
 const CHAPTER_LABEL: Record<string, string> = {
@@ -253,8 +268,7 @@ function relatedFor(node: BoardNode): Related[] {
    here have no public build in the archive to capture (private,
    resume-only, roles-only, research write-ups) and fall back to a plain
    typographic plate. */
-const SHOT_BASE = `${import.meta.env.BASE_URL ?? "/"}shots/`;
-const SHOTS: Record<string, string> = {
+const SHOT_BASE = `${import.meta.env.BASE_URL ?? "/"}shots/`;const SHOTS: Record<string, string> = {
   workgraph: "Live demo — amity-workgraph.vercel.app",
   lifeos: "Working build — LifeOS v2 single-file interface",
   baton: "GitHub repository — swappy-ops/baton",
@@ -282,6 +296,49 @@ const SHOTS: Record<string, string> = {
   "ntcc-erickshaw": "NTCC report (PDF) — page 1",
 };
 
+/* The link that opens the working thing — the live demo, the single-file
+   build, the release. Labelled "Live/Open/Play/Listen/Homepage" in the
+   archive; repositories and PDFs are records, not demos, so they never
+   qualify. */
+const LIVE_LABEL_RE = /^(live|open|play|listen|homepage)/i;
+function liveFor(links: NodeLink[]): NodeLink | undefined {
+  return links.find(
+    (l) =>
+      !/\.pdf($|\?)/i.test(l.url) &&
+      !/github\.com/.test(l.url) &&
+      (LIVE_LABEL_RE.test(l.label) || /soundcloud\.com/.test(l.url)),
+  );
+}
+
+/* Projects whose working page was captured as a sequence of real screens
+   (public/shots/<id>-f1.jpg … -fN.jpg — scripts/capture-shots.py FLOW_SHOTS;
+   the labels here must match the script). Frames are real states of the
+   running page — scroll positions, named sections, activated views — so the
+   row reads as the flow of the build, not staged mockups. Projects without
+   a runnable page get the single plate. */
+const FLOW_FRAMES: Record<string, string[]> = {
+  workgraph: ["The entrance", "Cloud access — choose mode", "Inside — the student view"],
+  projskep: ["Homepage — opener", "Homepage — method", "Homepage — detail"],
+  lifeos: ["Dashboard — all streams", "Fitness view", "Finance view", "Work view"],
+  "stars-pines": ["The ridge finds people", "Why people come back", "Three ways to sleep well", "When you're ready"],
+  cognition: ["The architecture", "Each person was a discovery", "The compression archive", "What the chats reveal"],
+  "abbys-place": ["A place to talk", "Privacy is the luxury", "The village, at your speed", "Not a redesign of the cottage"],
+  "thoda-slow": ["Palette off the actual tees", "Type and logo lockups", "The clothesline motif", "Honest scope of the build"],
+  "bhaichara-cafe": ["The menu", "Specials and custom items", "The order handoff"],
+  "kasar-digital-twin": ["Map — atlas explorer", "Stories view", "Graph view", "Water intel view"],
+  "menstrual-hygiene-station": ["The question", "The two, side by side", "Myths", "Habits and the vote"],
+  "elena-tutor": ["The persona", "Five tools, no single source", "Her day, mapped", "The design"],
+};
+
+function flowFor(id: string): { src: string; label: string }[] | undefined {
+  const labels = FLOW_FRAMES[id];
+  if (!labels) return undefined;
+  return labels.map((label, i) => ({
+    src: `${SHOT_BASE}${id}-f${i + 1}.jpg`,
+    label,
+  }));
+}
+
 const rawProjects: BoardNode[] = (ROOT.children ?? [])
   .filter((c) => PROJECT_CHAPTERS.includes(c.id))
   .flatMap((c) => c.children ?? [])
@@ -304,6 +361,9 @@ export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
   badge: node.badge,
   status: node.status,
   paragraphs: node.summary ?? [],
+  problem: node.problem,
+  research: node.research,
+  ideas: node.ideas,
   facts: node.facts ?? [],
   links: node.links ?? [],
   related: relatedFor(node),
@@ -311,6 +371,8 @@ export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
   featured: FEATURED.has(node.id),
   shot: SHOTS[node.id] ? `${SHOT_BASE}${node.id}.jpg` : undefined,
   shotLabel: SHOTS[node.id],
+  live: liveFor(node.links ?? []),
+  flow: flowFor(node.id),
 }));
 
 export const PROJECT_MAP = new Map(PROJECTS.map((p) => [p.slug, p]));
@@ -330,7 +392,7 @@ export function sectionsFor(p: Project): CaseSection[] {
     add({ label: FACT_LABEL[p.id] ?? "Specification", paragraphs: [], facts: p.facts });
   }
   if (p.links.length) {
-    add({ label: LINK_LABEL[p.id] ?? "Artefacts", paragraphs: [], links: p.links });
+    add({ label: LINK_LABEL[p.id] ?? "Builds", paragraphs: [], links: p.links });
   }
   if (p.related.length) {
     add({ label: "Connections", paragraphs: [], related: p.related });

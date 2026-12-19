@@ -28,7 +28,7 @@ export function Masthead() {
   return (
     <header className="masthead">
       <div className="masthead__inner wrap">
-        <Link to="/biodata" className="brand" aria-label="Swapnil S. Karki — home">
+        <Link to="/portfolio" className="brand" aria-label="Swapnil S. Karki — home">
           <span className="brand__name">Swapnil S. Karki</span>
           <span className="brand__slash">/</span>
           <span className="brand__role">Independent practice</span>
@@ -147,7 +147,15 @@ export function StatusChip({ text }: { text?: string }) {
    page 1 — labelled as exactly what it is in the caption. Projects with no
    public build to capture fall back to a plain typographic plate: number,
    title, status. No generated diagrams. */
-export function Plate({ project, className = "" }: { project: Project; className?: string }) {
+export function Plate({
+  project,
+  className = "",
+  liveHref,
+}: {
+  project: Project;
+  className?: string;
+  liveHref?: string;
+}) {
   return (
     <figure className={`plate ${project.shot ? "plate--shot" : "plate--text"} ${className}`} data-reveal>
       {project.shot ? (
@@ -160,6 +168,16 @@ export function Plate({ project, className = "" }: { project: Project; className
             loading="lazy"
             decoding="async"
           />
+          {liveHref && (
+            <a
+              className="plate__live mono"
+              href={liveHref}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Open live ↗
+            </a>
+          )}
         </div>
       ) : (
         <div className="plate__canvas plate__canvas--text" aria-hidden="true">
@@ -178,16 +196,59 @@ export function Plate({ project, className = "" }: { project: Project; className
 }
 
 
+/* 3-4 real screens of one working build, in a row — the flow, not a
+   sedentary screenshot. Every frame is a captured view of the page itself;
+   clicking any frame opens the live demo when there is one. */
+export function ShotFlow({ project }: { project: Project }) {
+  if (!project.flow?.length) return null;
+  return (
+    <div className="shot-flow" data-reveal>
+      <div className="shot-flow__label">
+        The build in sequence — {project.flow.length} captured screens of {project.shotLabel ?? "the working build"}
+      </div>
+      <ol className="shot-flow__row">
+        {project.flow.map((frame, i) => (
+          <li className="shot-flow__frame" key={frame.src}>
+            <figure>
+              {project.live ? (
+                <a href={project.live.url} target="_blank" rel="noreferrer noopener" aria-label={`Open the live demo at screen ${i + 1}`}>
+                  <img className="shot-flow__img" src={frame.src} alt={`${project.title} — ${frame.label}`} loading="lazy" decoding="async" />
+                </a>
+              ) : (
+                <img className="shot-flow__img" src={frame.src} alt={`${project.title} — ${frame.label}`} loading="lazy" decoding="async" />
+              )}
+              <figcaption className="shot-flow__caption">
+                <span>Fig. {project.no}.{i + 1}</span>
+                <span>{frame.label}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+
 /* A compact archive ledger for category shelves. It keeps the title,
    description, period and status of every project while keeping generated
-   plates subordinate to the text. */
+   plates subordinate to the text. Projects with a real screenshot carry it
+   as a row thumbnail, so a preview is never a blank column. */
 export function ProjectLedger({ projects, className = "" }: { projects: Project[]; className?: string }) {
   return (
     <ol className={`project-ledger ${className}`.trim()}>
       {projects.map((project) => (
         <li key={project.id} data-reveal>
-          <Link to={`/work/${project.slug}`} className="project-ledger__row">
+          <Link
+            to={`/work/${project.slug}`}
+            className={`project-ledger__row${project.shot ? " project-ledger__row--thumb" : ""}`}
+          >
             <span className="project-ledger__no mono">{project.no}</span>
+            {project.shot && (
+              <span className="project-ledger__thumb" aria-hidden="true">
+                <img src={project.shot} alt="" loading="lazy" decoding="async" />
+              </span>
+            )}
             <span className="project-ledger__body">
               <span className="project-ledger__title">{project.title}</span>
               <span className="project-ledger__desc">{project.description}</span>
@@ -337,11 +398,11 @@ export function Paragraphs({ items }: { items: string[] }) {
 }
 
 /* ── process board — the thinking, not just the outcome ──────────────────
-   Every case study shows how the work was approached: the problem, the
-   recorded decisions, the built artefacts, the current state. Each frame
-   is tagged RECORDED when the archive holds it and NOT IN THE ARCHIVE
-   when it doesn't — gaps are shown honestly, never filled with
-   invention. */
+   The arc a visitor actually scans (Niharika's note, 20 Dec): the problem
+   as a sentence, how it was discovered, what was tried before the build,
+   what the build is made of, the screens it produced, and its state. Each
+   frame is tagged RECORDED when the archive holds it and NOT IN THE ARCHIVE
+   when it doesn't — gaps are shown honestly, never filled with invention. */
 
 const PROBLEM_RE =
   /problem|recurring|needed|no central|fragmented|scattered|manual|hard to|difficult|repeated|issue|because|so that|in order to/i;
@@ -349,10 +410,13 @@ const PROBLEM_RE =
 export function ProcessBoard({ project }: { project: Project }) {
   // A missing keyword match is not a missing process: fall back to the
   // first recorded paragraph rather than showing an empty frame.
-  const problem = project.paragraphs.find((t) => PROBLEM_RE.test(t)) ?? project.paragraphs[0];
+  const problem =
+    project.problem ??
+    project.paragraphs.find((t) => PROBLEM_RE.test(t)) ??
+    project.paragraphs[0];
   const decisions = project.facts;
   const builds = project.links;
-  const anyRecorded = Boolean(problem || decisions.length || builds.length);
+  const anyRecorded = Boolean(problem || project.research || project.ideas || decisions.length || builds.length);
 
   const frames: { label: string; ok: boolean; node: ReactNode }[] = [
     {
@@ -361,7 +425,17 @@ export function ProcessBoard({ project }: { project: Project }) {
       node: <p className="proc__text">{problem}</p>,
     },
     {
-      label: "Decisions",
+      label: "Discovery",
+      ok: Boolean(project.research),
+      node: <p className="proc__text">{project.research}</p>,
+    },
+    {
+      label: "Ideas & iterations",
+      ok: Boolean(project.ideas),
+      node: <p className="proc__text">{project.ideas}</p>,
+    },
+    {
+      label: "The build",
       ok: decisions.length > 0,
       node: (
         <dl className="facts">
@@ -375,7 +449,7 @@ export function ProcessBoard({ project }: { project: Project }) {
       ),
     },
     {
-      label: "Artefacts",
+      label: "Builds",
       ok: builds.length > 0,
       node: (
         <div className="linklist">
@@ -386,6 +460,17 @@ export function ProcessBoard({ project }: { project: Project }) {
             </a>
           ))}
         </div>
+      ),
+    },
+    {
+      label: "Screens",
+      ok: Boolean(project.flow?.length || project.shot),
+      node: project.flow?.length ? (
+        <p className="proc__text">
+          {project.flow.length} captured screens of the working build are shown above, in sequence.
+        </p>
+      ) : (
+        <p className="proc__text">The screenshot above — Fig. {project.no} — is what the build looks like running.</p>
       ),
     },
     {
@@ -403,7 +488,7 @@ export function ProcessBoard({ project }: { project: Project }) {
     <div className="proc" data-reveal>
       <div className="proc__head mono">
         <span>Process — how the thinking ran</span>
-        <span className="proc__headnote">recorded facts, gaps marked</span>
+        <span className="proc__headnote">problem → discovery → ideas → build → screens</span>
       </div>
       <div className="proc__grid">
         {frames.map((f, i) => (
@@ -428,7 +513,7 @@ export function ProcessBoard({ project }: { project: Project }) {
         <span className="mono">EVIDENCE WANTED</span>
         <p>
           Research notes, sketches, user flows, interface comparisons and iteration records from
-          this period are {anyRecorded ? "mostly " : ""}not part of the archive yet. Adding them
+          this period are {anyRecorded ? "partly " : ""}not part of the archive yet. Adding them
           would show the process itself — this page only shows what was recorded.
         </p>
       </div>
