@@ -112,7 +112,7 @@ export function InventoryScreen({ inspect, setInspect }: ScreenProps) {
                             onSelect={() => selectItem(project.id)}
                           />
                           {artefacts.length > 0 && (
-                            <div className="r-inv-artefacts" aria-label={`Artefacts of ${project.name}`}>
+                            <div className="r-inv-artefacts" aria-label={`Builds of ${project.name}`}>
                               <div className="r-inv-relation">ARTEFACTS · {String(artefacts.length).padStart(2, "0")}</div>
                               <div className="r-grid r-grid--artefacts">
                                 {artefacts.map((artefact) => (
@@ -170,7 +170,7 @@ export function InventoryScreen({ inspect, setInspect }: ScreenProps) {
             <Panel title="INSPECTION" hint="no item selected">
               <p style={{ color: "var(--r-dim)" }}>
                 Select a slot to inspect the item — description, recorded facts, links and its place in the
-                biodata portfolio.
+                Work portfolio.
               </p>
               <div className="r-div" />
               <p style={{ color: "var(--r-dim)", fontSize: 11 }}>

@@ -6,6 +6,7 @@
 
 import React, { useRef } from "react";
 import { entity, entityCrossLinks } from "../model/registry";
+import { openEntityIn } from "../model/bridge";
 import { ModeChips } from "../mode/ModeSelector";
 
 export interface WinState {
@@ -21,7 +22,7 @@ const KIND_ORDER: Record<string, string> = {
   star: "STAR",
   system: "SOLAR SYSTEM",
   planet: "PLANET",
-  moon: "ARTEFACT · MOON",
+  moon: "BUILD · MOON",
   piece: "DAYBOOK PIECE",
   beacon: "BEACON · GET MADE",
 };
@@ -121,7 +122,7 @@ export function EntityWindow(props: {
             </span>
             <div className="uwin__chips">
               {e.kind === "star" && inside.length === 0 && (
-                <span className="uwin__chipnote">See the pieces of the Daybook in Biodata.</span>
+                <span className="uwin__chipnote">See the pieces of the Daybook in Work.</span>
               )}
               {inside.map((c) => (
                 <button key={c.id} className="uwin__chip" onClick={() => props.onOpen(c.id)} title={c.blurb}>
@@ -150,6 +151,11 @@ export function EntityWindow(props: {
         )}
 
         <div className="uwin__actions">
+          {e.editorialRoute && (
+            <button className="uwin__case" onClick={() => openEntityIn("biodata", entityId)}>
+              Read the full case study in Work →
+            </button>
+          )}
           <button className="uwin__zoom" onClick={() => props.onZoom(entityId)}>
             ⤢ ZOOM HERE
           </button>

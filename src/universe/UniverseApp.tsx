@@ -158,6 +158,28 @@ export function UniverseApp() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+
+  /* The "about this page" line follows the mode-pill behaviour (Niharika:
+     the expectation to set is that Universe is only the interconnected
+     overview; the case studies live in Work). It is visible on arrival and
+     whenever the visitor moves or scrolls, and fades to idle so the sky
+     stays the page — reveal, not a permanent badge. */
+  const [aboutVisible, setAboutVisible] = useState(true);
+  const aboutTimer = useRef<number | null>(null);
+  useEffect(() => {
+    const show = () => {
+      setAboutVisible(true);
+      if (aboutTimer.current) window.clearTimeout(aboutTimer.current);
+      aboutTimer.current = window.setTimeout(() => setAboutVisible(false), 4000);
+    };
+    show();
+    const EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"] as const;
+    EVENTS.forEach((e) => window.addEventListener(e, show, { passive: true }));
+    return () => {
+      if (aboutTimer.current) window.clearTimeout(aboutTimer.current);
+      EVENTS.forEach((e) => window.removeEventListener(e, show));
+    };
+  }, []);
   const [helpTool, setHelpTool] = useState<HelpTool>("pointer");
 
   /* ── camera helpers ─────────────────────────────────────────────────── */
@@ -760,6 +782,21 @@ export function UniverseApp() {
           )}
         </div>
       </header>
+
+      <div className={`u-about${aboutVisible ? "" : " is-idle"}`} aria-live="polite">
+        <p>
+          An interconnected overview of the whole archive — the detailed case studies live in the
+          Work portfolio. Open any object and follow <b>Read the full case study in Work</b>.
+        </p>
+        <a
+          className="u-about__help"
+          href="https://swappy-ops.github.io/portfolio-helpdesk/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          About this page ?
+        </a>
+      </div>
 
       <Timeline />
 
