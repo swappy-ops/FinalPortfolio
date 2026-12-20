@@ -705,6 +705,22 @@ const REPOS = [
     desc: 'Local-first hospitality operations for a guesthouse & cafe in Kasar Devi. No cloud.' },
 ];
 
+/* The site's own case-study page for each build and note — "work/<id>" is
+   relative to this file, so it resolves to the SPA's project page on any
+   deploy base. Posts and repos point at the same project they document. */
+const WORK_OF = {
+  'baton': 'baton',
+  'LifeOS': 'lifeos',
+  'amity-workgraph': 'workgraph',
+  'ProjSkep': 'projskep',
+  's-p': 'stars-pines',
+  'baton-memory': 'baton',
+  'lifeos-telemetry': 'lifeos',
+  'projskep-audio': 'projskep',
+  'stars-and-pines': 'stars-pines',
+  'workgraph-marketplace': 'workgraph',
+};
+
 /* ============================================================
    Data — the five field notes
    ============================================================ */
@@ -1099,6 +1115,8 @@ function articleHTML(p){
   html = html.replace(/ id="links"/g, '');   // ids would collide across windows
   const repo = REPOS.find(r => p.title.toLowerCase().includes(r.repo.split('-')[0].toLowerCase()));
   const linkItems = [];
+  const workId = WORK_OF[p.slug];
+  if (workId) linkItems.push(`case: <a href="work/${workId}" target="_top">read the case study in Work →</a>`);
   if (repo) linkItems.push(`repo: <a href="https://github.com/swappy-ops/${repo.repo}" target="_blank" rel="noopener">github.com/swappy-ops/${repo.repo} ↗</a>`);
   if (p.slug === 'workgraph-marketplace') linkItems.push(`demo: <a href="https://amity-workgraph.vercel.app" target="_blank" rel="noopener">amity-workgraph.vercel.app ↗</a>`);
   if (p.slug === 'lifeos-telemetry') linkItems.push(`ui: <a href="https://github.com/swappy-ops/lifeos_webui" target="_blank" rel="noopener">github.com/swappy-ops/lifeos_webui ↗</a>`);
@@ -1462,13 +1480,14 @@ function openWin(slug){
   const p = POSTS.find(x => x.slug === slug);
   if (!p) return;
   const bytes = p.body.length + p.code.reduce((n, c) => n + c.src.length, 0);
+  const workId = WORK_OF[p.slug];
   spawnWin(slug, {
     title: p.title,
     stamp: stampSVG(p.slug),
     mem: memFor(p.slug, bytes),
     liveMem: true,
     body: `<div class="art-body">${articleHTML(p)}
-      <p class="win-foot"><a href="#/post/${p.slug}">open as full page →</a></p>
+      <p class="win-foot">${workId ? `<a href="work/${workId}" target="_top">read the case study in Work →</a> · ` : ''}<a href="#/post/${p.slug}">open as full page →</a></p>
     </div>`,
   });
 }
@@ -1479,6 +1498,7 @@ function openWin(slug){
 function openRepoWin(key){
   const r = REPOS.find(x => x.repo === key);
   if (!r) return;
+  const workId = WORK_OF[r.repo];
   spawnWin('repo:' + key, {
     title: 'swappy-ops/' + r.repo,
     stamp: stampSVG('repo-' + key),
@@ -1491,7 +1511,7 @@ function openRepoWin(key){
         <span class="chip" data-rstars>★ ${r.stars} stars</span>
         <span class="chip" data-rforks>⑂ ${r.forks} forks</span>
       </p>
-      <p class="win-foot"><a href="https://github.com/swappy-ops/${r.repo}" target="_blank" rel="noopener">open github.com/swappy-ops/${r.repo} ↗</a></p>
+      <p class="win-foot">${workId ? `<a href="work/${workId}" target="_top">read the case study in Work →</a> · ` : ''}<a href="https://github.com/swappy-ops/${r.repo}" target="_blank" rel="noopener">open github.com/swappy-ops/${r.repo} ↗</a></p>
     </div>`,
   });
 }

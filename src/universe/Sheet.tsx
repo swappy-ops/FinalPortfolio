@@ -72,7 +72,7 @@ export function EntityWindow(props: {
   return (
     <section
       className={`uwin${isTop ? " uwin--top" : ""}`}
-      style={{ left: win.x, top: win.y, zIndex: 100 + win.z }}
+      style={{ left: win.x, top: win.y, zIndex: 600 + win.z }}
       onPointerDown={() => props.onFocusWin(entityId)}
       aria-label={`${e.typeLabel}: ${e.name}`}
     >
