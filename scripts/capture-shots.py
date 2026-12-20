@@ -89,6 +89,55 @@ PDF_SHOTS = {
     "ntcc-erickshaw": ART / "ntcc-erickshaw" / "ntcc-erickshaw-report.pdf",
 }
 
+# id -> real pages of the submission records, rendered as the flow row
+# shots/<id>-f1..fN.jpg. Page choices name the sections shown on the
+# project page (labels mirrored in src/site/data.ts FLOW_FRAMES).
+PDF_FLOW = {
+    "healthcare-omnichannel": [
+        (ART / "healthcare-omnichannel" / "healthcare-omnichannel-submission.pdf", 1),
+        (ART / "healthcare-omnichannel" / "healthcare-omnichannel-submission.pdf", 2),
+        (ART / "healthcare-omnichannel" / "healthcare-omnichannel-submission.pdf", 3),
+    ],
+    "soundcloud-analysis": [
+        (ART / "soundcloud-analysis" / "product-lifecycle-analysis.pdf", 1),
+        (ART / "soundcloud-analysis" / "product-lifecycle-analysis.pdf", 6),
+        (ART / "soundcloud-analysis" / "product-lifecycle-analysis.pdf", 8),
+    ],
+    "ntcc-erickshaw": [
+        (ART / "ntcc-erickshaw" / "ntcc-erickshaw-report.pdf", 1),
+        (ART / "ntcc-erickshaw" / "ntcc-erickshaw-report.pdf", 11),
+        (ART / "ntcc-erickshaw" / "ntcc-erickshaw-report.pdf", 21),
+    ],
+}
+
+
+def shoot_pdf_page(pdf: Path, page_no: int, dest: Path) -> bool:
+    try:
+        import fitz  # PyMuPDF
+    except ImportError:
+        print("  FAIL PyMuPDF not installed (pip install PyMuPDF)")
+        return False
+    doc = fitz.open(pdf)
+    page = doc[page_no - 1]
+    zoom = 1280 / page.rect.width
+    pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom))
+    dest.write_bytes(pix.tobytes("jpg", jpg_quality=82))
+    return dest.exists() and dest.stat().st_size > 0
+
+
+def shoot_pdf_flow(pid: str) -> bool:
+    frames = PDF_FLOW.get(pid)
+    if not frames:
+        return False
+    ok = True
+    for i, (pdf, page_no) in enumerate(frames):
+        dest = OUT / f"{pid}-f{i + 1}.jpg"
+        print(f"  page {page_no} of {pdf.name} -> {dest.name}")
+        if not shoot_pdf_page(pdf, page_no, dest):
+            print("  FAIL page render")
+            ok = False
+    return ok
+
 
 def find_chrome() -> Path:
     for candidate in CHROME_CANDIDATES:
@@ -348,7 +397,14 @@ FLOW_SHOTS: dict[str, list[dict]] = {
         {"label": "The design", "find": "The design:"},
     ],
     "portfolio-quest": [
-        {"label": "The dungeon entrance", "frac": 0},
+        {"label": "The entrance", "frac": 0},
+        {"label": "Into the dungeon", "click": "ENTER DUNGEON", "wait": 3.0},
+    ],
+    "semantic": [
+        {"label": "Publish your inner system", "frac": 0},
+        {"label": "System themes", "find": "System Themes"},
+        {"label": "Trending nodes", "find": "Trending Nodes"},
+        {"label": "Discovery engine", "find": "Discovery Engine"},
     ],
 }
 
@@ -560,6 +616,13 @@ def main() -> int:
             continue
         print(f"{pid}: flow ({len(FLOW_SHOTS[pid])} frames)")
         if not shoot_flow(chrome, pid, FLOW_SHOTS[pid]):
+            failures.append(pid)
+
+    for pid, pdf_frames in PDF_FLOW.items():
+        if only and pid not in only:
+            continue
+        print(f"{pid}: pdf flow ({len(pdf_frames)} pages)")
+        if not shoot_pdf_flow(pid):
             failures.append(pid)
 
     if failures:

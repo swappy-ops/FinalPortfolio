@@ -204,7 +204,9 @@ export function ShotFlow({ project }: { project: Project }) {
   return (
     <div className="shot-flow" data-reveal>
       <div className="shot-flow__label">
-        The build in sequence — {project.flow.length} captured screens of {project.shotLabel ?? "the working build"}
+        {project.flowLabel
+          ? `The record in sequence — ${project.flow.length} captured screens of ${project.flowLabel}`
+          : `The build in sequence — ${project.flow.length} captured screens of ${project.shotLabel ?? "the working build"}`}
       </div>
       <ol className="shot-flow__row">
         {project.flow.map((frame, i) => (

@@ -69,6 +69,9 @@ export interface Project {
      captured scroll positions of one page, labelled as the flow it shows.
      Undefined when no runnable page exists to capture. */
   flow?: { src: string; label: string }[];
+  /* What the flow row is screens OF — "the playable build", "the submission
+     record". Defaults to the plate's shotLabel. */
+  flowLabel?: string;
 }
 
 const CHAPTER_LABEL: Record<string, string> = {
@@ -331,6 +334,19 @@ const FLOW_FRAMES: Record<string, string[]> = {
   "kasar-digital-twin": ["Map — atlas explorer", "Stories view", "Graph view", "Water intel view"],
   "menstrual-hygiene-station": ["The question", "The two, side by side", "Myths", "Habits and the vote"],
   "elena-tutor": ["The persona", "Five tools, no single source", "Her day, mapped", "The design"],
+  semantic: ["Publish your inner system", "System themes", "Trending nodes", "Discovery engine"],
+  "portfolio-quest": ["The entrance", "Into the dungeon"],
+  /* The coursework records — real pages of the submission PDFs. */
+  "healthcare-omnichannel": ["The service domain", "The three channels, as journeys", "One system, three skins"],
+  "soundcloud-analysis": ["The lifecycle, framed", "Maturity and monetisation", "The product, transformed"],
+  "ntcc-erickshaw": ["The report cover", "The observed workflow — seven stages", "The pain points"],
+};
+
+/* What the flow row is screens of, when it is not the working build. */
+const FLOW_LABELS: Record<string, string> = {
+  "healthcare-omnichannel": "the submission record",
+  "soundcloud-analysis": "the analysis decks",
+  "ntcc-erickshaw": "the internship report",
 };
 
 function flowFor(id: string): { src: string; label: string }[] | undefined {
@@ -377,6 +393,7 @@ export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
   shotLabel: SHOTS[node.id],
   live: liveFor(node.links ?? []),
   flow: flowFor(node.id),
+  flowLabel: FLOW_LABELS[node.id],
 }));
 
 export const PROJECT_MAP = new Map(PROJECTS.map((p) => [p.slug, p]));
