@@ -105,8 +105,9 @@
 }
 
 /* ── "Confused?" entry to the help desk ───────────────────────────────
-   Kept inside the same pill, separated by a hairline dot. The dashed
-   border reads as a question rather than a fifth view of the archive. */
+   Just the ? mark inside the same pill, separated by a hairline dot.
+   The dashed border reads as a question rather than a fifth view of
+   the archive; the tooltip carries the words. */
 .mode-pill__sep--help {
   margin-left: 2px;
 }
@@ -129,10 +130,6 @@
   color: var(--mode-accent);
   font-size: 11px;
   line-height: 1;
-}
-
-.mode-pill__help-label {
-  font-size: 12px;
 }
 
 /* The pill is one row: five labels plus the help link measure ~650px at
@@ -167,10 +164,6 @@
   .mode-pill__help {
     min-width: 34px;
     padding: 0 9px;
-  }
-
-  .mode-pill__help-label {
-    display: none;
   }
 }
 
@@ -282,7 +275,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mode-veil.is-in,
-  .mode-veil.is-out {
+  .mode-veil.is-out,
+  .mode-veil[class*=" v-"].is-in,
+  .mode-veil[class*=" v-"].is-out {
     animation-duration: 1ms;
   }
   .mode-veil::before,
@@ -290,6 +285,109 @@
     animation: none;
     opacity: 0;
   }
+}
+
+/* ── per-destination datamosh flavours ──
+   Each layer tears in as what it is: Universe keeps the original
+   red/cyan chroma split at full speed, Work tears warm and slow in
+   ember + cream, Map is a fast fine blueprint tear, RPG tears in
+   chunky 8-bit blocks, Terminal flickers like phosphor scanlines.
+   Texture lives in the band gradients, speed in the durations. */
+
+/* Work (biodata) — editorial: slow, calm, ember + cream */
+.mode-veil.v-biodata.is-in,
+.mode-veil.v-biodata.is-out {
+  animation-duration: 620ms;
+}
+.mode-veil.v-biodata.is-in::before,
+.mode-veil.v-biodata.is-out::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(228, 87, 46, 0.55) 0 5px,
+    rgba(228, 87, 46, 0) 5px 13px
+  );
+  animation-duration: 620ms;
+}
+.mode-veil.v-biodata.is-in::after,
+.mode-veil.v-biodata.is-out::after {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(232, 228, 216, 0.4) 0 4px,
+    rgba(232, 228, 216, 0) 4px 12px
+  );
+  animation-duration: 620ms;
+}
+
+/* Map — blueprint: fast and fine, cool cyan + pale steel */
+.mode-veil.v-map.is-in,
+.mode-veil.v-map.is-out {
+  animation-duration: 380ms;
+}
+.mode-veil.v-map.is-in::before,
+.mode-veil.v-map.is-out::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(40, 200, 255, 0.55) 0 3px,
+    rgba(40, 200, 255, 0) 3px 9px
+  );
+  animation-duration: 380ms;
+}
+.mode-veil.v-map.is-in::after,
+.mode-veil.v-map.is-out::after {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(122, 162, 247, 0.4) 0 6px,
+    rgba(122, 162, 247, 0) 6px 14px
+  );
+  animation-duration: 380ms;
+}
+
+/* RPG — 8-bit: chunky blocks, slow and heavy, green + purple */
+.mode-veil.v-rpg.is-in,
+.mode-veil.v-rpg.is-out {
+  animation-duration: 720ms;
+}
+.mode-veil.v-rpg.is-in::before,
+.mode-veil.v-rpg.is-out::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(74, 222, 128, 0.55) 0 12px,
+    rgba(74, 222, 128, 0) 12px 26px
+  );
+  animation-duration: 720ms;
+}
+.mode-veil.v-rpg.is-in::after,
+.mode-veil.v-rpg.is-out::after {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(187, 134, 252, 0.5) 0 12px,
+    rgba(187, 134, 252, 0) 12px 26px
+  );
+  animation-duration: 720ms;
+}
+
+/* Terminal (notes) — phosphor: rapid fine scanlines, green flicker */
+.mode-veil.v-notes.is-in,
+.mode-veil.v-notes.is-out {
+  animation-duration: 320ms;
+}
+.mode-veil.v-notes.is-in::before,
+.mode-veil.v-notes.is-out::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(94, 255, 161, 0.6) 0 2px,
+    rgba(94, 255, 161, 0) 2px 7px
+  );
+  animation-duration: 320ms;
+}
+.mode-veil.v-notes.is-in::after,
+.mode-veil.v-notes.is-out::after {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(94, 255, 161, 0.22) 0 2px,
+    rgba(94, 255, 161, 0) 2px 6px
+  );
+  animation-duration: 320ms;
 }
 
 /* ── cross-mode chips ── */

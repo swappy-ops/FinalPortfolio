@@ -223,9 +223,9 @@ export function ModeSelector({ mode }: { mode: Mode }) {
         target="_blank"
         rel="noopener noreferrer"
         title="What is this? A guide to the five perspectives (opens in a new tab)"
+        aria-label="About the five perspectives"
       >
         <span className="mode-pill__help-mark" aria-hidden="true">?</span>
-        <span className="mode-pill__help-label">Confused?</span>
       </a>
     </nav>
   );

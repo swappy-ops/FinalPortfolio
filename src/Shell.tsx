@@ -66,6 +66,9 @@ export default function Shell() {
   /* The Work toast is a one-shot only after the quiet-idle handover, never
      after an ordinary pill/chip datamosh. */
   const handoverToastRef = useRef(false);
+  /* Which layer the current tear belongs to: the veil is tinted, textured
+     and timed per destination mode (v-universe, v-biodata, …). */
+  const [veilTarget, setVeilTarget] = useState<Mode | null>(null);
   /* The post-handover toast on the Work side: it fades in only once the
      datamosh has fully torn away, then dismisses itself like the Universe
      "about this page" toast. "off" → "on" (fade in) → "idle" (faded out). */
@@ -88,6 +91,7 @@ export default function Shell() {
   useEffect(() => {
     setVeilNavigator((path) => {
       if (stripBase(path) === stripBase(window.location.pathname)) return;
+      setVeilTarget(modeFromPath(stripBase(path)));
       if (veilRef.current !== "off") {
         pendingRouteRef.current = null;
         shellNavigate(path);
@@ -132,6 +136,7 @@ export default function Shell() {
         if (cancelled) return;
         handoverDone = true;
         handoverToastRef.current = true;
+        setVeilTarget("biodata");
         setVeil("in");
         timers.push(
           window.setTimeout(() => {
@@ -306,7 +311,7 @@ export default function Shell() {
         </div>
       )}
       <div
-        className={`mode-veil is-${veil}`}
+        className={`mode-veil is-${veil}${veilTarget ? ` v-${veilTarget}` : ""}`}
         aria-hidden="true"
         onAnimationEnd={() => {
           /* The Work toast arrives only when this tear-away belongs to the
@@ -316,6 +321,7 @@ export default function Shell() {
             handoverToastRef.current = false;
             setWorkToast("on");
           }
+          if (veil === "out") setVeilTarget(null);
           setVeil((v) => (v === "out" ? "off" : v));
         }}
       />
