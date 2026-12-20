@@ -20,6 +20,7 @@ import {
   getSelection,
   onShellNavigate,
   setSelection,
+  setVeilNavigator,
   shellNavigate,
   stripBase,
   useTimelineYear,
@@ -32,7 +33,13 @@ import {
    the veil below. Any interaction cancels the handover, and it happens at
    most once per page load so a deliberate return to the Universe stays. */
 const HANDOVER_MS = 6000;
-const VEIL_IN_MS = 460;
+/* Under reduced motion the veil runs at 1ms, so the tear-in phase must not
+   hold the new mode hostage for the full 460ms. */
+const VEIL_IN_MS =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ? 16
+    : 460;
 let handoverDone = false;
 function modeFromPath(pathname: string): Mode {
   const p = stripBase(pathname).replace(/\/+$/, "") || "/";
@@ -54,6 +61,11 @@ export default function Shell() {
   /* Datamosh handover phases: "in" tears the veil over the Universe, "out"
      tears it away over Biodata, "off" is idle. */
   const [veil, setVeil] = useState<"off" | "in" | "out">("off");
+  const veilRef = useRef(veil);
+  veilRef.current = veil;
+  /* The Work toast is a one-shot only after the quiet-idle handover, never
+     after an ordinary pill/chip datamosh. */
+  const handoverToastRef = useRef(false);
   /* The post-handover toast on the Work side: it fades in only once the
      datamosh has fully torn away, then dismisses itself like the Universe
      "about this page" toast. "off" → "on" (fade in) → "idle" (faded out). */
@@ -66,6 +78,38 @@ export default function Shell() {
       }),
     [],
   );
+
+  /* Every mode change tears the datamosh over the outgoing view: pill taps,
+     "View in…" chips and cross-mode bridges all route through modeNavigate.
+     A tap while a tear is already running lands immediately and just tears
+     away. Same-path taps do nothing at all. */
+  const pendingRouteRef = useRef<string | null>(null);
+  const veilInTimer = useRef<number | null>(null);
+  useEffect(() => {
+    setVeilNavigator((path) => {
+      if (stripBase(path) === stripBase(window.location.pathname)) return;
+      if (veilRef.current !== "off") {
+        pendingRouteRef.current = null;
+        shellNavigate(path);
+        setVeil("out");
+        return;
+      }
+      pendingRouteRef.current = path;
+      setVeil("in");
+      if (veilInTimer.current) window.clearTimeout(veilInTimer.current);
+      veilInTimer.current = window.setTimeout(() => {
+        veilInTimer.current = null;
+        const route = pendingRouteRef.current;
+        pendingRouteRef.current = null;
+        if (route) shellNavigate(route);
+        setVeil("out");
+      }, VEIL_IN_MS);
+    });
+    return () => {
+      setVeilNavigator(null);
+      if (veilInTimer.current) window.clearTimeout(veilInTimer.current);
+    };
+  }, []);
 
   const mode = modeFromPath(path);
   const timelineYear = useTimelineYear();
@@ -87,6 +131,7 @@ export default function Shell() {
       window.setTimeout(() => {
         if (cancelled) return;
         handoverDone = true;
+        handoverToastRef.current = true;
         setVeil("in");
         timers.push(
           window.setTimeout(() => {
@@ -264,9 +309,13 @@ export default function Shell() {
         className={`mode-veil is-${veil}`}
         aria-hidden="true"
         onAnimationEnd={() => {
-          /* The Work toast arrives only after the datamosh has fully
-             torn away over Biodata, never during the animation. */
-          if (veil === "out") setWorkToast("on");
+          /* The Work toast arrives only when this tear-away belongs to the
+             quiet-idle handover, and only after the datamosh has fully
+             finished — never during the animation, never on pill taps. */
+          if (veil === "out" && handoverToastRef.current) {
+            handoverToastRef.current = false;
+            setWorkToast("on");
+          }
           setVeil((v) => (v === "out" ? "off" : v));
         }}
       />

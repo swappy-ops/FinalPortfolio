@@ -3,12 +3,12 @@
    mode consumes the selection at mount (or live, if already mounted). */
 
 import { entity } from "./registry";
-import { MODE_ROUTES, setSelection, shellNavigate, type Mode } from "./store";
+import { MODE_ROUTES, modeNavigate, setSelection, type Mode } from "./store";
 
 export function openEntityIn(mode: Mode, entityId: string | null): void {
   setSelection(entityId);
   /* Biodata lands directly on the object's own page */
   const e = entity(entityId);
   const path = mode === "biodata" && e?.editorialRoute ? e.editorialRoute : MODE_ROUTES[mode];
-  shellNavigate(path);
+  modeNavigate(path);
 }

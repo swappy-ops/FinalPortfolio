@@ -5,7 +5,7 @@
 
 import * as React from "react";
 import { Fragment } from "react";
-import { MODE_ROUTES, shellNavigate, useSelection, type Mode } from "../model/store";
+import { MODE_ROUTES, modeNavigate, useSelection, type Mode } from "../model/store";
 import { boardNodeIdFor, entity } from "../model/registry";
 import { openEntityIn } from "../model/bridge";
 import { hasRpgItem } from "../rpg/rpg-data";
@@ -33,7 +33,7 @@ export function ModeSelector({ mode }: { mode: Mode }) {
   };
 
   const go = (m: Mode) => {
-    shellNavigate(MODE_ROUTES[m]);
+    modeNavigate(MODE_ROUTES[m]);
   };
 
   const [hidden, setHidden] = React.useState(false);

@@ -154,3 +154,19 @@ export function onShellNavigate(cb: () => void): () => void {
     window.removeEventListener(NAVIGATE_EVENT, handler);
   };
 }
+
+/* ── datamosh mode transitions ──
+   The shell registers a veil navigator so every mode change tears the
+   datamosh over the outgoing view before the incoming one mounts. Callers
+   use modeNavigate; without a shell (or before it mounts) the navigate
+   runs directly. */
+let veilNavigator: ((path: string) => void) | null = null;
+
+export function setVeilNavigator(fn: ((path: string) => void) | null): void {
+  veilNavigator = fn;
+}
+
+export function modeNavigate(path: string): void {
+  if (veilNavigator) veilNavigator(path);
+  else shellNavigate(path);
+}
