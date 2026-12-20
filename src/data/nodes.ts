@@ -241,7 +241,9 @@ const products: BoardNode[] = [
     problem:
       "A guesthouse and cafe in Kasar Devi was running bookings, orders and bills across scattered tools on a hill connection that could not be trusted; the client needed the whole operation to keep working when the internet did not.",
     research:
-      "Built close to the place: the same geography as the Kasar field studies, with the house's real flow from check-in to bill as the brief.",
+      "Built close to the place: the same geography as the Kasar field studies, with the house's real flow from check-in to bill as the brief. There was no paper register to digitise — the hill-town analogue is the ordinary notebook every shop head keeps, orders and payments in hand, and that practice was the reference.",
+    locked:
+      "Photographs of the local notebook registers used as examples are on the phone pending data recovery. They will appear here exactly as taken — no substitute images, no redraws.",
     ideas:
       "The earlier Firebase generation (stars-pines, starsandpinesv2) was superseded: cloud dependency was the flaw, so the rebuild went local-first — one FastAPI + SQLite backend, five single-file apps, systemd/nginx/kiosk provision.",
     summary: [
@@ -266,16 +268,19 @@ const products: BoardNode[] = [
     lens: "explore",
     date: "repo apon",
     peek:
-      "Selling sarees online lives or dies on trust: the buyer needs proof the order will arrive, the seller needs records she can chase. Apon answers both with a WhatsApp-first storefront that grew into a full order-tracking pilot.",
+      "A saree shop's first storefront online, grown from a WhatsApp order handoff into a full order-tracking pilot — the first shop of a planned marketplace for cultural-identity pieces.",
     badge: "VERIFIED",
     status: "verified",
     problem:
-      "The client needed a safe method of selling sarees while carrying a logistical guarantee — buyers would only order if payment and delivery felt protected, and the seller needed order records she could actually track.",
+      "There was no formal brief: the client ran a saree shop and needed to sell. What stood between the shop and an online buyer was trust — payment and delivery had to feel safe to a stranger, and the seller needed order records she could actually chase.",
+    locked:
+      "The first conversation with the client — where the shop's need took shape — lives in WhatsApp threads on the phone pending data recovery. Those threads will be posted here as taken; nothing is paraphrased from memory.",
     ideas:
       "The first cut is deliberately static: a React storefront whose order completes as a prefilled WhatsApp message, no backend by design. From its use grew the operational pilot — picture-first storefront, Express + SQLite order records, Cashfree hosted checkout, buyer tracking, and a full ship → deliver → confirm → dispute → close → refund flow.",
     summary: [
       "Static React + Vite + TypeScript saree storefront MVP; order completes via a prefilled WhatsApp message — no backend by design.",
       "Operational pilot: picture-first storefront, Express + SQLite order records, WhatsApp handoff, Cashfree hosted checkout, buyer tracking, and a complete ship → deliver → confirm → dispute → close → refund flow. Includes the private textile photo catalogue (63 records, 61 WhatsApp catalogue photos).",
+      "Apon is the first shop in a planned marketplace for cultural-identity pieces — Shantipur handloom sarees are the first expansion cluster. That marketplace is its own project with its own research track; it is named here, not merged into this case study.",
     ],
     facts: [
       { label: "Stack", value: "React, Vite, TypeScript (static)" },

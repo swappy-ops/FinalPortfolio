@@ -41,11 +41,10 @@ Decision Q7: AI drafts all, you correct client details.
 - Every project in the Work index got a one-sentence problem statement (who had the problem, what hurt, what they needed) and, where the archive records it, discovery and iteration notes. Seeds used verbatim from the chat: WorkGraph ("no clear passage of communication between students and the opportunities offered by the institute or independent actors") and Cott/Apon ("a safe method of selling sarees while carrying a logistical guarantee").
 - Several `peek` lines (the one-liner on cards) were rewritten from keyword lists into sentences; originals remain in the summary paragraphs.
 
-## 8. Preview images and empty space — DONE (site level), per-URL og pending
+## 8. Preview images and empty space — DONE
 Decision Q8: both in-app and share preview.
 - In-app: category shelves (`ProjectLedger` rows) now carry the screenshot as a thumbnail, hiding on narrow viewports.
-- `index.html` gained `og:title/description/image/url` + `twitter:card` so any link paste shows a card (uses the WorkGraph live shot).
-- Not possible on this stack: per-project og images for WhatsApp. The site is one SPA `index.html` on GitHub Pages, and WhatsApp never runs JS, so every `/work/<slug>` paste shows the same site card. True per-project cards need build-time static stubs — flagged, not done here.
+- Per-project share cards: `scripts/gen-og-pages.mjs` runs after `vite build` and writes `dist/work/<slug>/index.html` shells carrying that project's og:title/description/image/url (34 pages, generated from the same archive data via esbuild). Pages serves the stub, visitors still boot the SPA from it, WhatsApp gets a real card.
 
 ## 9. "Artefacts" wording — DONE
 Decision Q9: rename visible labels to Builds (British spelling was correct, but unreadable to a first-time visitor).
@@ -56,16 +55,18 @@ Decision Q9: rename visible labels to Builds (British spelling was correct, but 
 ## 10. Commits and push — DONE
 One commit per feature, pushed to `origin/main` at the end, GitHub Pages deploys from CI (`cp dist/index.html dist/404.html` step covers deep links).
 
+## Status after the 20 Dec replies
+- Q7 review: done — Apon's problem statement corrected to the truth ("no formal brief: the client ran a saree shop and needed to sell").
+- Evidence that exists but sits on the phone (client threads, Stars & Pines notebook photos): a new DATA LOCKED frame in the process board, gold-tagged, copy states it will appear as-taken after recovery. Nothing faked, nothing hidden.
+- Stars & Pines discovery copy fixed: no paper register existed; the reference is the ordinary notebooks hill-town shops keep.
+- Apon is labelled as the first shop of a planned cultural-identity marketplace; that marketplace is a separate project. Research done separately: `C:\Users\swapn\shantipur-marketplace\research.md` (Shantipur handloom cluster, GI, channels, models, phased plan; kept out of the portfolio repo).
+- Help desk (portfolio-helpdesk, pushed): Editorial renamed to Work everywhere, Universe card says it is the overview with case studies in Work, new Q.05 (what a build is) and Q.06 (why /work, /portfolio, /biodata).
+
 ## Still open (needs you)
-- Q7 review pass: correct any client facts in the new problem sentences (especially Cott/Apon, Abby's Place, DigiDhaara — the ones with named clients).
-- Per-project assets to turn NOT IN THE ARCHIVE frames into RECORDED:
-  - Amity WorkGraph: user interviews/messages that showed the "no passage" problem?
-  - Cott / Apon: the client's original ask (screenshot of the brief/WhatsApp thread).
-  - Stars & Pines: the paper booking register or notes that motivated the rebuild.
-  - Bhai-Chara Cafe: the two earlier iterations (only the latest is linked).
-  - Abby's Place / Thoda Slow: any rejected brand directions worth showing.
-  - Elena's Tutor Dashboard / Healthcare / SoundCloud / NTCC: Figma wireframe exports (the coursework PDFs already carry the research text).
-- Help desk (separate repo) should add the one-line gloss for "Builds" and note the Work/Portfolio route names.
+- WorkGraph: messages or posts showing the "no passage" problem, if any are worth exporting after the phone recovery.
+- Bhai-Chara Cafe: the two earlier June 2026 iterations (only the latest is linked).
+- Elena's Tutor Dashboard / Healthcare / SoundCloud / NTCC: Figma wireframe exports; the coursework PDFs already carry the research text.
+- Per-project share cards now ship; if the site later moves hosts, update ORIGIN in `scripts/gen-og-pages.mjs`.
 
 ## Unrelated in the tree
 - `public/blog.html`: notes-desktop window tab strip + post meta (pre-existing WIP, committed separately).

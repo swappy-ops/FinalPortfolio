@@ -49,6 +49,9 @@ export interface BoardNode {
   research?: string;
   /** the brainstorming stage: ideas tried, prototypes, named iterations */
   ideas?: string;
+  /** evidence that exists but sits on an unrecovered device (Swapnil's
+   *  phone, Dec 2026): shown as a data-locked frame, never faked or hidden */
+  locked?: string;
   facts?: NodeFact[];
   note?: string;
   links?: NodeLink[];

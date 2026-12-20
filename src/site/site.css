@@ -1329,6 +1329,25 @@ html { scrollbar-color: var(--ink4) transparent; }
   color: var(--ember-hi);
 }
 
+/* evidence that exists but waits on the phone's data recovery */
+.proc__tag--locked {
+  border-color: rgba(217, 164, 65, 0.5);
+  color: var(--gold);
+  background: rgba(217, 164, 65, 0.07);
+}
+.proc__frame--locked {
+  background: linear-gradient(rgba(217, 164, 65, 0.03), rgba(217, 164, 65, 0.03)), var(--bg1);
+  border-style: dashed;
+  border-color: rgba(217, 164, 65, 0.3);
+}
+.proc__locked {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+
 .proc__text {
   margin: 0;
   color: var(--ink2);

@@ -418,7 +418,7 @@ export function ProcessBoard({ project }: { project: Project }) {
   const builds = project.links;
   const anyRecorded = Boolean(problem || project.research || project.ideas || decisions.length || builds.length);
 
-  const frames: { label: string; ok: boolean; node: ReactNode }[] = [
+  const frames: { label: string; ok: boolean; node: ReactNode; lockedText?: string }[] = [
     {
       label: "Problem",
       ok: Boolean(problem),
@@ -434,6 +434,16 @@ export function ProcessBoard({ project }: { project: Project }) {
       ok: Boolean(project.ideas),
       node: <p className="proc__text">{project.ideas}</p>,
     },
+    ...(project.locked
+      ? [
+          {
+            label: "Evidence in hand",
+            ok: false,
+            node: null,
+            lockedText: project.locked,
+          },
+        ]
+      : []),
     {
       label: "The build",
       ok: decisions.length > 0,
@@ -492,16 +502,22 @@ export function ProcessBoard({ project }: { project: Project }) {
       </div>
       <div className="proc__grid">
         {frames.map((f, i) => (
-          <div key={f.label} className={`proc__frame${f.ok ? "" : " proc__frame--empty"}`}>
+          <div key={f.label} className={`proc__frame${f.lockedText ? " proc__frame--locked" : f.ok ? "" : " proc__frame--empty"}`}>
             <div className="proc__framehead mono">
               <b>
                 {String(i + 1).padStart(2, "0")} / {f.label}
               </b>
-              <span className={`proc__tag${f.ok ? "" : " proc__tag--missing"}`}>
-                {f.ok ? "RECORDED" : "NOT IN THE ARCHIVE"}
+              <span
+                className={`proc__tag${f.lockedText ? " proc__tag--locked" : f.ok ? "" : " proc__tag--missing"}`}
+              >
+                {f.lockedText ? "DATA LOCKED" : f.ok ? "RECORDED" : "NOT IN THE ARCHIVE"}
               </span>
             </div>
-            {f.ok ? (
+            {f.lockedText ? (
+              <p className="proc__locked">
+                <span aria-hidden="true">🔒</span> {f.lockedText}
+              </p>
+            ) : f.ok ? (
               f.node
             ) : (
               <p className="proc__empty">Not documented in the source archive — nothing invented to fill the gap.</p>

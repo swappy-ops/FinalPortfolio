@@ -49,6 +49,8 @@ export interface Project {
   problem?: string;
   research?: string;
   ideas?: string;
+  /** evidence held on the phone pending data recovery, shown as data-locked */
+  locked?: string;
   facts: NodeFact[];
   links: NodeLink[];
   related: Related[];
@@ -365,6 +367,7 @@ export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
   problem: node.problem,
   research: node.research,
   ideas: node.ideas,
+  locked: node.locked,
   facts: node.facts ?? [],
   links: node.links ?? [],
   related: relatedFor(node),
