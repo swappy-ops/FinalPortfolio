@@ -12,7 +12,7 @@ Decision Q1: rename the visible label and the mode route; keep `/biodata` as a w
 
 ## 2. Universe: keep name, say what it is — DONE
 Decision Q2: reveal only, no permanent static pill.
-- `u-about` line under the top bar: "An interconnected overview … Read the full case study in Work". Visible on arrival, wakes on pointer/scroll/key activity, fades to idle after 4 s (same language as the mode pill) — `src/universe/UniverseApp.tsx`, `universe.css`.
+- `u-about` toast under the top bar: "An interconnected overview … Read the full case study in Work". Shows once on arrival, fades out like a toast after 4.5 s regardless of pointer activity (revised from the wake-on-motion pill — it kept re-appearing while the mouse moved, so it never really left) — `src/universe/UniverseApp.tsx`, `universe.css`.
 - "About this page ?" link inside it goes to the help desk.
 
 ## 3. Universe windows redirect into the case study — DONE

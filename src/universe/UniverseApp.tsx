@@ -159,25 +159,17 @@ export function UniverseApp() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
-  /* The "about this page" line follows the mode-pill behaviour (Niharika:
-     the expectation to set is that Universe is only the interconnected
-     overview; the case studies live in Work). It is visible on arrival and
-     whenever the visitor moves or scrolls, and fades to idle so the sky
-     stays the page — reveal, not a permanent badge. */
+  /* The "about this page" toast (Niharika: the expectation to set is that
+     Universe is only the interconnected overview; the case studies live in
+     Work). It appears once on arrival and disappears on a fixed timer
+     regardless of pointer activity — a toast, not a badge that follows the
+     mouse around the page. */
   const [aboutVisible, setAboutVisible] = useState(true);
   const aboutTimer = useRef<number | null>(null);
   useEffect(() => {
-    const show = () => {
-      setAboutVisible(true);
-      if (aboutTimer.current) window.clearTimeout(aboutTimer.current);
-      aboutTimer.current = window.setTimeout(() => setAboutVisible(false), 4000);
-    };
-    show();
-    const EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"] as const;
-    EVENTS.forEach((e) => window.addEventListener(e, show, { passive: true }));
+    aboutTimer.current = window.setTimeout(() => setAboutVisible(false), 4500);
     return () => {
       if (aboutTimer.current) window.clearTimeout(aboutTimer.current);
-      EVENTS.forEach((e) => window.removeEventListener(e, show));
     };
   }, []);
   const [helpTool, setHelpTool] = useState<HelpTool>("pointer");

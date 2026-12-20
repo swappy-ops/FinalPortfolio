@@ -113,37 +113,40 @@
   font-size: 10px;
 }
 
-/* ── about-this-page line ──
-   Reveals on arrival and on pointer/scroll activity, fades to idle — the
-   same wake-on-motion language as the mode pill. A translucent white chip
-   under the top bar so the first thing a visitor learns is what this page
-   is (an overview) and where the case studies are (Work). */
+/* ── about-this-page toast ──
+   Appears once on arrival, fades out on a fixed timer like a toast —
+   independent of pointer activity. A dark toast card under the top bar so
+   the first thing a visitor learns is what this page is (an overview) and
+   where the case studies are (Work). */
 .u-about {
   position: absolute;
   top: 56px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(0);
   z-index: 300;
-  max-width: min(560px, 88vw);
+  max-width: min(420px, calc(100vw - 32px));
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 8px 14px;
-  background: rgba(232, 228, 216, 0.08);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 16px 12px;
+  background: rgba(8, 8, 7, 0.72);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(232, 228, 216, 0.16);
-  border-radius: 999px;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   color: rgba(232, 228, 216, 0.78);
   font-size: 11.5px;
-  line-height: 1.5;
+  line-height: 1.55;
   opacity: 1;
-  transition: opacity 700ms ease;
+  transition: opacity 600ms ease, transform 600ms ease;
   pointer-events: auto;
 }
 
+/* A toast leaves downward-faded: gone, not merely dimmed in place. */
 .u-about.is-idle {
   opacity: 0;
+  transform: translateX(-50%) translateY(-10px);
   pointer-events: none;
 }
 

@@ -34,7 +34,6 @@ import {
 const HANDOVER_MS = 6000;
 const VEIL_IN_MS = 460;
 let handoverDone = false;
-
 function modeFromPath(pathname: string): Mode {
   const p = stripBase(pathname).replace(/\/+$/, "") || "/";
   /* "/" is the Universe home; "/universe" is a legacy alias.
@@ -55,6 +54,10 @@ export default function Shell() {
   /* Datamosh handover phases: "in" tears the veil over the Universe, "out"
      tears it away over Biodata, "off" is idle. */
   const [veil, setVeil] = useState<"off" | "in" | "out">("off");
+  /* The post-handover toast on the Work side: it fades in only once the
+     datamosh has fully torn away, then dismisses itself like the Universe
+     "about this page" toast. "off" → "on" (fade in) → "idle" (faded out). */
+  const [workToast, setWorkToast] = useState<"off" | "on" | "idle">("off");
 
   useEffect(
     () =>
@@ -111,6 +114,20 @@ export default function Shell() {
     if (mode === "map") document.title = "Map — Swapnil S. Karki";
     if (mode === "notes") document.title = "Field notes: Swapnil S. Karki";
   }, [mode]);
+
+  /* The Work toast is a one-shot: leaving Biodata clears it so a later
+     plain navigation never replays a stale notice. */
+  useEffect(() => {
+    if (mode !== "biodata" && workToast !== "off") setWorkToast("off");
+  }, [mode, workToast]);
+
+  /* Self-dismiss timer for the Work toast, same language as the Universe
+     "about this page" toast. */
+  useEffect(() => {
+    if (workToast !== "on") return;
+    const t = window.setTimeout(() => setWorkToast("idle"), 4500);
+    return () => window.clearTimeout(t);
+  }, [workToast]);
 
   /* Biodata always shows the URL's own page — never a remembered
      selection. Cross-mode entity landings arrive via the bridge
@@ -224,10 +241,34 @@ export default function Shell() {
       )}
 
       <ModeSelector mode={mode} />
+      {mode === "biodata" && workToast !== "off" && (
+        <div
+          className={`mode-toast${workToast === "idle" ? " is-idle" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <p>
+            The detailed case studies live here, in Work. The overview was{" "}
+            <b>Universe</b>; switch back from the pill.
+          </p>
+          <a
+            href="https://swappy-ops.github.io/portfolio-helpdesk/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            About this page ?
+          </a>
+        </div>
+      )}
       <div
         className={`mode-veil is-${veil}`}
         aria-hidden="true"
-        onAnimationEnd={() => setVeil((v) => (v === "out" ? "off" : v))}
+        onAnimationEnd={() => {
+          /* The Work toast arrives only after the datamosh has fully
+             torn away over Biodata, never during the animation. */
+          if (veil === "out") setWorkToast("on");
+          setVeil((v) => (v === "out" ? "off" : v));
+        }}
       />
     </>
   );
