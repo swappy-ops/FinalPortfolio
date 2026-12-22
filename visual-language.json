@@ -1,0 +1,53 @@
+{
+  "schema": "visual-language/1",
+  "project": "FinalPortfolio",
+  "authority": "Ember and Ink",
+  "updated": "2026-12-20",
+  "tokens": {
+    "palette": {
+      "bg0": "#100f0d",
+      "bg1": "#161311",
+      "bg2": "#1c1917",
+      "bg3": "#26221e",
+      "ink": "#ebe7dd",
+      "ink2": "#a29c91",
+      "ink3": "#726d63",
+      "ink4": "#514c44",
+      "line": "rgba(235,231,221,0.1)",
+      "line2": "rgba(235,231,221,0.22)",
+      "ember": "#e4572e",
+      "emberHi": "#f07a44",
+      "emberDim": "rgba(228,87,46,0.12)",
+      "sage": "#9caa8b",
+      "gold": "#d9a441",
+      "violet": "#a492c9"
+    },
+    "typography": {
+      "display": "Instrument Serif",
+      "body": "Instrument Sans",
+      "mono": "JetBrains Mono"
+    },
+    "geometry": {
+      "radius": "3px",
+      "gutter": "clamp(18px, 4.2vw, 72px)",
+      "maxWidth": "1560px"
+    },
+    "motion": {
+      "ease": "cubic-bezier(0.22, 0.61, 0.21, 1)",
+      "reducedMotion": "respect reduced motion"
+    }
+  },
+  "rules": [
+    "Keep the dark warm editorial system.",
+    "Use ember orange as the single accent.",
+    "Keep hairlines as the structural language.",
+    "Keep film grain and the ember wash.",
+    "Respect reduced motion.",
+    "Do not replace the type system without approval."
+  ],
+  "authorityFiles": [
+    "REDESIGN-NOTES.md",
+    "src/site/site.css",
+    "src/styles.css"
+  ]
+}
