@@ -5,3 +5,7 @@ ChatGPT Image*.png
 .openchamber/
 *.tsbuildinfo
 .DS_Store
+*.log
+*-out.txt
+__pycache__/
+scripts/_probe_*.py
