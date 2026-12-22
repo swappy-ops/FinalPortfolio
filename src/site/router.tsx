@@ -193,6 +193,6 @@ export function matchRoute(path: string): { name: string; param?: string } {
   if (parts[0] === "portfolio") return { name: "home" };
   if (parts[0] === "work") return parts[1] ? { name: "project", param: parts[1] } : { name: "work" };
   if (parts[0] === "writing") return parts[1] ? { name: "piece", param: parts[1] } : { name: "writing" };
-  if (["about", "timeline", "contact", "board", "sound"].includes(parts[0])) return { name: parts[0] };
+  if (["about", "timeline", "contact", "sound"].includes(parts[0])) return { name: parts[0] };
   return { name: "notfound" };
 }

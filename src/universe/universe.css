@@ -113,68 +113,6 @@
   font-size: 10px;
 }
 
-/* ── about-this-page toast ──
-   Appears once on arrival, fades out on a fixed timer like a toast —
-   independent of pointer activity. A dark toast card under the top bar so
-   the first thing a visitor learns is what this page is (an overview) and
-   where the case studies are (Work). */
-.u-about {
-  position: absolute;
-  top: 56px;
-  left: 50%;
-  transform: translateX(-50%) translateY(0);
-  z-index: 300;
-  max-width: min(420px, calc(100vw - 32px));
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 10px 16px 12px;
-  background: rgba(8, 8, 7, 0.72);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(232, 228, 216, 0.16);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  color: rgba(232, 228, 216, 0.78);
-  font-size: 11.5px;
-  line-height: 1.55;
-  opacity: 1;
-  transition: opacity 600ms ease, transform 600ms ease;
-  pointer-events: auto;
-}
-
-/* A toast leaves downward-faded: gone, not merely dimmed in place. */
-.u-about.is-idle {
-  opacity: 0;
-  transform: translateX(-50%) translateY(-10px);
-  pointer-events: none;
-}
-
-.u-about p {
-  margin: 0;
-}
-
-.u-about b {
-  color: #e4572e;
-  font-weight: 600;
-}
-
-.u-about__help {
-  flex: none;
-  color: #e8e4d8;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .u-about {
-    transition: none;
-  }
-}
-
 .u-search {
   position: relative;
 }

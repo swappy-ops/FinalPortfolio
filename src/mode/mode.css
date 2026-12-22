@@ -318,30 +318,6 @@
   animation-duration: 620ms;
 }
 
-/* Map — blueprint: fast and fine, cool cyan + pale steel */
-.mode-veil.v-map.is-in,
-.mode-veil.v-map.is-out {
-  animation-duration: 380ms;
-}
-.mode-veil.v-map.is-in::before,
-.mode-veil.v-map.is-out::before {
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(40, 200, 255, 0.55) 0 3px,
-    rgba(40, 200, 255, 0) 3px 9px
-  );
-  animation-duration: 380ms;
-}
-.mode-veil.v-map.is-in::after,
-.mode-veil.v-map.is-out::after {
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(122, 162, 247, 0.4) 0 6px,
-    rgba(122, 162, 247, 0) 6px 14px
-  );
-  animation-duration: 380ms;
-}
-
 /* RPG — 8-bit: chunky blocks, slow and heavy, green + purple */
 .mode-veil.v-rpg.is-in,
 .mode-veil.v-rpg.is-out {
@@ -518,11 +494,6 @@
 
 body[data-mode="universe"] {
   background: #04060c;
-  overflow: hidden;
-  height: 100%;
-}
-
-body[data-mode="map"] {
   overflow: hidden;
   height: 100%;
 }

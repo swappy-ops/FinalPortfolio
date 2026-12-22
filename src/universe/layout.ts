@@ -15,14 +15,13 @@
 
 export const GALAXY_RING = 1280;
 export const BEACON_RING = 1820;
-/** The galaxy ring is a slight ellipse, as it is on the Map board. */
+/** The galaxy ring is a slight ellipse. */
 export const GALAXY_Y_SQUASH = 0.92;
 
-/* Explicit, deterministic galaxy slots. The ring is split the way the Map
-   board is split, so switching views keeps the same geography: WORK domains
-   sit on the RIGHT half (angles -90…90), PERSONAL domains on the LEFT half
-   (90…270), and the Daybook sits at the bottom-right where the Map puts
-   Writing. Angles are degrees on the galaxy ring. The slots are also spread
+/* Explicit, deterministic galaxy slots. The geography stays stable across
+   views: WORK domains sit on the RIGHT half (angles -90…90), PERSONAL
+   domains on the LEFT half (90…270), and the Daybook sits at the
+   bottom-right. Angles are degrees on the galaxy ring. The slots are also spread
    far enough apart that no galaxy label is swallowed by a neighbour's label
    (the renderer drops a label it cannot place). */
 export const GALAXY_SLOTS: Array<{ id: string; angle: number }> = [
@@ -30,7 +29,7 @@ export const GALAXY_SLOTS: Array<{ id: string; angle: number }> = [
   { id: "galaxy-amity", angle: -70 },
   { id: "galaxy-edc", angle: -25 },
   { id: "galaxy-work", angle: 20 },
-  // writing — bottom-right, below the work side (as on the Map)
+  // writing — bottom-right, below the work side
   { id: "galaxy-writing", angle: 65 },
   // personal — left half
   { id: "galaxy-products", angle: 115 },

@@ -6,7 +6,7 @@
 import * as React from "react";
 import { Fragment } from "react";
 import { MODE_ROUTES, modeNavigate, useSelection, type Mode } from "../model/store";
-import { boardNodeIdFor, entity } from "../model/registry";
+import { entity } from "../model/registry";
 import { openEntityIn } from "../model/bridge";
 import { hasRpgItem } from "../rpg/rpg-data";
 
@@ -14,7 +14,6 @@ export const MODE_META: { id: Mode; label: string; hint: string }[] = [
   { id: "universe", label: "Universe", hint: "Interconnected systems" },
   { id: "biodata", label: "Work", hint: "Case studies and process" },
   { id: "rpg", label: "RPG", hint: "A constructed identity" },
-  { id: "map", label: "Map", hint: "The underlying information" },
   { id: "notes", label: "Terminal", hint: "Field notes from the terminal" },
 ];
 
@@ -25,7 +24,6 @@ export function ModeSelector({ mode }: { mode: Mode }) {
   const visibleIn = (m: Mode): boolean => {
     if (!sel) return false;
     if (m === "universe") return true;
-    if (m === "map") return Boolean(boardNodeIdFor(sel.id));
     if (m === "rpg") return Boolean(sel.rpgItemId);
     /* The field notes are not a perspective on the selection. */
     if (m === "notes") return false;
@@ -222,8 +220,8 @@ export function ModeSelector({ mode }: { mode: Mode }) {
         href="https://swappy-ops.github.io/portfolio-helpdesk/"
         target="_blank"
         rel="noopener noreferrer"
-        title="What is this? A guide to the five perspectives (opens in a new tab)"
-        aria-label="About the five perspectives"
+        title="What is this? A guide to the four perspectives (opens in a new tab)"
+        aria-label="About the four perspectives"
       >
         <span className="mode-pill__help-mark" aria-hidden="true">?</span>
       </a>
@@ -238,7 +236,6 @@ export function ModeChips({ entityId, current }: { entityId: string | null; curr
   const chips = MODE_META.filter((m) => m.id !== current && m.id !== "notes").map((m) => ({
     ...m,
     disabled:
-      (m.id === "map" && !boardNodeIdFor(e.id)) ||
       (m.id === "rpg" && !e.rpgItemId) ||
       (m.id === "biodata" && !e.editorialRoute),
   }));

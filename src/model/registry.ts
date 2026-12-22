@@ -1,7 +1,7 @@
 /* The entity registry — builds every selectable object of THE UNIVERSE
    from the existing archive (src/data/nodes.ts, src/data/pieceIndex.ts,
    src/data/links.ts, src/site/data.ts). This is the single source of
-   truth shared by Biodata, RPG, Map and Universe: the copy is pulled
+   truth shared by Biodata, RPG and Universe: the copy is pulled
    live from the archive nodes, never restated here. */
 
 import { NODE_INDEX, findNode } from "../data/nodes";

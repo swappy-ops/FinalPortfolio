@@ -26,7 +26,6 @@ npm run preview  # serve the production build
 | `/rpg/settings` | SETTINGS — scanlines, motion, exits |
 | `/portfolio` | The clean editorial portfolio (previous home page) |
 | `/work/*`, `/writing/*`, `/about`, `/timeline`, `/contact` | Editorial site, unchanged |
-| `/board`, `/archive.html` | Interactive isometric board archive, unchanged |
 
 The editorial portfolio stays reachable from: the ⏻ EDITORIAL button in the menu bar,
 every inspector's "Open in the editorial portfolio" link, and Settings.

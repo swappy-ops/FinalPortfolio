@@ -1,5 +1,5 @@
 /* The shared timeline — one slider that drives the visible historical
-   state of the Universe (and dims the Map's records). Vertical on
+   state of the Universe. Vertical on
    desktop, horizontal on mobile. Ticks are evenly spaced across the
    track's range and carry no numbers: the active year in the head is the
    only figure, so the track stays a clean editorial scale. */

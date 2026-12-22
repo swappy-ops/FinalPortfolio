@@ -68,7 +68,6 @@ export function Footer() {
             <p className="footer__line">Design <i>/</i> systems <i>/</i> sound <i>/</i> words</p>
           </div>
           <div className="footer__links">
-            <Link to="/board" className="footer__board">Enter the board <Arrow /></Link>
             <Link to="/work" className="footer__board">Read the work <Arrow /></Link>
             <Link to="/contact" className="footer__board">Start a brief <Arrow /></Link>
           </div>

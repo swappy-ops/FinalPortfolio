@@ -1,18 +1,17 @@
 # Swapnil S. Karki — UX Design Portfolio
 
-One portfolio, five perspectives on the same archive. **Universe is the
-default entry point** (`/`); Editorial, Map and RPG extend exploration from
+One portfolio, four perspectives on the same archive. **Universe is the
+default entry point** (`/`); Editorial and RPG extend exploration from
 there, and **Terminal** (`/notes`) sits alongside them.
 
 | Mode | Route | Perspective |
 | --- | --- | --- |
 | Editorial | `/portfolio` (legacy alias `/biodata`), `/work`, `/work/*`, `/writing/*`, `/sound`, `/about`, `/timeline`, `/contact` | The Work portfolio — case studies with process boards, plus the human story on the front page. Project listings are text-first: title and description precede imagery. The timeline reads **Present → 2020**. |
 | Universe | `/` (alias `/universe`) | The wider view — interconnected galaxies → systems → planets → artefacts, progressive disclosure by zoom |
-| Map | `/map` (standalone: `/archive.html`) | The underlying information structure — the explorable isometric board |
 | RPG | `/rpg` (character sheet), `/rpg/inventory`, … | A constructed identity — character sheet, inventory, quests, skills |
 | Terminal | `/notes` (page: `blog.html`) | Field notes from the terminal: a self-contained single-file blog embedded full viewport, with its own theme, typewriter and GitHub counters |
 
-All four perspective modes share one data model (`src/model/registry.ts`, built
+All three perspective modes share one data model (`src/model/registry.ts`, built
 live from
 `src/data/nodes.ts`), one selected entity, and one timeline year
 (`src/model/store.ts`). Switching modes preserves the selected object;
@@ -21,7 +20,7 @@ Terminal is not a view of the selection, so it never appears as a chip.
 
 The **Confused?** button in the persistent mode pill opens the standalone help
 desk at <https://swappy-ops.github.io/portfolio-helpdesk/> in a new tab. That
-page explains the five perspectives and the one archive beneath them. Keeping
+page explains the four perspectives and the one archive beneath them. Keeping
 it on its own repo makes the explanation editable without touching the site.
 
 ## Develop
@@ -50,7 +49,7 @@ say so explicitly on their process boards.
 ## Archive additions (December 2026)
 
 Sorted from the local Downloads/College archive into the shared data model
-(Editorial, Universe, Map and RPG all pick them up automatically):
+(Editorial, Universe and RPG all pick them up automatically):
 
 - **College case studies** — `elena-tutor` (persona dashboard concept +
   Assignments 2–3 PDFs), `healthcare-omnichannel` (submission PDF; its

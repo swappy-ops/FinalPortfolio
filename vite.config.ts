@@ -12,7 +12,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(process.cwd(), "index.html"),
-        board: resolve(process.cwd(), "archive.html"),
       },
     },
   },

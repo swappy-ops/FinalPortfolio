@@ -1,10 +1,8 @@
 /* Theme entry point.
    The original editorial stylesheet stays untouched in styles.css and is
-   imported into the `base` layer. The night map is a separate file imported
-   into the `night` layer, which wins the cascade. To compare with the
-   original, open the site with ?theme=base (see main.tsx). */
+   imported into the `base` layer. The night theme is a separate file imported
+   into the `night` layer, which wins the cascade. */
 
 @layer base, night;
 @import "./styles.css" layer(base);
 @import "./night-theme.css" layer(night);
-@import "./board/board.css";

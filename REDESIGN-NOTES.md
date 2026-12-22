@@ -74,5 +74,3 @@ npm run build   # production build into dist/
 npm run preview # serve the production build
 ```
 
-The interactive board lives at `/archive.html` (also embedded at `/board`).
-The board's own base theme is still reachable at `/archive.html?theme=base`.

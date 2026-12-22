@@ -27,7 +27,6 @@ function titleFor(name: string, param?: string) {
     writing: "Writing — Swapnil S. Karki",
     sound: "Sound — Swapnil S. Karki",
     contact: "Contact — Swapnil S. Karki",
-    board: "Board — Swapnil S. Karki",
     notfound: "Not found — Swapnil S. Karki",
   };
   return map[name] ?? map.notfound;
@@ -82,19 +81,6 @@ function Views() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [name, navigate]);
-
-  if (name === "board") {
-    return (
-      <>
-        <Masthead />
-        <RevealOnScroll path={path} />
-        <main id="main" className="board-frame">
-          <iframe src={`${import.meta.env.BASE_URL}archive.html`} title="Explorable board archive" />
-          <Link to="/portfolio" className="board-frame__back mono">← Back to the site</Link>
-        </main>
-      </>
-    );
-  }
 
   let view;
   switch (name) {

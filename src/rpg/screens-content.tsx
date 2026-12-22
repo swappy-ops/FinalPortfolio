@@ -474,15 +474,6 @@ export function SettingsScreen({
             {settings.motion ? "ON" : "OFF"}
           </button>
         </div>
-        <div className="r-setrow">
-          <div>
-            <div className="r-setrow__label">INTERACTIVE BOARD</div>
-            <div className="r-setrow__note">The whole archive as an explorable isometric map.</div>
-          </div>
-          <a className="r-btn r-setrow__ctl" href={withBase("/map")} style={{ textDecoration: "none" }}>
-            OPEN
-          </a>
-        </div>
       </Panel>
       <Panel title="ABOUT THIS INTERFACE" hint="content credit">
         <p style={{ color: "var(--r-dim)", fontSize: 12 }}>

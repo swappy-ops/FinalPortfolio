@@ -104,10 +104,6 @@ export default function Work() {
               )}
             </aside>
           </div>
-
-          <div className="section__end mono">
-            <Link to="/board">Prefer a map? Enter the board <Arrow /></Link>
-          </div>
         </div>
       </section>
     </>

@@ -1153,20 +1153,6 @@ html { scrollbar-color: var(--ink4) transparent; }
 .footer__top-link { text-decoration: none; transition: color 200ms ease; }
 .footer__top-link:hover { color: var(--ember-hi); }
 
-/* ── board frame ───────────────────────────────────────────────────────── */
-
-.board-frame { position: relative; height: calc(100vh - 66px); background: var(--bg0); }
-.board-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
-.board-frame__back {
-  position: absolute; left: 16px; bottom: 16px; z-index: 5;
-  font-size: 9.5px; text-decoration: none;
-  background: rgba(16, 15, 13, 0.85); border: 1px solid var(--line2);
-  padding: 10px 16px; border-radius: 999px;
-  backdrop-filter: blur(8px);
-  transition: color 200ms ease, border-color 200ms ease;
-}
-.board-frame__back:hover { color: var(--ember-hi); border-color: var(--ember); }
-
 /* ── responsive ────────────────────────────────────────────────────────── */
 
 @media (max-width: 1180px) {
@@ -1232,7 +1218,6 @@ html { scrollbar-color: var(--ink4) transparent; }
   .field input, .field select, .field textarea { font-size: 15px; }
   .footer__links { min-width: 0; }
   .biglink { width: 100%; justify-content: center; }
-  .board-frame__back { left: 10px; bottom: 10px; }
 }
 
 /* ── reduced motion ────────────────────────────────────────────────────── */

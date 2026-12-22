@@ -159,19 +159,6 @@ export function UniverseApp() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
-  /* The "about this page" toast (Niharika: the expectation to set is that
-     Universe is only the interconnected overview; the case studies live in
-     Work). It appears once on arrival and disappears on a fixed timer
-     regardless of pointer activity — a toast, not a badge that follows the
-     mouse around the page. */
-  const [aboutVisible, setAboutVisible] = useState(true);
-  const aboutTimer = useRef<number | null>(null);
-  useEffect(() => {
-    aboutTimer.current = window.setTimeout(() => setAboutVisible(false), 4500);
-    return () => {
-      if (aboutTimer.current) window.clearTimeout(aboutTimer.current);
-    };
-  }, []);
   const [helpTool, setHelpTool] = useState<HelpTool>("pointer");
 
   /* ── camera helpers ─────────────────────────────────────────────────── */
@@ -774,21 +761,6 @@ export function UniverseApp() {
           )}
         </div>
       </header>
-
-      <div className={`u-about${aboutVisible ? "" : " is-idle"}`} aria-live="polite">
-        <p>
-          An interconnected overview of the whole archive — the detailed case studies live in the
-          Work portfolio. Open any object and follow <b>Read the full case study in Work</b>.
-        </p>
-        <a
-          className="u-about__help"
-          href="https://swappy-ops.github.io/portfolio-helpdesk/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          About this page ?
-        </a>
-      </div>
 
       <Timeline />
 

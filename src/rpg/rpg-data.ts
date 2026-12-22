@@ -409,17 +409,6 @@ export const ARTEFACT_ITEMS: InvItem[] = [
     desc: `All ${PIECE_COUNT} titled Daybook pieces, 2023-08-27 → 2026-11-22 — poems, lyrics and spoken-word texts. Readable in WRITING.`,
     href: "/writing",
   },
-  {
-    category: "artefacts" as const,
-    id: "a:board",
-    name: "The Interactive Board",
-    sub: "Archive system · isometric map",
-    icon: "map",
-    rarity: "VERIFIED",
-    tier: "rich",
-    desc: "An explorable isometric board of the whole archive — every project, role and piece as a building. Reachable from SETTINGS.",
-    href: "/board",
-  },
 ];
 
 /* ── ABILITIES — the archive's own skill vocabulary, one slot each ─────── */

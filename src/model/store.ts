@@ -1,16 +1,15 @@
 /* Global cross-mode stores.
    One selected portfolio entity + one timeline year, shared by Biodata,
-   RPG, Map and Universe. Selection survives full page loads via
+   RPG and Universe. Selection survives full page loads via
    sessionStorage, so plain <a href> navigation between old routes keeps
    context too. */
 
 import { useSyncExternalStore } from "react";
 
-export type Mode = "universe" | "map" | "rpg" | "biodata" | "notes";
+export type Mode = "universe" | "rpg" | "biodata" | "notes";
 
 export const MODE_ROUTES: Record<Exclude<Mode, never>, string> = {
   universe: "/",
-  map: "/map",
   rpg: "/rpg",
   /* The mode the pill calls "Work" lands on the case-study index at /work
      (the internal mode id stays "biodata"). The editorial front page lives
@@ -118,7 +117,7 @@ export function useTimelineYear(): number {
   );
 }
 
-/* ── shell navigation (all five modes live in one SPA) ─────────────────── */
+/* ── shell navigation (all four modes live in one SPA) ─────────────────── */
 
 const NAVIGATE_EVENT = "universe:navigate";
 
