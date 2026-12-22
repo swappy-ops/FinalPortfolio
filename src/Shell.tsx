@@ -55,16 +55,9 @@ export default function Shell() {
   const [veil, setVeil] = useState<"off" | "in" | "out">("off");
   const veilRef = useRef(veil);
   veilRef.current = veil;
-  /* The Work toast is a one-shot only after the quiet-idle handover, never
-     after an ordinary pill/chip datamosh. */
-  const handoverToastRef = useRef(false);
   /* Which layer the current tear belongs to: the veil is tinted, textured
      and timed per destination mode (v-universe, v-biodata, …). */
   const [veilTarget, setVeilTarget] = useState<Mode | null>(null);
-  /* The post-handover toast on the Work side: it fades in only once the
-     datamosh has fully torn away, then dismisses itself like the Universe
-     "about this page" toast. "off" → "on" (fade in) → "idle" (faded out). */
-  const [workToast, setWorkToast] = useState<"off" | "on" | "idle">("off");
 
   useEffect(
     () =>
@@ -126,7 +119,6 @@ export default function Shell() {
       window.setTimeout(() => {
         if (cancelled) return;
         handoverDone = true;
-        handoverToastRef.current = true;
         setVeilTarget("biodata");
         setVeil("in");
         timers.push(
@@ -154,20 +146,6 @@ export default function Shell() {
     if (mode === "universe") document.title = "Swapnil S. Karki — THE UNIVERSE";
     if (mode === "notes") document.title = "Field notes: Swapnil S. Karki";
   }, [mode]);
-
-  /* The Work toast is a one-shot: leaving Biodata clears it so a later
-     plain navigation never replays a stale notice. */
-  useEffect(() => {
-    if (mode !== "biodata" && workToast !== "off") setWorkToast("off");
-  }, [mode, workToast]);
-
-  /* Self-dismiss timer for the Work toast, same language as the Universe
-     "about this page" toast. */
-  useEffect(() => {
-    if (workToast !== "on") return;
-    const t = window.setTimeout(() => setWorkToast("idle"), 4500);
-    return () => window.clearTimeout(t);
-  }, [workToast]);
 
   /* Biodata always shows the URL's own page — never a remembered
      selection. Cross-mode entity landings arrive via the bridge
@@ -261,36 +239,10 @@ export default function Shell() {
       )}
 
       <ModeSelector mode={mode} />
-      {mode === "biodata" && workToast !== "off" && (
-        <div
-          className={`mode-toast${workToast === "idle" ? " is-idle" : ""}`}
-          role="status"
-          aria-live="polite"
-        >
-          <p>
-            The detailed case studies live here, in Work. The overview was{" "}
-            <b>Universe</b>; switch back from the pill.
-          </p>
-          <a
-            href="https://swappy-ops.github.io/portfolio-helpdesk/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            About this page ?
-          </a>
-        </div>
-      )}
       <div
         className={`mode-veil is-${veil}${veilTarget ? ` v-${veilTarget}` : ""}`}
         aria-hidden="true"
         onAnimationEnd={() => {
-          /* The Work toast arrives only when this tear-away belongs to the
-             quiet-idle handover, and only after the datamosh has fully
-             finished — never during the animation, never on pill taps. */
-          if (veil === "out" && handoverToastRef.current) {
-            handoverToastRef.current = false;
-            setWorkToast("on");
-          }
           if (veil === "out") setVeilTarget(null);
           setVeil((v) => (v === "out" ? "off" : v));
         }}
