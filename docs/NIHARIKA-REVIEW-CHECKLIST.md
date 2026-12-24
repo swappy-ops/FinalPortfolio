@@ -5,7 +5,7 @@ Status as of this pass. Decisions from the card answers are noted per item.
 ## 1. Rename "Biodata" to "Work" — DONE
 Decision Q1: rename the visible label and the mode route; keep `/biodata` as a working alias so old shares do not die.
 - Mode pill now reads **Work** ("Case studies and process") — `src/mode/ModeSelector.tsx`.
-- Work pill and Universe handover land on the case-study index `/work` — `src/model/store.ts`.
+- Work pill and Universe handover both land on `/about` (revised 22 Dec, `eb89963` hand over to About; the case-study index `/work` stays reachable from the site nav and the About page) — `src/model/store.ts`.
 - Editorial front page canonical URL is now `/portfolio` (masthead brand, Escape, board back-link, 404 home link). `/biodata` still resolves there.
 - Copy sweep: RPG inspector ("Read the full case study in Work →", "Work portfolio"), Universe Daybook chip note, README route table.
 - Internal mode id stays `biodata` (code only, never shown).

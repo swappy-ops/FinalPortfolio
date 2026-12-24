@@ -11,10 +11,13 @@ export type Mode = "universe" | "rpg" | "biodata" | "notes";
 export const MODE_ROUTES: Record<Exclude<Mode, never>, string> = {
   universe: "/",
   rpg: "/rpg",
-  /* The mode the pill calls "Work" lands on the case-study index at /work
-     (the internal mode id stays "biodata"). The editorial front page lives
+  /* The mode the pill calls "Work" lands on /about, the same page the
+     Universe → About handover opens, so the cinematic first pass and a
+     manual pill tap end in the same place (the internal mode id stays
+     "biodata"). The case-study index at /work stays reachable from the
+     About page and the site's own nav. The editorial front page lives
      at "/portfolio"; "/biodata" remains a legacy alias for it. */
-  biodata: "/work",
+  biodata: "/about",
   /* Field notes: the single-file blog embedded full viewport. */
   notes: "/notes",
 };

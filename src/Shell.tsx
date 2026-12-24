@@ -15,6 +15,7 @@ import { ModeSelector } from "./mode/ModeSelector";
 import { entity } from "./model/registry";
 import {
   getSelection,
+  MODE_ROUTES,
   onShellNavigate,
   setVeilNavigator,
   shellNavigate,
@@ -123,7 +124,7 @@ export default function Shell() {
         setVeil("in");
         timers.push(
           window.setTimeout(() => {
-            shellNavigate("/about");
+            shellNavigate(MODE_ROUTES.biodata);
             setVeil("out");
           }, VEIL_IN_MS),
         );
