@@ -358,6 +358,16 @@ function flowFor(id: string): { src: string; label: string }[] | undefined {
   }));
 }
 
+/* One reading order everywhere Biodata is represented:
+   Projects → College → Research & Community → Creative. Entry numbers follow
+   this order so the ledgers read continuously top to bottom. */
+export const CATEGORY_ORDER = [
+  "Products & Systems",
+  "College & Community",
+  "Research & Community",
+  "Creative Practice",
+];
+
 const rawProjects: BoardNode[] = (ROOT.children ?? [])
   .filter((c) => PROJECT_CHAPTERS.includes(c.id))
   .flatMap((c) => c.children ?? [])
@@ -365,36 +375,45 @@ const rawProjects: BoardNode[] = (ROOT.children ?? [])
 
 export const PROJECT_IDS = new Set(rawProjects.map((p) => p.id));
 
-export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
-  id: node.id,
-  slug: node.id,
-  no: String(i + 1).padStart(2, "0"),
-  title: node.title,
-  category:
-    CHAPTER_LABEL[
-      (ROOT.children ?? []).find((c) => c.children?.some((x) => x.id === node.id))?.id ?? ""
-    ] ?? "Archive",
-  year: node.date && /\d{4}/.test(node.date) ? node.date : undefined,
-  note: node.date && !/\d{4}/.test(node.date) ? node.date : undefined,
-  description: node.peek,
-  badge: node.badge,
-  status: node.status,
-  paragraphs: node.summary ?? [],
-  problem: node.problem,
-  research: node.research,
-  ideas: node.ideas,
-  locked: node.locked,
-  facts: node.facts ?? [],
-  links: node.links ?? [],
-  related: relatedFor(node),
-  art: ART[node.id] ?? "index",
-  featured: FEATURED.has(node.id),
-  shot: SHOTS[node.id] ? `${SHOT_BASE}${node.id}.jpg` : undefined,
-  shotLabel: SHOTS[node.id],
-  live: liveFor(node.links ?? []),
-  flow: flowFor(node.id),
-  flowLabel: FLOW_LABELS[node.id],
-}));
+/* Build the entries, group them into the CATEGORY_ORDER shelves, keep the
+   archive order inside each shelf, then number straight down the combined
+   list — so every index page reads 01, 02, 03 … without jumps backwards. */
+export const PROJECTS: Project[] = rawProjects
+  .map((node) => {
+    const project: Project = {
+      id: node.id,
+      slug: node.id,
+      no: "",
+      title: node.title,
+      category:
+        CHAPTER_LABEL[
+          (ROOT.children ?? []).find((c) => c.children?.some((x) => x.id === node.id))?.id ?? ""
+        ] ?? "Archive",
+      year: node.date && /\d{4}/.test(node.date) ? node.date : undefined,
+      note: node.date && !/\d{4}/.test(node.date) ? node.date : undefined,
+      description: node.peek,
+      badge: node.badge,
+      status: node.status,
+      paragraphs: node.summary ?? [],
+      problem: node.problem,
+      research: node.research,
+      ideas: node.ideas,
+      locked: node.locked,
+      facts: node.facts ?? [],
+      links: node.links ?? [],
+      related: relatedFor(node),
+      art: ART[node.id] ?? "index",
+      featured: FEATURED.has(node.id),
+      shot: SHOTS[node.id] ? `${SHOT_BASE}${node.id}.jpg` : undefined,
+      shotLabel: SHOTS[node.id],
+      live: liveFor(node.links ?? []),
+      flow: flowFor(node.id),
+      flowLabel: FLOW_LABELS[node.id],
+    };
+    return project;
+  })
+  .sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category))
+  .map((project, i) => ({ ...project, no: String(i + 1).padStart(2, "0") }));
 
 export const PROJECT_MAP = new Map(PROJECTS.map((p) => [p.slug, p]));
 
@@ -428,14 +447,6 @@ export function sectionsFor(p: Project): CaseSection[] {
   return sections;
 }
 
-/* One reading order everywhere Biodata is represented:
-   Projects → College → Research & Community → Creative. */
-const CATEGORY_ORDER = [
-  "Products & Systems",
-  "College & Community",
-  "Research & Community",
-  "Creative Practice",
-];
 export const CATEGORIES = CATEGORY_ORDER.filter((c) => PROJECTS.some((p) => p.category === c));
 
 /* Working Vocabulary — ordered most important to least, and phrased as
