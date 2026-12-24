@@ -196,7 +196,7 @@ export default function Home() {
           </div>
           <div className="section__end mono section__end--split">
             <Link to="/work">Full index — {PROJECTS.length} entries, grouped by discipline <Arrow /></Link>
-            <Link to="/sound">SoundCloud releases — the Sound page <Arrow /></Link>
+            <Link to="/sound">Hobbies — coding, music, writing, community <Arrow /></Link>
           </div>
         </div>
       </section>

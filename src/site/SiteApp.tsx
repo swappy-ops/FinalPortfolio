@@ -25,7 +25,7 @@ function titleFor(name: string, param?: string) {
     about: "About — Swapnil S. Karki",
     timeline: "Timeline — Swapnil S. Karki",
     writing: "Writing — Swapnil S. Karki",
-    sound: "Sound — Swapnil S. Karki",
+    sound: "Hobbies — Swapnil S. Karki",
     contact: "Contact — Swapnil S. Karki",
     notfound: "Not found — Swapnil S. Karki",
   };
