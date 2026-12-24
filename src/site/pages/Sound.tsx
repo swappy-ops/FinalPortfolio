@@ -96,10 +96,10 @@ export default function Sound() {
             aside={<span className="mono">Local-first tools and single-file builds, each with its repository or demo recorded.</span>}
           />
           <div className="features">
-            {codingFeatured.map((p) => (
+            {codingFeatured.map((p, i) => (
               <Link key={p.id} to={`/work/${p.slug}`} className="feature" data-reveal>
                 <div className="feature__top mono">
-                  <span>{p.no} / Coding Project</span>
+                  <span>{String(i + 1).padStart(2, "0")} / Coding Project</span>
                   <StatusChip text={p.badge} />
                 </div>
                 <div className="feature__body">
@@ -107,11 +107,11 @@ export default function Sound() {
                   <p>{p.description}</p>
                   <span className="feature__more mono">Open case study <Arrow /></span>
                 </div>
-                <Plate project={p} />
+                <Plate project={p} no={String(i + 1).padStart(2, "0")} />
               </Link>
             ))}
           </div>
-          <ProjectLedger projects={codingLedger} className="hb-ledger" />
+          <ProjectLedger projects={codingLedger} className="hb-ledger" start={CODING_FEATURED.length + 1} />
           <div className="section__end mono">
             <Link to="/work">The full work index — client and coursework included <Arrow /></Link>
           </div>
@@ -256,7 +256,7 @@ export default function Sound() {
               </span>
             </div>
           </div>
-          <ProjectLedger projects={community} className="hb-ledger" />
+          <ProjectLedger projects={community} className="hb-ledger" start={1} />
           <div className="section__end mono">
             <Link to="/timeline">Where this sits in the record <Arrow /></Link>
           </div>

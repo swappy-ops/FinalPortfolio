@@ -146,11 +146,15 @@ export function Plate({
   project,
   className = "",
   liveHref,
+  no,
 }: {
   project: Project;
   className?: string;
   liveHref?: string;
+  /* Figure number to print when a shelf renumbers rows by position. */
+  no?: string;
 }) {
+  const figNo = no ?? project.no;
   return (
     <figure className={`plate ${project.shot ? "plate--shot" : "plate--text"} ${className}`} data-reveal>
       {project.shot ? (
@@ -176,13 +180,13 @@ export function Plate({
         </div>
       ) : (
         <div className="plate__canvas plate__canvas--text" aria-hidden="true">
-          <span className="plate__bignum">{project.no}</span>
+          <span className="plate__bignum">{figNo}</span>
           <span className="plate__textbadge mono">{project.badge ?? project.category}</span>
           <span className="plate__texttitle">{project.title}</span>
         </div>
       )}
       <figcaption className="plate__caption mono">
-        <span>Fig. {project.no}</span>
+        <span>Fig. {figNo}</span>
         <span>{project.shot ? project.shotLabel : "No public build in the archive"}</span>
         <span>{project.year}</span>
       </figcaption>
@@ -231,16 +235,28 @@ export function ShotFlow({ project }: { project: Project }) {
    description, period and status of every project while keeping generated
    plates subordinate to the text. Projects with a real screenshot carry it
    as a row thumbnail, so a preview is never a blank column. */
-export function ProjectLedger({ projects, className = "" }: { projects: Project[]; className?: string }) {
+export function ProjectLedger({
+  projects,
+  className = "",
+  start,
+}: {
+  projects: Project[];
+  className?: string;
+  /* Set when the shelf renumbers by position (a curated subset whose
+     archive numbers skip); otherwise the canonical project number shows. */
+  start?: number;
+}) {
   return (
     <ol className={`project-ledger ${className}`.trim()}>
-      {projects.map((project) => (
+      {projects.map((project, i) => (
         <li key={project.id} data-reveal>
           <Link
             to={`/work/${project.slug}`}
             className={`project-ledger__row${project.shot ? " project-ledger__row--thumb" : ""}`}
           >
-            <span className="project-ledger__no mono">{project.no}</span>
+            <span className="project-ledger__no mono">
+              {start == null ? project.no : String(start + i).padStart(2, "0")}
+            </span>
             {project.shot && (
               <span className="project-ledger__thumb" aria-hidden="true">
                 <img src={project.shot} alt="" loading="lazy" decoding="async" />
