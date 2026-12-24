@@ -13,7 +13,6 @@ export const PROFILES: ProfileLink[] = [
   { label: "LinkedIn", handle: "swapnil-karki-ab1159196", url: "https://www.linkedin.com/in/swapnil-karki-ab1159196" },
   { label: "GitHub", handle: "swappy-ops", url: "https://github.com/swappy-ops" },
   { label: "Instagram", handle: "@swappysin", url: "https://www.instagram.com/swappysin/" },
-  { label: "Instagram", handle: "@swapnilkarki", url: "https://www.instagram.com/swapnilkarki/" },
   { label: "SoundCloud", handle: "swapnil-karki", url: "https://soundcloud.com/swapnil-karki" },
 ];
 

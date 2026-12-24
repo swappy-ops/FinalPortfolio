@@ -948,6 +948,26 @@ html { scrollbar-color: var(--ink4) transparent; }
 .about-note { display: flex; flex-direction: column; gap: 10px; margin-top: 34px; font-size: 9.5px; color: var(--ink3); }
 .about-note span { border-top: 1px dashed var(--line); padding-top: 10px; max-width: 68ch; }
 
+/* Sound shelf on About: kept subordinate to the main practice sections. */
+.section--about-creative { padding-block: clamp(32px, 3.5vw, 48px); }
+.section--about-creative .section-head { align-items: baseline; padding-top: 14px; margin-bottom: 18px; }
+.section--about-creative .section-head__title {
+  font-family: var(--sans); font-size: 15.5px; font-weight: 500; letter-spacing: 0; line-height: 1.35; color: var(--ink2);
+}
+.section--about-creative .project-ledger__row,
+.section--about-creative .project-ledger__row--thumb { grid-template-columns: 44px minmax(0, 1fr) auto auto 18px; padding: 11px 8px; }
+.section--about-creative .project-ledger__thumb { display: none; }
+.section--about-creative .project-ledger__body { gap: 4px; }
+.section--about-creative .project-ledger__title {
+  font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--ink2);
+}
+.section--about-creative .project-ledger__desc { font-size: 12px; color: var(--ink3); }
+
+@media (max-width: 760px) {
+  .section--about-creative .project-ledger__row,
+  .section--about-creative .project-ledger__row--thumb { grid-template-columns: 34px minmax(0, 1fr) 18px; }
+}
+
 .profiles { display: flex; flex-direction: column; border-top: 1px solid var(--line2); }
 .profiles a {
   display: grid; grid-template-columns: minmax(0, 1fr) auto 18px;

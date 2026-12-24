@@ -43,10 +43,6 @@ export function Masthead() {
             );
           })}
         </nav>
-        <Link to="/contact" className="masthead__chip">
-          <span className="pulse" aria-hidden="true" />
-          Briefs welcome
-        </Link>
         <div className="masthead__meta" aria-hidden="true">
           NOIDA, IN <span className="dot" /> 2026
         </div>

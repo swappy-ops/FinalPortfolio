@@ -10,7 +10,7 @@ const CERTAINTY_TEXT: Record<TimelineEntry["certainty"], string> = {
 };
 
 export default function Timeline() {
-  const groups = timelineGroups();
+  const groups = timelineGroups().filter((group) => group.label !== "2020–23" && group.label !== "2020");
 
   return (
     <>
