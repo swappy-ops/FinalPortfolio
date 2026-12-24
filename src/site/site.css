@@ -488,7 +488,7 @@ html { scrollbar-color: var(--ink4) transparent; }
 }
 .project-ledger__row:hover { background: var(--bg1); padding-left: 18px; }
 .project-ledger__row--thumb { grid-template-columns: 44px 118px minmax(0, 1fr) auto auto 18px; }
-.project-ledger__no { color: var(--ink3); font-size: 9.5px; }
+.project-ledger__no { color: var(--ink3); font-size: 9.5px; text-align: right; }
 .project-ledger__row:hover .project-ledger__no { color: var(--ember); }
 .project-ledger__thumb { align-self: center; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); }
 .project-ledger__thumb img {
@@ -530,7 +530,7 @@ html { scrollbar-color: var(--ink4) transparent; }
   transition: background 260ms var(--ease), padding-left 260ms var(--ease);
 }
 .discipline:hover { background: var(--bg1); padding-left: 24px; }
-.discipline__no { font-size: 10px; color: var(--ember); }
+.discipline__no { font-size: 10px; color: var(--ember); text-align: right; }
 .discipline__title {
   font-family: var(--display); font-size: clamp(26px, 3vw, 46px); line-height: 1;
   letter-spacing: -0.02em;
@@ -674,7 +674,7 @@ html { scrollbar-color: var(--ink4) transparent; }
   transition: background 240ms var(--ease), padding-left 240ms var(--ease);
 }
 .work-row:hover { background: var(--bg1); padding-left: 20px; }
-.work-row__no { font-size: 9.5px; color: var(--ink3); transition: color 240ms ease; }
+.work-row__no { font-size: 9.5px; color: var(--ink3); text-align: right; transition: color 240ms ease; }
 .work-row:hover .work-row__no { color: var(--ember); }
 .work-row__title {
   font-family: var(--display); font-size: clamp(23px, 2.3vw, 36px);
@@ -824,7 +824,7 @@ html { scrollbar-color: var(--ink4) transparent; }
   align-items: baseline; gap: 6px 18px; padding: 11px 2px; border-top: 1px solid var(--line);
 }
 .sc-index__row:last-child { border-bottom: 1px solid var(--line); }
-.sc-index__no { font-size: 9.5px; color: var(--ink3); }
+.sc-index__no { font-size: 9.5px; color: var(--ink3); text-align: right; }
 .sc-index__title {
   font-family: var(--display); font-weight: 400; letter-spacing: -0.01em;
   font-size: clamp(17px, 1.8vw, 21px); line-height: 1.2; color: var(--ink);
@@ -1036,7 +1036,7 @@ html { scrollbar-color: var(--ink4) transparent; }
   transition: background 240ms var(--ease), padding-left 240ms var(--ease);
 }
 .writing-list a:hover { background: var(--bg1); padding-left: 20px; }
-.writing-list__no { font-size: 9.5px; color: var(--ink3); transition: color 240ms ease; }
+.writing-list__no { font-size: 9.5px; color: var(--ink3); text-align: right; transition: color 240ms ease; }
 .writing-list a:hover .writing-list__no { color: var(--ember); }
 .writing-list__title {
   font-family: var(--display); font-size: clamp(20px, 1.9vw, 30px);

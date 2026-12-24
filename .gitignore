@@ -15,3 +15,8 @@ scripts/_probe_*.py
 
 # tokenade — legacy per-project embedding model cache (now global)
 .fastembed_cache/
+
+# editor/agent tool caches and captures (screenshots, chats, flows, metadata)
+.feega/
+.hyperide/
+.piny/
