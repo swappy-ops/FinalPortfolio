@@ -9,3 +9,9 @@ ChatGPT Image*.png
 *-out.txt
 __pycache__/
 scripts/_probe_*.py
+
+# tokenade — per-project cache / scaffold flag / dedup refs
+.tokenade/
+
+# tokenade — legacy per-project embedding model cache (now global)
+.fastembed_cache/
