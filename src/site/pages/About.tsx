@@ -1,12 +1,16 @@
 import type { ReactNode } from "react";
 import { Link } from "../router";
-import { Arrow, Eyebrow, ProjectLedger, SectionHead } from "../components";
+import { Arrow, Eyebrow, ProjectLedger, SectionHead, StatusChip } from "../components";
 import {
   CATEGORY_NOTE,
+  CERTIFICATIONS,
   PROJECTS,
   SKILLS,
   categoryKey,
 } from "../data";
+import { findNode } from "../../data/nodes";
+
+const education = findNode("education")?.children ?? [];
 
 const CATEGORY_TITLE: Record<string, ReactNode> = {
   "Creative Practice": <>Hobbies, <em>made to inhabit.</em></>,
@@ -77,13 +81,43 @@ export default function About() {
         </div>
       </section>
 
+      {/* Restored from eb89963: the education record lives here, in About. */}
+      <section className="section">
+        <div className="wrap">
+          <SectionHead
+            no="03"
+            label="Education"
+            title={<>School, <em>and what followed.</em></>}
+            aside={<span className="mono">Status marked as such.</span>}
+          />
+          <ul className="record-list record-list--edu">
+            {education.map((e) => (
+              <li key={e.id} data-reveal>
+                <span className="record-list__date mono">{e.date ?? "—"}</span>
+                <span className="record-list__title">{e.title}</span>
+                <span className="record-list__peek">{e.peek}</span>
+                <span className="record-list__badge">
+                  <StatusChip text={e.badge} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="about-note mono">
+            {CERTIFICATIONS.map((c) => (
+              <span key={c.label}>{c.label} — {c.note}</span>
+            ))}
+            <span>Computers: self-built machines and repairs, kept as skill rather than service.</span>
+          </div>
+        </div>
+      </section>
+
       <section
         className={`section section--about-${categoryKey("Creative Practice")}`}
         data-biodata-section={categoryKey("Creative Practice")}
       >
         <div className="wrap">
           <SectionHead
-            no="03"
+            no="04"
             label="Hobbies"
             title={CATEGORY_TITLE["Creative Practice"]}
             aside={<span className="mono">{CATEGORY_NOTE["Creative Practice"]}</span>}
