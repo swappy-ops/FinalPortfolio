@@ -80,7 +80,7 @@ export default function Work() {
                           <span className="work-row__no mono">{p.no}</span>
                           <span className="work-row__title">{p.title}</span>
                           <span className="work-row__meta mono">
-                            {p.year}
+                            {p.year ?? ""}
                           </span>
                           <span className="work-row__status"><StatusChip text={p.badge} /></span>
                           <Arrow />

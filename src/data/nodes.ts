@@ -675,7 +675,7 @@ const creative: BoardNode[] = [
   },
   {
     id: "auditorium",
-    title: "AUDITORIUM",
+    title: "Auditorium",
     kind: "item",
     lens: "explore",
     date: "2026",

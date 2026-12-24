@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "../router";
 import { Arrow, Eyebrow, ProjectLedger, SectionHead } from "../components";
 import {
@@ -7,8 +8,8 @@ import {
   categoryKey,
 } from "../data";
 
-const CATEGORY_TITLE: Record<string, string> = {
-  "Creative Practice": "Sound, made to inhabit.",
+const CATEGORY_TITLE: Record<string, ReactNode> = {
+  "Creative Practice": <>Hobbies, <em>made to inhabit.</em></>,
 };
 
 export default function About() {
@@ -83,7 +84,7 @@ export default function About() {
         <div className="wrap">
           <SectionHead
             no="03"
-            label="Sound"
+            label="Hobbies"
             title={CATEGORY_TITLE["Creative Practice"]}
             aside={<span className="mono">{CATEGORY_NOTE["Creative Practice"]}</span>}
           />

@@ -36,7 +36,7 @@ export interface Project {
   no: string;
   title: string;
   category: string;
-  year: string;
+  year?: string;
   note?: string;
   description: string;
   badge?: string;
@@ -374,7 +374,7 @@ export const PROJECTS: Project[] = rawProjects.map((node, i) => ({
     CHAPTER_LABEL[
       (ROOT.children ?? []).find((c) => c.children?.some((x) => x.id === node.id))?.id ?? ""
     ] ?? "Archive",
-  year: node.date && /\d{4}/.test(node.date) ? node.date : "n.d.",
+  year: node.date && /\d{4}/.test(node.date) ? node.date : undefined,
   note: node.date && !/\d{4}/.test(node.date) ? node.date : undefined,
   description: node.peek,
   badge: node.badge,

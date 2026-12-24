@@ -18,8 +18,8 @@ const NAV = [
   { to: "/about", label: "About" },
   { to: "/work", label: "Work" },
   { to: "/timeline", label: "Timeline" },
+  { to: "/sound", label: "Hobbies" },
   { to: "/writing", label: "Writing" },
-  { to: "/sound", label: "Sound" },
   { to: "/contact", label: "Contact" },
 ];
 
@@ -130,7 +130,7 @@ export function Meta({ label, value }: { label: string; value: ReactNode }) {
 }
 
 export function StatusChip({ text }: { text?: string }) {
-  if (!text) return null;
+  if (!text || !/PROPOSAL/.test(text)) return null;
   return <span className="status-chip mono" data-badge={text}>{text}</span>;
 }
 

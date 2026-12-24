@@ -1,13 +1,6 @@
 import { Link } from "../router";
 import { Arrow, Eyebrow } from "../components";
-import { timelineGroups, type TimelineEntry } from "../data";
-
-const CERTAINTY_TEXT: Record<TimelineEntry["certainty"], string> = {
-  confirmed: "Confirmed",
-  "per resume": "Per resume",
-  proposal: "Proposal",
-  approximate: "Awaiting detail",
-};
+import { timelineGroups } from "../data";
 
 export default function Timeline() {
   const groups = timelineGroups().filter((group) => group.label !== "2020–23" && group.label !== "2020");
@@ -50,7 +43,9 @@ export default function Timeline() {
                           {t.href ? <Link to={t.href}>{t.title}</Link> : t.title}
                         </h3>
                         <p>{t.detail}</p>
-                        <span className="timeline__certainty mono">{CERTAINTY_TEXT[t.certainty]}</span>
+                        {t.certainty === "proposal" && (
+                          <span className="timeline__certainty mono">Proposal</span>
+                        )}
                       </div>
                     </li>
                   ))}

@@ -666,7 +666,7 @@ html { scrollbar-color: var(--ink4) transparent; }
 }
 .work-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line2); }
 .work-row {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto 18px;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 110px auto 18px;
   align-items: baseline; gap: clamp(12px, 1.6vw, 24px);
   padding: clamp(16px, 1.8vw, 24px) 8px;
   border-bottom: 1px solid var(--line);
@@ -682,7 +682,7 @@ html { scrollbar-color: var(--ink4) transparent; }
   transition: color 240ms ease;
 }
 .work-row:hover .work-row__title { color: var(--ember-hi); }
-.work-row__meta { font-size: 9px; color: var(--ink3); white-space: nowrap; }
+.work-row__meta { font-size: 9px; color: var(--ink3); white-space: nowrap; justify-self: end; }
 .work-row__sep { color: var(--ink4); margin: 0 4px; }
 .work-row__status { justify-self: end; }
 .work-row > .arrow { color: var(--ink4); align-self: center; transition: transform 260ms var(--ease), color 260ms ease; }
@@ -898,9 +898,12 @@ html { scrollbar-color: var(--ink4) transparent; }
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
   gap: clamp(20px, 3vw, 56px);
 }
-.about-intro__mark { display: flex; flex-direction: column; gap: 8px; font-size: 9.5px; color: var(--ink3); }
-.about-intro__mark span:first-child { font-family: var(--display); font-size: 44px; color: var(--ember); letter-spacing: 0; line-height: 1; }
-.about-intro__mark span:last-child { border-top: 1px solid var(--line2); padding-top: 12px; }
+.about-intro__mark { display: flex; align-items: center; gap: 14px; font-size: 10px; color: var(--ink3); }
+.about-intro__mark span:first-child {
+  font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ember); border-right: 1px solid var(--line2); padding-right: 14px;
+}
+.about-intro__mark span:last-child { letter-spacing: 0.14em; text-transform: uppercase; }
 .about-intro .prose p { font-size: clamp(16px, 1.35vw, 19px); line-height: 1.65; }
 .about-intro .prose p:first-child { font-family: var(--display); font-size: clamp(24px, 2.5vw, 38px); line-height: 1.18; color: var(--ink); }
 .about-intro .textlink { margin-top: 10px; }
@@ -948,19 +951,13 @@ html { scrollbar-color: var(--ink4) transparent; }
 .about-note { display: flex; flex-direction: column; gap: 10px; margin-top: 34px; font-size: 9.5px; color: var(--ink3); }
 .about-note span { border-top: 1px dashed var(--line); padding-top: 10px; max-width: 68ch; }
 
-/* Sound shelf on About: kept subordinate to the main practice sections. */
+/* Hobbies shelf on About. */
 .section--about-creative { padding-block: clamp(32px, 3.5vw, 48px); }
 .section--about-creative .section-head { align-items: baseline; padding-top: 14px; margin-bottom: 18px; }
-.section--about-creative .section-head__title {
-  font-family: var(--sans); font-size: 15.5px; font-weight: 500; letter-spacing: 0; line-height: 1.35; color: var(--ink2);
-}
 .section--about-creative .project-ledger__row,
 .section--about-creative .project-ledger__row--thumb { grid-template-columns: 44px minmax(0, 1fr) auto auto 18px; padding: 11px 8px; }
 .section--about-creative .project-ledger__thumb { display: none; }
 .section--about-creative .project-ledger__body { gap: 4px; }
-.section--about-creative .project-ledger__title {
-  font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--ink2);
-}
 .section--about-creative .project-ledger__desc { font-size: 12px; color: var(--ink3); }
 
 @media (max-width: 760px) {
@@ -1189,8 +1186,6 @@ html { scrollbar-color: var(--ink4) transparent; }
   .work-preview { display: none; }
   .case-section { grid-template-columns: 1fr; gap: 16px; }
   .about-intro { grid-template-columns: 1fr; }
-  .about-intro__mark { flex-direction: row; align-items: baseline; gap: 14px; }
-  .about-intro__mark span:first-child { font-size: 30px; }
   .contact-page { grid-template-columns: 1fr; }
   .contact-page__aside { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 38px; }
   .footer__top { grid-template-columns: 1fr; }
