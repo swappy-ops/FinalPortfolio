@@ -274,6 +274,9 @@ function relatedFor(node: BoardNode): Related[] {
    here have no public build in the archive to capture (private,
    resume-only, roles-only, research write-ups) and fall back to a plain
    typographic plate. */
+export const RESUME_URL = `${import.meta.env.BASE_URL ?? "/"}artefacts/resume/resume.pdf`;
+export const RESUME_INTERNSHALA_URL = `${import.meta.env.BASE_URL ?? "/"}artefacts/resume/resume-internshala.pdf`;
+
 const SHOT_BASE = `${import.meta.env.BASE_URL ?? "/"}shots/`;const SHOTS: Record<string, string> = {
   workgraph: "Live demo — amity-workgraph.vercel.app",
   lifeos: "Working build — LifeOS v2 single-file interface",
@@ -577,13 +580,22 @@ export const TIMELINE: TimelineEntry[] = [
     href: "/work/psytrance",
   },
   {
-    year: "2025–",
-    date: "2025 – present",
+    year: "2025-",
+    date: "2025 - present",
     title: "Experience Design Club",
     detail: "Systems Designer and Community Infrastructure Lead. Start month still to be checked.",
     kind: "Community",
     certainty: "approximate",
     href: "/work/edc",
+  },
+  {
+    year: "2025",
+    date: "Oct 2025",
+    title: "Scratch Games - Project Guide",
+    detail: "Written project guide: Scratch basics and ten game projects. PDF in the archive.",
+    kind: "Project",
+    certainty: "confirmed",
+    href: "/work/scratch-games-guide",
   },
   {
     year: "2026",

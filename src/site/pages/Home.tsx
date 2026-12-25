@@ -4,6 +4,7 @@ import {
   CATEGORY_NOTE,
   DISCIPLINES,
   PROJECTS,
+  RESUME_URL,
   categoryLabel,
   isOngoing,
   timelineInDisplayOrder,
@@ -46,6 +47,9 @@ export default function Home() {
               <Link to="/contact" className="textlink">
                 Contact / start a brief <Arrow />
               </Link>
+              <a href={RESUME_URL} className="textlink" download="Swapnil-Karki-Resume.pdf">
+                Resume (PDF) <Arrow />
+              </a>
             </div>
           </div>
           <aside className="hero__aside" data-reveal>

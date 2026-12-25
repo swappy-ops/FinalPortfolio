@@ -5,6 +5,8 @@ import {
   CATEGORY_NOTE,
   CERTIFICATIONS,
   PROJECTS,
+  RESUME_INTERNSHALA_URL,
+  RESUME_URL,
   SKILLS,
   categoryKey,
 } from "../data";
@@ -54,7 +56,11 @@ export default function About() {
               field research, sound and text. Proposals are marked as proposals; concepts as
               concepts; verified builds carry their repositories.
             </p>
-            <Link to="/work" className="textlink">See what that looks like <Arrow /></Link>
+            <div style={{ display: "flex", gap: "18px", flexWrap: "wrap", alignItems: "center" }}>
+              <Link to="/work" className="textlink">See what that looks like <Arrow /></Link>
+              <a href={RESUME_URL} className="textlink" download="Swapnil-Karki-Resume.pdf">Resume (PDF) <Arrow /></a>
+              <a href={RESUME_INTERNSHALA_URL} className="textlink" download="Swapnil-Karki-Resume-Internshala.pdf">Resume - Internshala (PDF) <Arrow /></a>
+            </div>
           </div>
         </div>
       </section>

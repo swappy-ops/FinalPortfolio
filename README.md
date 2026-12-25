@@ -75,3 +75,29 @@ papers), other students' work found in the same folders (e.g. the Niharika
 Upadhyay NTCC report and its compressed copies), and files with no verifiable
 authorship (e.g. the Hasiru Harmony blueprint and the
 neuroinclusive/ageing research papers).
+
+## Phone dump additions (December 2026)
+
+A second pass over the phone dump (`D:\phonme`) added static artefacts and
+entries that were not yet in the archive:
+
+- **Résumé** - `resume.pdf` and `resume-internshala.pdf` under
+  `public/artefacts/resume/`, linked as downloads from the home hero and the
+  About page.
+- **New entries** - `scratch-games-guide` (college: *Scratch Games - Project
+  Guide*, PDF, October 2025, authored by Swapnil S Karki),
+  `police-as-performers` (research: field protocol v2 for Delhi
+  demonstrations, single-file HTML) and `portfolio-earlier` (products: an
+  earlier single-file portfolio build).
+- **Artefact links added to existing entries** - `stars-pines` (operations
+  dashboard HTML and operations pack ZIP), `digidhaara` (concept, proposal and
+  quotation HTMLs), `kasar-digital-twin` (June Kasar Devi Atlas, Kasar Commons
+  and Kasar Devi Commons builds), `cognition` (earlier EVOLVED iteration,
+  May 2026) and `bhaichara-cafe` (earlier single-file build).
+
+Deliberately excluded from the publish: files that are not Swapnil's work or
+have unverified authorship (an 8-Ball Pool game analysis credited to another
+student, a scanned Graphic Design task with no author, an IntelliDB assignment
+brief, a Team Kind Beings task brief, email forwards, Stigmas script,
+transcript and GD task files), plus chats, offer letters, other students'
+files, library books, downloaded media, APKs and ROMs.

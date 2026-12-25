@@ -250,6 +250,7 @@ const products: BoardNode[] = [
       "Local-first hospitality operations for Stars and Pines guesthouse & cafe, Kasar Devi: one FastAPI + SQLite backend, five single-file web apps (guest, cafe, family, staff, dashboard), systemd/nginx/Firefox-kiosk provision — no cloud between check-in and bill.",
       "Superseded repos (stars-pines Firebase generation, starsandpinesv2) are not given separate boxes. Repo licence: Private, sits with Stars and Pines, Kasar Devi.",
       "In front of the operations system sits a guest-facing single-file site for the house on Crank's Ridge (v3.5 in the archive) — linked below as the public face of the same place.",
+      "The archive also holds the operations dashboard build (single-file HTML) and the operations pack (ZIP: install, nginx, firebase, checklist, recovery and flow audit notes), linked below.",
     ],
     facts: [
       { label: "Stack", value: "FastAPI, SQLite, five single-file web apps" },
@@ -258,6 +259,8 @@ const products: BoardNode[] = [
     links: [
       { label: "GitHub", url: "https://github.com/swappy-ops/s-p" },
       { label: "Stars & Pines — Crank's Ridge site (single-file HTML)", url: art("stars-and-pines-site/index.html") },
+      { label: "Operations dashboard (single-file HTML)", url: art("stars-and-pines-ops/dashboard.html") },
+      { label: "Operations pack (ZIP - install, nginx, firebase, checklist, recovery, flow audit)", url: art("stars-and-pines-ops/operations-pack.zip") },
     ],
     related: ["kasareconomy", "svc-website", "kasar-digital-twin"],
   },
@@ -305,12 +308,18 @@ const products: BoardNode[] = [
     summary: [
       "Proposal (June 2026) for the DigiDhaara Foundation: digidhaara.org Community Cloud (a participation platform replacing a WordPress brochure) and digidhaara.com Shopify marketplace connecting women makers to buyers.",
       "Static-HTML prototypes and the proposal live in the repo; estimated 5–7 working days. Proposal stage — not confirmed as built sites.",
+      "The three archived HTML files (concept, project proposal and quotation) are linked below from the phone archive.",
     ],
     facts: [
       { label: "Estimated timeline", value: "5–7 working days (proposal)" },
       { label: "Repo", value: "swappy-ops/digidhaara" },
     ],
-    links: [{ label: "GitHub", url: "https://github.com/swappy-ops/digidhaara" }],
+    links: [
+      { label: "GitHub", url: "https://github.com/swappy-ops/digidhaara" },
+      { label: "Concept - DigiDhaara Community Cloud (single-file HTML)", url: art("digidhaara/digidhaara-concept.html") },
+      { label: "Project proposal (single-file HTML)", url: art("digidhaara/digidhaara-proposal.html") },
+      { label: "Quotation (single-file HTML)", url: art("digidhaara/digidhaara-quotation.html") },
+    ],
     related: ["svc-website", "svc-presence"],
   },
   {
@@ -427,7 +436,7 @@ const products: BoardNode[] = [
     problem:
       "What would a person's own relationships and conversations look like organised as a cognitive system? COGNITION v4 makes that question browsable as an interface.",
     ideas:
-      "v4 is the latest of the archive's EVOLVED single-file iterations; the on-page metrics (Cognition 0.92, Velocity, Recursion…) are a presentational device, never presented as measured claims.",
+      "v4 is the latest of the archive's EVOLVED single-file iterations; the on-page metrics (Cognition 0.92, Velocity, Recursion…) are a presentational device, never presented as measured claims. The earlier EVOLVED single-file iteration (May 2026) is linked below alongside v4.",
     summary: [
       "Experimental single-file site (May 2026) presenting a 'cognitive architecture': recursive cognition, symbolic compression and associative bandwidth, organised as The Architecture, Each Person Was a Discovery, The Compression Archive, What the Chats Reveal and The Profile.",
       "The on-page metrics (Cognition 0.92, Velocity, Recursion…) are part of the piece's presentational device, not measured claims — the site is linked as a build of systems-thinking-as-interface, in the lineage that leads to Semantic Observatory.",
@@ -436,7 +445,10 @@ const products: BoardNode[] = [
       { label: "Format", value: "Single-file HTML, no backend" },
       { label: "Version in archive", value: "v4 (later than the EVOLVED single-file iteration)" },
     ],
-    links: [{ label: "Open COGNITION v4", url: art("cognition/index.html") }],
+    links: [
+      { label: "Open COGNITION v4", url: art("cognition/index.html") },
+      { label: "Earlier iteration - SWAPNIL: The Architecture of a Mind (EVOLVED, May 2026)", url: art("cognition/evolved.html") },
+    ],
     related: ["semantic", "opencodest"],
   },
   {
@@ -457,6 +469,25 @@ const products: BoardNode[] = [
     facts: [{ label: "Controls", value: "WASD (Fire) · Arrow keys (Water) · ESC to close" }],
     links: [{ label: "Play Portfolio Quest", url: art("portfolio-quest/index.html") }],
     related: ["side-rpg", "semantic"],
+  },
+  {
+    id: "portfolio-earlier",
+    title: "Portfolio - Earlier Single-File Build",
+    kind: "item",
+    lens: "explore",
+    date: "single-file HTML · earlier build",
+    peek: "An earlier one-file portfolio: LifeOS as the primary panel, a playable portfolio game and a studio mode.",
+    badge: "SINGLE-FILE HTML · EARLIER BUILD",
+    status: "verified",
+    problem:
+      "Before the archive took its current shape, the portfolio was itself one self-contained HTML file that had to hold the whole practice, including the LifeOS interface and a game.",
+    summary: [
+      "Earlier single-file portfolio titled 'Swapnil Karki | Portfolio', framing the practice as Interactive Systems Designer. LifeOS is the primary panel (telemetry, reasoning, output) with an Open Demo link, alongside a playable Portfolio Game and an ENTER STUDIO MODE view with clip selection and project panels.",
+      "Kept as an earlier iteration in the archive, alongside the later Portfolio Quest game and the COGNITION builds.",
+    ],
+    facts: [{ label: "Format", value: "Single-file HTML, no backend" }],
+    links: [{ label: "Open the earlier portfolio build", url: art("portfolio-earlier/index.html") }],
+    related: ["portfolio-quest", "lifeos", "cognition"],
   },
   {
     id: "abbys-place",
@@ -526,7 +557,10 @@ const products: BoardNode[] = [
       "The archive holds three iterations (June 2026); the linked file is the latest, with steppers, token and order-sent flow.",
     ],
     facts: [{ label: "Checkout", value: "Prefilled WhatsApp order to staff — no backend by design" }],
-    links: [{ label: "Open the cafe ordering prototype", url: art("bhaichara-cafe/index.html") }],
+    links: [
+      { label: "Open the cafe ordering prototype", url: art("bhaichara-cafe/index.html") },
+      { label: "Earlier build (single-file HTML)", url: art("bhaichara-cafe/earlier.html") },
+    ],
     related: ["cott", "svc-website"],
   },
 ];
@@ -786,16 +820,21 @@ const research: BoardNode[] = [
     problem:
       "Everything known about Kasar Devi — its zones, stories, water, trails and people — sat in separate files, so no single view of the place existed.",
     ideas:
-      "The July 2026 build is the latest of the archive's Kasar single-file builds; the June atlas and commons files precede it, and duplicate copies collapse into this one object.",
+      "The July 2026 build is the latest of the archive's Kasar single-file builds; the June atlas and commons builds precede it and are linked below, and duplicate copies collapse into this one object.",
     summary: [
       "Interactive geographic intelligence system for Kasar Devi, Almora (29.63°N · 79.65°E · 2,116 m): Atlas, Stories, Graph, Directory, Water Intel and Community views over zones A–G — C-Belt / Stars & Pines corridor, Crank's Ridge, Gadholi / Mat cluster, Ram Singh Mehra belt, Kasar Devi temple belt, Forest & Trails, and Water Infrastructure — with satellite/terrain/Earth layer links.",
-      "The July 2026 build is the latest of the archive's Kasar single-file builds (the June atlas and commons files precede it; their identical duplicate copies collapse into this one artefact). Self-contained single HTML file — no backend, no data fetch at runtime.",
+      "The July 2026 build is the latest of the archive's Kasar single-file builds (the June atlas and commons builds precede it and are linked below; their identical duplicate copies collapse into this one artefact). Self-contained single HTML file — no backend, no data fetch at runtime.",
     ],
     facts: [
       { label: "Coordinates", value: "29.6300°N · 79.6500°E · 2,116 m" },
       { label: "Zones", value: "A–G, temple belt to water infrastructure" },
     ],
-    links: [{ label: "Open the digital twin", url: art("kasar-devi-digital-twin/index.html") }],
+    links: [
+      { label: "Open the digital twin", url: art("kasar-devi-digital-twin/index.html") },
+      { label: "Earlier build - Kasar Devi Atlas (Geographic Intelligence System)", url: art("kasar-devi-digital-twin/kasar-devi-atlas.html") },
+      { label: "Earlier build - Kasar Commons (Community Intelligence Platform)", url: art("kasar-devi-digital-twin/kasar-commons.html") },
+      { label: "Earlier build - Kasar Devi Commons", url: art("kasar-devi-digital-twin/kasar-devi-commons.html") },
+    ],
     related: ["waterintel", "kasareconomy", "stars-pines"],
   },
   {
@@ -818,6 +857,30 @@ const research: BoardNode[] = [
       { label: "Format", value: "Single-file HTML awareness station with visitor sticker-vote activity" },
     ],
     links: [{ label: "Open the awareness station", url: art("menstrual-hygiene-station/index.html") }],
+  },
+  {
+    id: "police-as-performers",
+    title: "Police as Performers",
+    kind: "item",
+    lens: "explore",
+    date: "2026 · single-file HTML · field protocol v2",
+    peek: "A field protocol for coding police behaviour in Delhi demonstrations: visibility, identification, command and interaction.",
+    badge: "RESEARCH PROTOCOL · SINGLE-FILE HTML",
+    status: "confirmed",
+    problem:
+      "How does an institution translate an abstract mandate to maintain public order into physical behaviour by individual officers, and how much is fixed before an interaction versus produced during it?",
+    research:
+      "Micro-ethnography plus behavioural coding of one police-protester episode, with three evidence layers (observed, explained, reported) and five competing explanations.",
+    summary: [
+      "Field protocol v2 for observing Delhi demonstrations, set up as an observer/interviewer schedule. Theme: Police as Performers, identity, command and discretion in Delhi protest policing. The primary question asks how police behaviour during demonstrations changes with visibility, identification, unit affiliation, command structure and interaction with protesters; a secondary question asks how far conduct is determined by institutional orders versus individual discretion and interaction.",
+      "The protocol states a performance hypothesis (officers may modify behaviour when identity, actions or authority are more visible to protesters, journalists, cameras or supervisors) and a null hypothesis up front. The unit of analysis is one police-protester episode, coded through context, actors, command, behaviour, response and outcome, with variables for visibility gradient, nameplate/identification, unit type, order specificity and coordination. It includes police and protester interview schedules; the file states plainly that nothing in it is data or findings.",
+    ],
+    facts: [
+      { label: "Format", value: "Single-file HTML field protocol (v2)" },
+      { label: "Focus", value: "Delhi demonstrations · police-protest interaction" },
+    ],
+    links: [{ label: "Open the field protocol", url: art("police-as-performers/index.html") }],
+    related: ["kasareconomy", "waterintel"],
   },
 ];
 
@@ -1017,6 +1080,29 @@ const collegeChildren: BoardNode[] = [
     links: [{ label: "NTCC report (PDF, compressed web copy)", url: art("ntcc-erickshaw/ntcc-erickshaw-report.pdf") }],
     related: ["bdes", "college"],
   },
+  {
+    id: "scratch-games-guide",
+    title: "Scratch Games - Project Guide",
+    kind: "item",
+    lens: "explore",
+    date: "Oct 2025",
+    peek: "A written guide to Scratch: what it is, how to use it, and ten game projects to build with it.",
+    badge: "WRITTEN GUIDE · PDF",
+    status: "confirmed",
+    problem:
+      "Beginners meeting Scratch for the first time need both the interface basics and a set of builds to aim at, not just a list of blocks.",
+    summary: [
+      "Project guide authored by Swapnil S Karki (October 2025): Scratch Games - Project Guide. It opens with What Is Scratch? (Scratch as a visual, block-based programming language and online platform from the Lifelong Kindergarten Group at the MIT Media Lab, built around logical thinking, problem-solving, creativity and collaboration), then How to Use Scratch? in eight steps: open Scratch, understand the interface, choose or create a sprite, drag and drop blocks to code, choose a backdrop, run the project, save and share, and explore and learn from others.",
+      "The second half sets out 10 Scratch Game Projects: Maze Game, Snake Game, Brick Breaker, Flappy Bird, Car Racing Game, Catch the Fish, Cat vs Mouse, Memory Match Game, Target Shooting Game and Jumping Game, followed by a conclusion.",
+    ],
+    facts: [
+      { label: "Author", value: "Swapnil S Karki" },
+      { label: "Date", value: "October 2025" },
+      { label: "Contents", value: "What Is Scratch? · How to Use Scratch? · 10 Scratch Game Projects · Conclusion" },
+    ],
+    links: [{ label: "Scratch Games - Project Guide (PDF)", url: art("scratch-games-guide/scratch-games-guide.pdf") }],
+    related: ["bdes", "college"],
+  },
 ];
 
 /** ROOT — the whole board. */
@@ -1050,7 +1136,7 @@ export const ROOT: BoardNode = {
       date: "Amity University",
       peek: "The Experience Design Club, its seven systems, and the B.Des arc.",
       summary: [
-        "The college chapter: Experience Design Club (Systems Designer & Community Infrastructure Lead, 2025–Present) with each existing system explorable as its own artifact — onboarding frameworks, SOPs, election systems, documentation pipelines, archival workflows, participatory discourse, interdisciplinary cultural programming — plus the B.Des learning arc (2023–), the campus-born build Amity WorkGraph, and four coursework case studies with their artefacts attached (Elena's Tutor Dashboard, healthcare omnichannel, the SoundCloud analyses, and the NTCC e-rickshaw assembly project).",
+        "The college chapter: Experience Design Club (Systems Designer & Community Infrastructure Lead, 2025–Present) with each existing system explorable as its own artifact — onboarding frameworks, SOPs, election systems, documentation pipelines, archival workflows, participatory discourse, interdisciplinary cultural programming — plus the B.Des learning arc (2023–), the campus-born build Amity WorkGraph, four coursework case studies with their artefacts attached (Elena's Tutor Dashboard, healthcare omnichannel, the SoundCloud analyses, and the NTCC e-rickshaw assembly project), and the Scratch Games - Project Guide (written guide, October 2025).",
       ],
       children: collegeChildren,
       related: ["workgraph", "amity-ed"],
@@ -1060,7 +1146,7 @@ export const ROOT: BoardNode = {
       title: "Products & Software Systems",
       kind: "chapter",
       lens: "explore",
-      date: "21 boxes",
+      date: "20 boxes",
       peek: "Verified GitHub builds, proposals and concepts — canonical names, no superseded duplicates.",
       summary: [
         "Product concepts and software builds. Canonical names and repository distinctions from the source are preserved; superseded and placeholder repos (cott, stars-pines, starsandpinesv2, apan, the portfolio_observatory twin) are not given separate boxes.",
@@ -1102,7 +1188,7 @@ export const ROOT: BoardNode = {
       date: "Kasar Devi",
       peek: "Artist economy research and the public water atlas — actual status and scope.",
       summary: [
-        "Research and community infrastructure projects, with actual status and scope preserved: the Kasar Devi artist economy research (proposals = research, not outcomes) and the Water Intelligence / Kasar Commons public atlas. Community infrastructure of the Experience Design Club lives in College Experience, not duplicated here.",
+        "Research and community infrastructure projects, with actual status and scope preserved: the Kasar Devi artist economy research (proposals = research, not outcomes), the Water Intelligence / Kasar Commons public atlas, and the Police as Performers field protocol for Delhi demonstrations. Community infrastructure of the Experience Design Club lives in College Experience, not duplicated here.",
       ],
       children: research,
       related: ["stars-pines", "products"],
